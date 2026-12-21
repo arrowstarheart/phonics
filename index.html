@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Snowflake Sounds</title>
+<meta name="claude:search" content="A calm phonics app that teaches children to read and spell one-syllable words in British English. It covers all 44 sounds with every spelling, using tap-to-blend tiles, spelling sorts, build-a-word spelling and short winter-themed sentences. Soft pastel pink and blue, no sound, no timers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@500;700&display=swap">
+<style>
+/* Layout: one calm column; home = 44 sound cards in 6 stages, sound view = quiet tabs, big tap targets */
+:root{
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f8f3f6; --surface:#ffffff; --pink:#f4dde6; --pink-ink:#b06a86;
+  --blue:#dde9f6; --blue-ink:#5b84ae; --ink:#3a4660; --ink-soft:#6f7a91; --line:#e8dfe6;
+  --read:"Andika", "Comic Sans MS", "Trebuchet MS", sans-serif;
+  --ui:"Nunito", system-ui, sans-serif;
+  --r:18px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1f2433; --surface:#283043; --pink:#4a3a4b; --pink-ink:#e8b2c6;
+  --blue:#33445f; --blue-ink:#a9c6e6; --ink:#eef1f7; --ink-soft:#a9b2c5; --line:#3a435b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f2433; --surface:#283043; --pink:#4a3a4b; --pink-ink:#e8b2c6;
+  --blue:#33445f; --blue-ink:#a9c6e6; --ink:#eef1f7; --ink-soft:#a9b2c5; --line:#3a435b; color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;overflow-x:clip;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blue-ink);outline-offset:3px}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-family:var(--read);font-size:1.6rem;margin:0;font-weight:700}
+.brand svg{width:34px;height:34px;color:var(--blue-ink)}
+.pill-btn{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:700;font-size:.9rem;color:var(--ink-soft)}
+.pill-btn:hover{border-color:var(--blue-ink);color:var(--ink)}
+
+.intro{font-size:1.05rem;color:var(--ink-soft);margin:0}
+.stage h2{font-size:.95rem;color:var(--ink-soft);margin:0 0 10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.scard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:132px;transition:border-color .2s}
+.scard:hover{border-color:var(--blue-ink)}
+.scard.next{border-color:var(--blue-ink);box-shadow:0 0 0 4px var(--blue)}
+.scard .big{font-family:var(--read);font-size:1.7rem;font-weight:700;line-height:1.1}
+.scard .exw{font-family:var(--read);font-size:.95rem;color:var(--ink)}
+.scard .sp{font-family:var(--read);font-size:1rem;color:var(--ink-soft)}
+.scard .tag{font-size:.8rem;font-weight:700;color:var(--blue-ink)}
+.flakes{display:flex;gap:4px;margin-top:auto}
+.flakes svg{width:16px;height:16px;color:var(--line)}
+.flakes svg.on{color:var(--blue-ink)}
+
+.sound-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sound-head h2{font-family:var(--read);font-size:2rem;margin:0;flex:1;min-width:0}
+.sound-head .exw{font-family:var(--read);color:var(--ink-soft);font-size:1.1rem}
+.tabs{display:flex;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.tabs button{flex:1;min-width:0;padding:10px 4px;border-radius:999px;font-weight:700;color:var(--ink-soft);font-size:.95rem}
+.tabs button[aria-selected="true"]{background:var(--pink);color:var(--ink)}
+
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.rule{background:var(--blue);border-radius:14px;padding:12px 16px;font-size:1rem;max-width:56ch;text-align:left;margin:0}
+.spellings{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}
+.spell{border:1.5px solid var(--line);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg)}
+.spell .g{font-family:var(--read);font-size:2.2rem;font-weight:700;color:var(--blue-ink);line-height:1.1}
+.spell .ex{font-family:var(--read);font-size:1.05rem}
+.spell .rare{font-size:.8rem;font-weight:700;color:var(--pink-ink)}
+.spell.later{border-style:dashed;background:transparent}
+.spell.later .g{color:var(--ink-soft)}
+.hint{color:var(--ink-soft);font-size:.95rem;margin:0}
+
+.pic{width:96px;height:96px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-size:3rem;filter:saturate(.55)}
+.pic.empty{visibility:hidden}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;transition:gap .5s ease}
+.tiles.joined{gap:0}
+.tile{font-family:var(--read);font-size:2.6rem;font-weight:700;min-width:60px;padding:8px 12px;border-radius:16px;background:var(--bg);border:2px solid var(--line);line-height:1.2;transition:background .25s,border-color .25s,border-radius .5s}
+.tiles.joined .tile{border-radius:0;border-left-width:0}
+.tiles.joined .tile:first-child{border-radius:16px 0 0 16px;border-left-width:2px}
+.tiles.joined .tile:last-child{border-radius:0 16px 16px 0}
+.tile.target{background:var(--blue);border-color:var(--blue-ink);color:var(--ink)}
+.tile.silent{color:var(--ink-soft)}
+.tile.done{box-shadow:inset 0 -5px 0 var(--pink-ink)}
+.tile:disabled{cursor:default}
+.split-note{font-size:.9rem;color:var(--ink-soft);margin:-8px 0 0}
+
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{border-radius:999px;padding:14px 24px;font-weight:700;font-size:1.05rem;background:var(--blue);color:var(--ink);min-width:140px}
+.btn.soft{background:var(--bg);border:1.5px solid var(--line);color:var(--ink-soft)}
+.btn.pink{background:var(--pink)}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{min-height:1.6em;font-size:1.1rem;font-family:var(--read);margin:0}
+.counter{font-size:.85rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.choice{font-family:var(--read);font-size:1.8rem;font-weight:700;padding:10px 18px;border-radius:16px;border:2px solid var(--line);background:var(--bg);min-width:76px}
+.choice.right{background:var(--blue);border-color:var(--blue-ink)}
+.choice.tried{background:var(--pink);border-color:var(--pink)}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.slot{font-family:var(--read);font-size:2.2rem;font-weight:700;min-width:58px;height:72px;padding:0 10px;border-radius:14px;border:2px dashed var(--line);display:grid;place-items:center;line-height:1}
+.slot.tgt{border-color:var(--blue-ink);background:color-mix(in srgb, var(--blue) 50%, transparent)}
+.slot.full{border-style:solid;background:var(--bg)}
+.slot.full.tgt{background:var(--blue)}
+.slot.now{border-color:var(--pink-ink)}
+.bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:520px}
+.bank .choice{font-size:1.9rem;min-width:64px}
+.bank .choice:disabled{visibility:hidden}
+.peek{font-size:.95rem;color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px;padding:8px}
+.peekword{font-family:var(--read);font-size:1.3rem;color:var(--ink)}
+
+.sentence{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;font-family:var(--read);font-size:2rem;line-height:1.4;max-width:100%}
+.w{padding:2px 8px;border-radius:12px;border:2px solid transparent}
+.w.t{background:var(--blue)}
+.w.s{background:var(--pink);color:var(--ink)}
+.w.n{text-decoration:underline dotted var(--ink-soft) 2px;text-underline-offset:6px}
+.key{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.85rem;color:var(--ink-soft)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:5px;display:inline-block}
+.locked{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-soft);font-size:1.05rem;max-width:40ch}
+
+.adult{display:flex;flex-direction:column;gap:14px}
+.arow{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.arow .top{display:flex;justify-content:space-between;gap:10px;font-weight:700;flex-wrap:wrap}
+.bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue-ink);border-radius:99px}
+.weak{font-family:var(--read);font-size:1rem;color:var(--pink-ink)}
+.small{font-size:.95rem;color:var(--ink-soft);margin:0;max-width:65ch}
+.small ul{margin:6px 0 0;padding-left:20px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stagehead{font-weight:700;color:var(--ink-soft);margin:8px 0 -4px}
+.w.tk{background:var(--pink);color:var(--ink);font-weight:700}
+.tword{font-family:var(--read);font-size:4rem;font-weight:700;line-height:1.1;background:var(--pink);border-radius:20px;padding:6px 28px}
+.tword.covered{color:transparent;background:repeating-linear-gradient(45deg,var(--pink),var(--pink) 10px,var(--bg) 10px,var(--bg) 20px)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;width:100%}
+.tcard{border:1.5px solid var(--line);border-radius:16px;padding:14px 10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:4px}
+.tcard:hover{border-color:var(--pink-ink)}
+.tcard .g{font-family:var(--read);font-size:1.9rem;font-weight:700}
+.tcard .marks{font-size:.8rem;color:var(--ink-soft)}
+.tcard .marks b{color:var(--pink-ink)}
+.scard.tset .big{color:var(--pink-ink)}
+.tgrid-home{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.tgrid-home .scard{min-height:110px}
+</style>
+</head><body>
+
+<div class="wrap" id="app"><p class="intro">Loading the sounds…</p></div>
+
+<script>
+{
+// ---------- Content ----------
+// Tile notation: letters split by "|". "*" = the spelling being taught. "~" = silent. "s=z" = shows s, sounds z.
+const sp = (g, w, rare) => ({g, w: w.split(' '), rare: !!rare});
+const lt = (g, ex) => ({g, ex});  // spellings found only in longer words: shown, not practised
+const STAGES = [
+  {n:1, label:'Stage 1 · Short vowels'},
+  {n:2, label:'Stage 2 · Consonants'},
+  {n:3, label:'Stage 3 · Consonant teams'},
+  {n:4, label:'Stage 4 · Long vowels'},
+  {n:5, label:'Stage 5 · Gliding vowels'},
+  {n:6, label:'Stage 6 · R sounds'},
+  {n:7, label:'Longer words · spellings only found in words with more than one beat'},
+];
+const SOUNDS = [
+  // Stage 1 · Short vowels
+  {id:'a', stage:1, title:'short a', ex:'cat', rule:'a says a, as in apple. In British English, au in laugh says ar, so it sits with the ar sound.',
+   spell:[sp('a','c|a*|t m|a*|t h|a*|t b|a*|g j|a*|m m|a*|p r|a*|n')]},
+  {id:'e', stage:1, title:'short e', ex:'bed', rule:'e says e, as in egg. ea can say e too, as in head. If one sound does not make a word, try the other.',
+   spell:[sp('e','b|e*|d r|e*|d p|e*|n h|e*|n w|e*|t t|e*|n'), sp('ea','h|ea*|d b|r|ea*|d d|ea*|d s|p|r|ea*|d',1), sp('ai','s|ai*|d',1), sp('ie','f|r|ie*|n|d',1)]},
+  {id:'i', stage:1, title:'short i', ex:'pin', rule:'i says i, as in insect. y can say i in a few words, like gym.',
+   spell:[sp('i','p|i*|n s|i*|t b|i*|g p|i*|g d|i*|g w|i*|n l|i*|d'), sp('y','g|y*|m m|y*|th',1)]},
+  {id:'o', stage:1, title:'short o', ex:'hot', rule:'o says o, as in octopus. After w and qu, a often says o, as in want and squash. In British English, aw, au, augh and ough say or, so they sit with the or sound.',
+   spell:[sp('o','h|o*|t d|o*|g p|o*|t t|o*|p l|o*|g f|o*|x'), sp('a','w|a*|n|t w|a*|sh w|a*|s|p s|w|a*|n s|qu|a*|sh w|a*|tch',1)]},
+  {id:'u', stage:1, title:'short u', ex:'cup', rule:'u says u, as in umbrella. o and ou can say u too, as in son and touch.',
+   spell:[sp('u','c|u*|p b|u*|n r|u*|n s|u*|n m|u*|d f|u*|n'), sp('o','s|o*|n w|o*|n f|r|o*|n|t l|o*|v|e~ g|l|o*|v|e~',1), sp('ou','t|ou*|ch y|ou*|ng',1)]},
+
+  // Stage 2 · Consonants
+  {id:'b', stage:2, title:'b', ex:'bat', rule:'b says b, as in bat. Your lips pop open.',
+   spell:[sp('b','b*|a|t b*|e|d b*|i|g b*|u|g t|u|b* c|a|b*')]},
+  {id:'d', stage:2, title:'d', ex:'dog', rule:'dd comes at the end of a few short words. ed can say d at the end of a doing word, as in filled.',
+   spell:[sp('d','d*|o|g d*|i|g d*|i|p r|e|d* m|u|d* h|i|d*'), sp('dd','a|dd* o|dd*'), sp('ed','f|i|ll|ed* r|ai|n|ed* p|l|ay|ed*',1)]},
+  {id:'f', stage:2, title:'f', ex:'fun', rule:'ff comes at the end of short words, after a short vowel. ph and gh are rarer ways to spell f.',
+   spell:[sp('f','f*|u|n f*|o|g f*|i|t f*|e|ll'), sp('ff','o|ff* c|l|i|ff* p|u|ff* s|t|i|ff*'), sp('ph','ph*|o|n|e~ g|r|a|ph*',1), sp('gh','c|ou|gh* r|ou|gh* t|ou|gh* l|au|gh*',1)]},
+  {id:'g', stage:2, title:'g', ex:'go', rule:'g says g, as in go. gg comes at the end of a few short words. gh and gue are rare, as in ghost and vague.',
+   spell:[sp('g','g*|o|t g*|e|t g*|u|m b|i|g* b|a|g* d|o|g*'), sp('gg','e|gg*'), sp('gh','gh*|o|s|t',1), sp('gue','v|a|gue* t|o|n|gue*',1)]},
+  {id:'h', stage:2, title:'h', ex:'hat', rule:'h is a little breath. It comes at the start of a word.',
+   spell:[sp('h','h*|a|t h*|e|n h*|o|t h*|u|t h*|i|d h*|i|p')]},
+  {id:'j', stage:2, title:'j', ex:'jam', rule:'g says j before e, i or y. dge comes straight after a short vowel.',
+   spell:[sp('j','j*|a|m j*|u|g j*|o|g j*|e|t'), sp('g','g*|e|m g*|y|m'), sp('dge','b|r|i|dge* b|a|dge* e|dge* f|u|dge*')]},
+  {id:'k', stage:2, title:'k', ex:'kit', rule:'c goes before a, o and u. k goes before i and e. ck comes straight after a short vowel. ch and que are rare.',
+   spell:[sp('c','c*|a|t c*|u|p c*|o|t c*|a|n'), sp('k','k*|i|d k*|i|t k*|e|g'), sp('ck','d|u|ck* r|o|ck* s|o|ck* b|a|ck*'),
+          sp('ch','s|ch*|oo|l',1), sp('que','ch|e|que* p|l|a|que*',1)]},
+  {id:'l', stage:2, title:'l', ex:'leg', rule:'ll comes at the end of short words, after a short vowel.',
+   spell:[sp('l','l*|e|g l*|i|d l*|o|g l*|i|p l*|a|p'), sp('ll','b|e|ll* f|i|ll* d|o|ll* h|i|ll* w|e|ll*')]},
+  {id:'m', stage:2, title:'m', ex:'map', rule:'In mb and mn, only the m is heard. The b and the n are silent.',
+   spell:[sp('m','m*|a|p m*|u|d m*|e|n h|u|m* h|i|m*'), sp('mb','l|a|mb* th|u|mb* c|r|u|mb* c|l|i|mb*'), sp('mn','h|y|mn*',1)]},
+  {id:'n', stage:2, title:'n', ex:'net', rule:'In kn and gn, only the n is heard. The k and the g are silent.',
+   spell:[sp('n','n*|e|t n*|u|t n*|a|p p|i|n* t|e|n* s|u|n*'), sp('kn','kn*|o|t kn*|i|t kn*|o|ck kn*|ee'), sp('gn','gn*|a|t gn*|o|m|e~ s|i|gn*',1)]},
+  {id:'p', stage:2, title:'p', ex:'pig', rule:'p says p, as in pig. A puff of air comes out.',
+   spell:[sp('p','p*|i|g p*|e|n p*|o|t c|u|p* m|a|p* t|o|p*')]},
+  {id:'r', stage:2, title:'r', ex:'red', rule:'In wr, the w is silent. rh is rare, as in rhyme.',
+   spell:[sp('r','r*|e|d r*|u|n r*|a|t r*|o|d r*|i|p'), sp('wr','wr*|a|p wr*|e|n wr*|e|ck wr*|i|s|t'), sp('rh','rh*|y|m|e~',1)]},
+  {id:'s', stage:2, title:'s', ex:'sun', rule:'ss comes at the end of short words. c says s before e, i or y. sc is rare, as in scene.',
+   spell:[sp('s','s*|u|n s*|a|d s*|i|t s*|o|f|t'), sp('ss','m|i|ss* d|r|e|ss* k|i|ss* m|o|ss*'), sp('c','c*|e|n|t c*|e|ll i|c*|e~'), sp('sc','sc*|e|n|e~',1)]},
+  {id:'t', stage:2, title:'t', ex:'top', rule:'ed can say t at the end of a doing word, as in jumped.',
+   spell:[sp('t','t*|o|p t*|e|n t*|u|b s|i|t* p|e|t* r|a|t*'), sp('ed','j|u|m|p|ed* s|t|o|pp|ed* h|o|pp|ed*',1)]},
+  {id:'v', stage:2, title:'v', ex:'van', rule:'English words do not end in v. An e is added after it, as in give and have.',
+   spell:[sp('v','v*|a|n v*|e|t v*|e|s|t g|i|v*|e~ l|i|v*|e~')]},
+  {id:'w', stage:2, title:'w', ex:'wet', rule:'In British English, wh says the same sound as w. Some speakers breathe out a little more on wh.',
+   spell:[sp('w','w*|e|t w*|i|g w*|i|n|d w*|e|b'), sp('wh','wh*|i|p wh*|e|n wh*|i|ch')]},
+  {id:'y', stage:2, title:'y', ex:'yes', rule:'y says y at the start of a word.',
+   spell:[sp('y','y*|e|s y*|a|m y*|e|t y*|u|m')], later:[lt('i','onion')]},
+  {id:'z', stage:2, title:'z', ex:'zip', rule:'s often says z at the end of a word, as in his and dogs. zz comes after a short vowel.',
+   spell:[sp('z','z*|i|p z*|a|p z*|e|s|t'), sp('zz','b|u|zz* f|i|zz* j|a|zz*'), sp('s','h|i|s* h|a|s* d|o|g|s*'), sp('se','p|l|ea|se* ch|ee|se*',1)],
+   later:[lt('x','xylophone')]},
+
+  // Stage 3 · Consonant teams
+  {id:'sh', stage:3, title:'sh', ex:'ship', rule:'Two letters work together to make one sound. In a few words, ch says sh, as in chef.',
+   spell:[sp('sh','sh*|i|p sh*|e|ll f|i|sh* sh*|o|p d|i|sh* sh*|u|t'), sp('ch','ch*|e|f',1)],
+   later:[lt('ti','motion'), lt('si','mission'), lt('ci','special')]},
+  {id:'ch', stage:3, title:'ch', ex:'chin', rule:'Use tch straight after a short vowel, like catch and match.',
+   spell:[sp('ch','ch*|i|n ch*|i|p ch*|i|ll l|u|n|ch* m|u|ch*'), sp('tch','c|a|tch* m|a|tch* f|e|tch* p|a|tch*')]},
+  {id:'th', stage:3, title:'soft th', ex:'thin', rule:'Put your tongue between your teeth and blow. There is no buzz.',
+   spell:[sp('th','th*|i|n th*|i|ck m|o|th* c|l|o|th* th*|u|d m|a|th*|s')]},
+  {id:'dh', stage:3, title:'buzzy th', ex:'this', rule:'Put your tongue between your teeth and make a buzz.',
+   spell:[sp('th','th*|i|s th*|e|n th*|a|t th*|e|m w|i|th* th*|u|s')]},
+  {id:'ng', stage:3, title:'ng', ex:'sing', rule:'ng makes one sound, as in sing. Before k, the n says ng too, as in sink.',
+   spell:[sp('ng','s|i|ng* k|i|ng* l|o|ng* r|i|ng* s|o|ng*'), sp('n','p|i|n*|k th|i|n*|k d|r|i|n*|k b|a|n*|k s|i|n*|k')]},
+  {id:'zh', stage:3, title:'zh', ex:'beige', rule:'This sound is rare in short words. It is heard in the middle of longer words like measure and vision.',
+   spell:[sp('ge','b|ei|ge* r|ou|ge*')], later:[lt('s','measure'), lt('si','vision')]},
+
+  // Stage 4 · Long vowels
+  {id:'ay', stage:4, title:'long a', ex:'rain', rule:'ai sits in the middle of a word. ay sits at the end. In a-e, the e makes the a say its name.',
+   spell:[sp('ai','r|ai*|n t|r|ai*|n s|n|ai*|l w|ai*|t p|ai*|n|t'), sp('ay','p|l|ay* s|t|ay* d|ay* w|ay* t|r|ay*'),
+          sp('a-e','c|a*|k|e* g|a*|t|e* l|a*|k|e* s|k|a*|t|e* g|a*|m|e*'), sp('eigh','s|l|eigh* eigh*|t w|eigh*',1),
+          sp('ey','th|ey* g|r|ey* h|ey*',1), sp('ei','v|ei*|n r|ei*|n v|ei*|l',1), sp('ea','g|r|ea*|t b|r|ea*|k s|t|ea*|k',1)],
+   later:[lt('a','bacon')]},
+  {id:'ee', stage:4, title:'long e', ex:'tree', rule:'ee and ea are the most common. In e-e, the end e makes the first e say its name.',
+   spell:[sp('ee','t|r|ee* f|ee*|t s|l|ee*|p qu|ee*|n g|r|ee*|n f|r|ee*|z|e~'), sp('ea','s|ea* l|ea*|f d|r|ea*|m t|ea*|m s|t|r|ea*|m'),
+          sp('e','sh|e* m|e* w|e* b|e* h|e*'), sp('e-e','th|e*|s=z|e* th|e*|m|e* e*|v|e*'),
+          sp('ie','ch|ie*|f f|ie*|l|d sh|ie*|l|d',1), sp('ey','k|ey*',1), sp('ei','s|ei*|z|e~',1)],
+   later:[lt('y','baby'), lt('ei','receive')]},
+  {id:'ie', stage:4, title:'long i', ex:'night', rule:'y says long i at the end of short words. In i-e, the e makes the i say its name.',
+   spell:[sp('igh','n|igh*|t l|igh*|t h|igh* b|r|igh*|t s|igh*'), sp('ie','p|ie* t|ie* l|ie*'),
+          sp('i-e','s|l|i*|d|e* h|i*|d|e* b|i*|k|e* l|i*|n|e* s|m|i*|l|e*'), sp('y','s|k|y* f|l|y* c|r|y* sh|y*'),
+          sp('i','f|i*|n|d k|i*|n|d ch|i*|l|d w|i*|l|d'), sp('y-e','t|y*|p|e* s|t|y*|l|e*',1)]},
+  {id:'oa', stage:4, title:'long o', ex:'boat', rule:'oa sits in the middle of a word. ow often sits at the end. In o-e, the e makes the o say its name.',
+   spell:[sp('oa','c|oa*|t b|oa*|t r|oa*|d s|oa*|p t|oa*|d'), sp('ow','s|n|ow* s|l|ow* g|r|ow* g|l|ow* th|r|ow*'),
+          sp('o-e','h|o*|m|e* n|o*|s=z|e* b|o*|n|e* s|t|o*|n|e* r|o*|p|e*'), sp('o','g|o* n|o* s|o* c|o*|l|d m|o*|s|t'),
+          sp('oe','t|oe* d|oe* f|oe*',1), sp('ou','s|ou*|l m|ou*|l|d',1), sp('ough','th|ough* d|ough*',1)]},
+  {id:'yoo', stage:4, title:'long u', ex:'cube', rule:'Long u says its name, yoo, like the letter u.',
+   spell:[sp('u-e','c|u*|b|e* t|u*|b|e* h|u*|g|e* c|u*|t|e* m|u*|l|e*'), sp('ew','f|ew* n|ew*'), sp('ue','c|ue* d|ue*'), sp('iew','v|iew*',1)],
+   later:[lt('u','human')]},
+  {id:'oo', stage:4, title:'long oo', ex:'moon', rule:'oo is the most common. ew and ue often come at the end of a word.',
+   spell:[sp('oo','m|oo*|n c|oo*|l r|oo*|m f|oo*|d s|p|oo*|n'), sp('ew','f|l|ew* g|r|ew* ch|ew* b|l|ew* c|r|ew* d|r|ew*'),
+          sp('ue','b|l|ue* g|l|ue* c|l|ue* t|r|ue*'), sp('u-e','f|l|u*|t|e* r|u*|d|e* p|r|u*|n|e* r|u*|l|e*'),
+          sp('u','t|r|u*|th f|l|u*',1), sp('ou','s|ou*|p g|r|ou*|p',1), sp('ui','f|r|ui*|t j|ui*|c=s|e~',1), sp('o','d|o* wh|o*',1)]},
+  {id:'uu', stage:4, title:'short oo', ex:'book', rule:'oo can be short, as in book, or long, as in moon. Try both and see which makes a word.',
+   spell:[sp('oo','b|oo*|k l|oo*|k c|oo*|k f|oo*|t w|oo*|d g|oo*|d'), sp('u','p|u*|t p|u*|sh p|u*|ll f|u*|ll'), sp('ou','c|ou*|l~|d w|ou*|l~|d sh|ou*|l~|d')]},
+
+  // Stage 5 · Gliding vowels
+  {id:'ow', stage:5, title:'ow', ex:'cow', rule:'ou sits in the middle of a word. ow sits at the end, or before n or l. ow can also say long o, as in snow.',
+   spell:[sp('ou','c|l|ou*|d sh|ou*|t r|ou*|n|d c|ou*|n|t m|ou*|th h|ou*|s|e~'), sp('ow','c|ow* d|ow*|n c|r|ow*|n t|ow*|n ow*|l')]},
+  {id:'oy', stage:5, title:'oy', ex:'boy', rule:'oi sits in the middle of a word. oy sits at the end.',
+   spell:[sp('oi','c|oi*|n oi*|l j|oi*|n p|oi*|n|t s|oi*|l'), sp('oy','b|oy* t|oy* j|oy*')]},
+
+  // Stage 6 · R sounds
+  {id:'ar', stage:6, title:'ar', ex:'star', rule:'In Southern British English, a in bath and grass says ar, and so does au in laugh. In other accents these say a, so check how your family says them.',
+   spell:[sp('ar','s|t|ar* c|ar* p|ar*|k d|ar*|k f|ar*|m c|ar*|t s|c|ar*|f'), sp('a','b|a*|th g|r|a*|ss f|a*|s|t c|l|a*|ss'),
+          sp('al','c|al*|m p|al*|m h|al*|f'), sp('au','l|au*|gh au*|n|t',1), sp('ear','h|ear*|t',1)]},
+  {id:'air', stage:6, title:'air', ex:'hair', rule:'This sound glides from eh to uh. The r is quiet in British English.',
+   spell:[sp('air','h|air* ch|air* f|air* s|t|air*'), sp('are','c|are* sh|are* s|t|are* b|are*'), sp('ear','b|ear* w|ear* p|ear*'),
+          sp('ere','wh|ere*'), sp('eir','th|eir*',1)]},
+  {id:'ear', stage:6, title:'ear', ex:'deer', rule:'This sound glides from ee to uh. The r is quiet in British English.',
+   spell:[sp('ear','ear* f|ear* n|ear* h|ear* c|l|ear*'), sp('eer','d|eer* ch|eer* s|t|eer*'), sp('ere','h|ere*'), sp('ier','p|ier* t|ier*',1)],
+   later:[lt('irr','mirror')]},
+  {id:'or', stage:6, title:'or', ex:'fork', rule:'This sound has many spellings. aw and ore often come at the end of a word. al and all come before k or at the end.',
+   spell:[sp('or','f|or*|k h|or*|n s|t|or*|m sh|or*|t c|or*|n'), sp('ore','m|ore* sh|ore* s|t|ore* s|n|ore* c|ore*'),
+          sp('aw','c|l|aw* d|r|aw* s|aw* s|t|r|aw* p|aw*'), sp('al','w|al*|k t|al*|k ch|al*|k'), sp('all','b|all* t|all* f|all* w|all*'),
+          sp('oor','f|l|oor* d|oor*'), sp('oar','r|oar* b|oar*|d s|oar*'), sp('our','f|our* p|our*'),
+          sp('au','h|au*|l s|au*|c=s|e~',1), sp('augh','c|augh*|t t|augh*|t',1), sp('ough','th|ough*|t b|ough*|t',1)]},
+  {id:'er', stage:6, title:'er', ex:'bird', rule:'er, ir and ur all say the same sound. or says er after w, as in word.',
+   spell:[sp('er','h|er* f|er*|n h|er*|d t|er*|m'), sp('ir','b|ir*|d g|ir*|l sh|ir*|t f|ir*|s|t th|ir*|d s|k|ir*|t'),
+          sp('ur','t|ur*|n b|ur*|n h|ur*|t c|ur*|l f|ur*'), sp('ear','l|ear*|n ear*|th p|ear*|l h|ear*|d'), sp('or','w|or*|d w|or*|k w|or*|m',1)],
+   later:[lt('ar','dollar')]},
+  {id:'ure', stage:6, title:'ure', ex:'pure', rule:'Many British speakers say these words with an or sound, so sure can rhyme with shore.',
+   spell:[sp('ure','p|ure* c|ure* s=sh|ure*'), sp('our','t|our*')]},
+
+  // Longer words · spellings only found in words with more than one beat
+  {id:'Lsh', stage:7, title:'sh', ex:'motion', rule:'ti, si and ci say sh in the middle of longer words. The end of motion sounds like shun.',
+   spell:[sp('ti','m|o|ti*|o|n l|o|ti*|o|n p|o|ti*|o|n s|t|a|ti*|o|n'), sp('si','m|i|s|si*|o|n p|a|s|si*|o|n'), sp('ci','s|p|e|ci*|a|l s|o|ci*|a|l')]},
+  {id:'Lzh', stage:7, title:'zh', ex:'treasure', rule:'s and si say zh in longer words, as in treasure and vision.',
+   spell:[sp('s','t|r|ea|s*|ure m|ea|s*|ure p|l|ea|s*|ure'), sp('si','v|i|si*|o|n t|e|l|e|v|i|si*|o|n d|e|c|i|si*|o|n')]},
+  {id:'Lz', stage:7, title:'z', ex:'xylophone', rule:'At the start of a few longer words, x says z.',
+   spell:[sp('x','x*|y|l|o|ph|o|n|e~')]},
+  {id:'Ly', stage:7, title:'y', ex:'onion', rule:'In some longer words, i says y, as in onion.',
+   spell:[sp('i','o|n|i*|o|n m|i|ll|i*|o|n')]},
+  {id:'Lay', stage:7, title:'long a', ex:'bacon', rule:'At the end of a beat, a can say its name, as in ba-con.',
+   spell:[sp('a','b|a*|c|o|n p|a*|p|er b|a*|b|y')]},
+  {id:'Lee', stage:7, title:'long e', ex:'baby', rule:'y says long e at the end of a longer word, as in happy. After c, ei says long e, as in receive.',
+   spell:[sp('y','b|a|b|y* h|a|pp|y* s|u|nn|y* f|u|nn|y* p|o|n|y*'), sp('ei','r|e|c|ei*|v|e~ c|ei*|l|i|ng')]},
+  {id:'Lyoo', stage:7, title:'long u', ex:'human', rule:'At the end of a beat, u can say its name, as in hu-man.',
+   spell:[sp('u','h|u*|m|a|n m|u*|s|i|c m|e|n|u*')]},
+  {id:'Lear', stage:7, title:'ear', ex:'mirror', rule:'irr appears in a few longer words, as in mirror.',
+   spell:[sp('irr','m|irr*|or')]},
+  {id:'Ler', stage:7, title:'er', ex:'dollar', rule:'ar can say er at the end of a longer word, as in dollar.',
+   spell:[sp('ar','d|o|ll|ar* c|o|ll|ar* c|e|ll|ar* p|o|l|ar*')]},
+];
+
+// Sentences use only sounds taught up to that card, plus tricky words and names. [word] = target spelling.
+const SENTENCES = {
+  a:['Sven sat on a [mat].','Anna has a [hat] and a [bag].','Olaf had [jam] on a [map].'],
+  e:['Elsa has a [red] [pen].','Olaf got [wet].','The [hen] is on the [bed].'],
+  i:['The [big] [pig] can [dig].','Olaf can [sit] on the [lid].','Anna can [win] a [pin].'],
+  o:['The [dog] is [hot].','Sven got a [pot] on the [log].','Olaf sat on [top] of the [log].'],
+  u:['The [sun] is up.','Olaf can [run] in the [mud].','Anna has a [bun] in a [cup].'],
+  b:['Sven has a [big] [bug].','Olaf sat in a [tub].','Anna is in [bed].'],
+  d:['The [dog] can [dig].','Olaf got [mud] on his [red] hat.','Anna [filled] a cup.'],
+  f:['Olaf had [fun] in the [fog].','Sven [fell] [off] the [cliff].','Anna had a [puff] of mist.'],
+  g:['Elsa got a [big] [egg].','The [dog] has a [bag].','Olaf [got] [gum].'],
+  h:['Anna has a [hat].','The [hen] is [hot].','Olaf [hid] in the [hut].'],
+  j:['Elsa had [jam] in a [jug].','Kristoff will [jog] to the [bridge].','Anna sat on the [edge] of the bed.'],
+  k:['The [duck] sat on a [rock].','Sven got a red [sock].','Kristoff had a [cup] on his [back].'],
+  l:['Olaf has a [doll].','The [bell] is on the [hill].','Sven sat on a [log].'],
+  m:['Olaf has a [map].','Sven can [hum].','The [lamb] has [mud] on it.'],
+  n:['Anna has a [net].','Olaf can [knit] a hat.','Sven got a [nut].'],
+  p:['Olaf has a [pig] and a [pen].','Anna had a [pot] and a [cup].','Sven is on [top].'],
+  r:['Olaf has a [red] hat.','Sven can [run].','Anna will [wrap] the [rod].'],
+  s:['Anna had a red [dress].','Olaf will [miss] the [sun].','The [moss] is [soft].'],
+  t:['Olaf sat on [top] of the [tub].','Sven has a [pet] [rat].','Anna [jumped] up.'],
+  v:['Kristoff has a [van].','Sven went to the [vet].','Elsa has a red [vest].'],
+  w:['[When] will the [wind] stop?','[Which] hat is [wet]?','Elsa got [wet] in the [wind].'],
+  y:['Anna said [yes].','Sven got a [yam].','It is not hot [yet].'],
+  z:['Olaf [has] a [zip] on [his] hat.','The bug went [buzz].','The pop has a lot of [fizz].'],
+  sh:['Olaf had a red [shell].','Anna got a [fish] at the [shop].','The [ship] is in the fog.'],
+  ch:['Olaf can [catch] a [chip].','Kristoff had [lunch] in the hut.','Anna will [fetch] the red hat.'],
+  th:['Olaf is [thin].','Elsa has a [thick] [cloth].','The [moth] fell with a [thud].'],
+  dh:['[This] is Olaf.','Anna sat [with] [them].','[Then] Sven ran up [that] hill.'],
+  ng:['Olaf can [sing] a [long] [song].','Anna had a [pink] [drink].','The [king] had a big [ring].'],
+  zh:['Anna has a [beige] hat.','The rug is [beige].','Elsa has red [rouge].'],
+  ay:['Anna will [play] in the [rain].','Olaf can [skate] on the [lake].','[They] had [cake] at the [gate].','The [sleigh] is [grey].','Sven can [wait] for the [train].'],
+  ee:['The [queen] sat by the [sea].','Elsa had a [dream] of [green] [trees].','Olaf has wet [feet] in the [stream].','[We] can see a big [field].','[She] has the [key].'],
+  ie:['Elsa can [fly] in the [night] [sky].','Olaf will [hide] by the [bright] [light].','Anna had a [pie] and a [kind] [smile].'],
+  oa:['Olaf has a [cold] [nose].','Anna had a [coat] in the [snow].','Elsa will [go] [home] in a [boat].','Sven can [throw] a [stone].'],
+  yoo:['Olaf had a [huge] ice [cube].','Elsa has a [few] [new] hats.','Sven had a [cute] [mule].'],
+  oo:['Elsa can see the [moon] from the [room].','Olaf [flew] in the [blue] sky.','The [crew] [grew] a lot of [food].'],
+  uu:['Olaf can [look] at a [book].','Anna [could] [push] the sled.','Kristoff can [cook] a [good] meal.'],
+  ow:['Olaf sat on a [cloud] in the [town].','The [crown] fell [down].','Anna can [count] to ten.'],
+  oy:['The [boy] had a [toy] [coin].','Elsa can [point] at the [soil].','Sven has [joy] in the snow.'],
+  ar:['Elsa can see a [star] in the [dark].','Anna will [park] the [cart].','Olaf has a red [scarf].','Sven had a [calm] [bath].','Anna and Elsa [laugh] in the [dark].'],
+  air:['Anna sat on a [chair].','Elsa has [fair] [hair].','The [bear] will [share] a [pear].','[Where] is the [stair]?'],
+  ear:['The [deer] is [near] the lake.','Olaf can [hear] a [cheer].','Anna is [here] on the [pier].'],
+  or:['Olaf can [draw] with [chalk].','Kristoff will [walk] to the [shore].','Sven had a [fork] and a [ball].','A [storm] [roars] at the [door].'],
+  er:['A [bird] sat on the [fern].','The [girl] had a [pearl].','Elsa will [learn] a new [word].'],
+  ure:['Olaf is [sure] it is [pure] snow.','Kristoff went on a [tour].','The [cure] is a hot drink.'],
+  Lsh:['Olaf is in [motion] on the ice.','Kristoff has a [mission].','Anna has a [special] hat.'],
+  Lzh:['Elsa found a [treasure].','Olaf has a [vision] of summer.','It was a [pleasure] to see Anna.'],
+  Lz:['Olaf can play the [xylophone].','Sven likes the [xylophone].'],
+  Ly:['Olaf had an [onion].','Anna has a [million] snowflakes.'],
+  Lay:['Kristoff had [bacon] and eggs.','The [baby] has a [paper] hat.'],
+  Lee:['The [baby] is [happy].','Olaf is [funny].','Anna will [receive] a gift.','Olaf can see the [ceiling].'],
+  Lyoo:['Elsa can sing to [music].','Anna read the [menu].','Kristoff is a [human].'],
+  Lear:['Elsa can see her face in the [mirror].','Anna has a [mirror].'],
+  Ler:['Sven has a red [collar].','Olaf found a [dollar].','The [polar] bear is white.'],
+};
+// Tricky words: one set per word, learnt by sight. Each line: word|sentence|sentence|...
+const TRICKY_TEXT = `I|I am Olaf.|I can skate.|I see Sven.|I like snow.|Can I play?|I am cold.|I have a sled.|I made a snowman.|I can see the castle.|I will hug Anna.
+the|Sven ran up the hill.|The snow is soft.|Elsa made the ice.|Olaf sat on the sled.|The castle is cold.|Anna opened the gate.|The troll is asleep.|Kristoff fed the reindeer.|The lake froze.|The wind is strong.
+he|He is a snowman.|He has a carrot nose.|Sven is fast, and he can run.|He likes the sun.|Kristoff said he is cold.|He can sing.|Is he in the castle?|He ate a carrot.|He sat on a rock.|He waved at Anna.
+she|She can make ice.|She has a blue dress.|Anna said she is happy.|She ran to the castle.|She can skate.|She has red hair.|She hugs Olaf.|Is she on the hill?|She made a snowflake.|She sat by the fire.
+me|Anna can see me.|Elsa waved at me.|Give me a hug.|Sven ran to me.|Olaf sat with me.|Can you help me?|Come with me.|It is me, Olaf!|Kristoff gave me a carrot.|Skate with me.
+we|We can skate.|We made a snowman.|We like the snow.|We ran up the hill.|Can we play?|We are in the castle.|We had cocoa.|We saw a troll.|We sat on the sled.|We will go home.
+be|It will be cold.|Olaf will be happy.|Can I be a snowman?|It will be fun.|Be kind to Sven.|Be careful on the ice.|Anna will be at the castle.|Be quick!|The lake will be frozen.|We will be home soon.
+was|Olaf was in the snow.|It was cold.|Elsa was in the castle.|Sven was hungry.|The lake was frozen.|Anna was happy.|It was a long day.|The sled was fast.|Kristoff was tired.|The snow was soft.
+to|Anna ran to the hill.|Sven went to the lake.|Give a carrot to Sven.|Olaf likes to skate.|Elsa went to the castle.|Come to the fire.|I want to play.|Kristoff sang to Sven.|We went to the shop.|Wave to Anna.
+do|Sven can do a trick.|What can I do?|Do you like snow?|I do not like the cold.|Do it again!|What did Olaf do?|We can do it.|Do not slip on the ice.|Anna will do her best.|How do you skate?
+are|Anna and Elsa are sisters.|You are kind.|We are cold.|The trees are white.|Where are you?|The trolls are small.|They are on the hill.|Are you happy?|Snowflakes are pretty.|The reindeer are fast.
+all|We all like snow.|It is all white.|All the trees are frozen.|Olaf ate it all.|We all ran.|All of us can skate.|Is that all?|All the lights are on.|The snow is all over the hill.|We all sat by the fire.
+you|Can you see Olaf?|You are my friend.|Thank you, Sven.|You can skate.|Are you cold?|I see you.|You made a snowman!|Will you play?|You have a red hat.|Olaf likes you.
+your|Is this your hat?|Put on your coat.|Your nose is a carrot.|Hold your sled.|Where is your scarf?|Your hands are cold.|Wave your hand.|Is that your reindeer?|Your castle is pretty.|Tell me your name.
+come|Come and play in the snow.|Come to the castle.|Will Elsa come home?|Come with me.|Sven, come here!|Come and see the ice.|The trolls come out at night.|Can Olaf come too?|Come and get a carrot.|Spring will come soon.
+some|Sven had some carrots.|We had some cocoa.|Olaf wants some sun.|Here is some snow.|Some trees are tall.|Give me some ice.|Some trolls are asleep.|I have some mittens.|Can I have some cake?|Some snowflakes fell.
+said|Anna said hello.|Olaf said, "Hi!"|Elsa said it is cold.|Kristoff said yes.|Sven said nothing.|The troll said hello.|Anna said thank you.|Olaf said he is happy.|Elsa said, "Come in."|Kristoff said, "Let us go."|Who said that?
+here|Olaf is here.|Come here, Sven.|Here is your hat.|Sit here.|Is Anna here?|Here is the castle.|It is cold here.|Here comes Elsa.|Put the sled here.|Here is a carrot.
+there|The castle is over there.|There is snow on the hill.|Is there a troll?|Look over there!|There are two sleds.|Sven is there.|There is a lake.|Go over there.|There was a big storm.|Is Olaf there?
+they|They went up the hill.|They are sisters.|They like to skate.|They had cocoa.|Can they play?|They ran to the castle.|They see Olaf.|They are happy.|They made a snowman.|They sat on the sled.
+go|Let us go and skate.|Go to the castle.|Sven can go fast.|Where did Olaf go?|Go up the hill.|We go home.|Can I go too?|Go, Sven, go!|The sled can go down the hill.|Go and get Anna.
+no|There is no sun.|No, thank you.|Olaf has no coat.|There is no snow in summer.|No one is home.|Sven said no.|There is no ice on the lake.|No running on the ice.|I have no mittens.|No, Sven!
+so|It is so cold.|Olaf is so happy.|The snow is so soft.|Sven is so fast.|Elsa is so kind.|The castle is so tall.|I am so sleepy.|It is so white.|Anna ran so far.|The ice is so thin.
+my|This is my sled.|My nose is a carrot.|Where is my hat?|My hands are cold.|Sven is my friend.|This is my castle.|My scarf is red.|I love my sister.|My feet are wet.|Look at my snowman.
+one|Olaf has one nose.|One troll is asleep.|I see one star.|Sven ate one carrot.|Pick one sled.|One snowflake fell.|There is one castle.|Only one is left.|One, two, three, go!|I have one mitten.
+by|Sven sat by the fire.|Olaf stood by the tree.|The castle is by the lake.|Anna ran by me.|Sit by me.|The sled is by the door.|The trolls sat by the rocks.|A bird flew by.|Kristoff waited by the gate.|We skated by the shore.
+only|It is only a snowflake.|Olaf has only one nose.|Only Elsa can make ice.|I have only two mittens.|It is only a little cold.|Only one troll is awake.|Sven ate only one carrot.|It is only me!|Only the moon is out.|We have only a short walk.
+old|The sled is old.|The troll is very old.|This is an old castle.|My coat is old.|How old is Anna?|The old tree is tall.|Kristoff has an old hat.|The bridge is old.|An old man sold ice.|My boots are old.
+like|I like snow.|I like cocoa.|Do you like to skate?|We like the castle.|Anna and Elsa like to play.|I like my red scarf.|It looks like a snowman.|Would you like a carrot?|They like the trolls.|I like the night sky.
+have|I have a red scarf.|We have a sled.|Do you have mittens?|Olaf and Sven have fun.|I have a carrot.|Can I have some cocoa?|We have to go home.|You have snow on your nose.|They have a big castle.|I have cold feet.
+live|Trolls live in the rocks.|Where do you live?|Anna and Elsa live in a castle.|Fish live in the lake.|I live by the sea.|Reindeer live in the snow.|We live in Arendelle.|Birds live in the trees.|Where do the trolls live?|Kristoff and Sven live in the hills.
+give|Give Sven a carrot.|Give me a hug.|I will give you my hat.|Can you give Olaf a scarf?|Give the troll a rock.|Elsa will give Anna a gift.|Give it to me.|Give Kristoff the map.|Please give me some cocoa.|I give my sister a hug.
+little|Olaf is a little snowman.|A little snowflake fell.|I am a little cold.|The trolls are little.|Sven ate a little carrot.|Anna has a little sled.|It is a little dark.|A little bird sang.|Elsa made a little ice star.|Wait a little bit.
+down|Anna slid down the hill.|Sit down by the fire.|Snow fell down.|Look down!|Sven lay down.|Olaf fell down.|Go down the steps.|The sled went down fast.|Put the box down.|Elsa came down the stairs.
+what|What is in the box?|What is your name?|What a big castle!|What did Olaf see?|What is that?|What can we do?|What a cold day!|What does Sven want?|What is under the snow?|What time is it?
+when|When will it snow?|When can we skate?|When is Elsa coming?|Olaf smiles when it is sunny.|When will spring come?|Sven runs when he sees a carrot.|When can we go home?|I am happy when Anna sings.|When did the lake freeze?|When is lunch?
+why|Why is Olaf so happy?|Why is it so cold?|Why is the lake frozen?|Why did Sven run?|Why are you sad?|Why is the sky dark?|Why did Elsa go?|Why is the snow white?|Why are the trolls asleep?|Why not?
+where|Where is Sven?|Where is my hat?|Where did Olaf go?|Where is the castle?|Where are the trolls?|Where do you live?|Where is Anna?|Where is the sled?|Where can we skate?|Where are my mittens?
+who|Who made the snowman?|Who is at the door?|Who is that?|Who can skate?|Who ate the carrot?|Who has a red scarf?|Who is cold?|Who is your sister?|Who wants cocoa?|Who lives in the castle?
+which|Which hat is red?|Which sled is yours?|Which way is the castle?|Which troll is asleep?|Which carrot is for Sven?|Which coat do you like?|Which path is safe?|Which star is the brightest?|Which mitten is lost?|Which one is Olaf?
+any|Is there any cake left?|Do you have any carrots?|Is there any snow?|I do not have any mittens.|Are there any trolls?|Has Sven had any lunch?|Is there any cocoa?|Can you see any stars?|I do not see any ice.|Did Olaf find any sticks?
+many|There are many snowflakes.|How many trolls are there?|Sven ate many carrots.|There are many trees.|Many stars are out.|How many sleds do we have?|Olaf has many friends.|Many birds flew by.|There are many rooms in the castle.|How many mittens are lost?
+more|Sven wants more carrots.|Can I have more cocoa?|We need more snow.|Olaf wants more hugs.|Skate one more time.|There is more ice.|I want more cake.|Make more snowflakes, Elsa.|More snow fell.|Tell me more.
+before|Put on a coat before you go out.|Eat before you skate.|Elsa was home before Anna.|Wash your hands before lunch.|Sven ran home before the storm.|Look before you jump.|I had cocoa before bed.|Before the snow came, it was cold.|Say goodbye before you go.|Before night came, we went home.
+other|Anna lost her other glove.|Where is my other boot?|The other troll is asleep.|Sven is on the other side.|Hold the other hand.|The other sled is red.|We help each other.|Try the other door.|The other tree is taller.|Olaf lost his other arm.
+were|Elsa and Anna were in the castle.|We were cold.|They were on the hill.|You were brave.|The trolls were asleep.|We were skating.|The lakes were frozen.|Were you at the castle?|The trees were white.|Sven and Kristoff were tired.
+because|Olaf is happy because it is snowing.|Sven ran because he saw a carrot.|I have a coat because it is cold.|The lake froze because it was cold.|Anna smiled because Elsa came home.|We went home because it was dark.|Kristoff is tired because he walked far.|I wear mittens because my hands are cold.|The trolls slept because it was night.|Olaf has a scarf because he likes it.
+want|I want a hot drink.|I want a carrot.|Do you want cocoa?|We want to skate.|Olaf and Sven want to play.|I want my sister.|They want more snow.|Do you want a hug?|I want to see the castle.|We want to go home.
+saw|Kristoff saw a reindeer.|I saw a troll.|Olaf saw the sun.|We saw the castle.|Anna saw Elsa.|Sven saw a carrot.|I saw a snowflake.|They saw a big storm.|We saw stars.|Who saw my hat?
+put|Put on your hat.|Put the sled here.|Olaf put on a scarf.|Put the carrot in the bag.|I put my boots on.|Put snow in the bucket.|Anna put on her coat.|Put the cup down.|Elsa put ice on the lake.|Put your mittens on.
+could|Olaf could not find his nose.|Could you help me?|Sven could run fast.|I could see the castle.|We could skate all day.|Could I have a carrot?|Anna could not sleep.|The troll could not see.|Elsa could make snow.|Could we go home?
+should|We should go home.|You should wear a coat.|Should I skate?|Sven should eat.|We should help Olaf.|You should be careful on the ice.|Should we go up the hill?|Anna should rest.|We should be kind.|What should we do?
+would|Would you like a hug?|Sven would like a carrot.|I would like to skate.|Would you help me?|Olaf would like the sun.|It would be fun.|Would you like cocoa?|Anna would like to play.|Who would like a sled ride?|I would go with you.
+right|Turn right at the tree.|You are right!|Is this the right way?|Hold it in your right hand.|The castle is on the right.|That is right, Olaf.|Put on your right boot.|Sven ran right up the hill.|Go right home.|Is that right?
+two|Olaf has two arms.|I see two trolls.|Sven ate two carrots.|Anna and Elsa are two sisters.|I have two mittens.|There are two sleds.|Two birds sang.|Wait two minutes.|Two stars are out.|We made two snowmen.
+four|Sven has four legs.|I see four trees.|There are four sleds.|I have four mittens.|Four trolls sat on a rock.|It is four o'clock.|Four birds flew by.|We made four snowballs.|The castle has four towers.|Count to four.
+goes|The sled goes fast.|Sven goes up the hill.|Olaf goes to the castle.|Anna goes skating.|Snow goes on the hill.|The wind goes whoosh.|Elsa goes into the castle.|The troll goes to sleep.|Kristoff goes home.|Up it goes!
+does|Does Elsa like snow?|What does Sven want?|Olaf does a dance.|Does Anna skate?|Where does Kristoff live?|Does the troll sleep?|How does Elsa make ice?|Sven does a trick.|Does it snow today?|Who does Olaf hug?
+made|Elsa made an ice castle.|We made a snowman.|Anna made cocoa.|Kristoff made a sled.|I made a snowball.|Who made this?|Olaf made a friend.|The trolls made a fire.|Elsa made it snow.|Sven made a mess.
+their|They put on their coats.|The trolls sat on their rocks.|Anna and Elsa hug their friend.|The birds are in their nest.|They love their castle.|Kristoff and Sven ate their lunch.|The children lost their hats.|They took their sleds.|The reindeer ran to their home.|They waved their hands.
+once|Once there was a snowman.|Olaf skated once.|Do it once more.|Once upon a time, it snowed.|I saw a troll once.|Sven ate it all at once.|Once a year, the lake freezes.|Anna went there once.|Once the sun came out, the snow was gone.|Ring the bell once.
+upon|Olaf sat upon a rock.|Once upon a time, there was a castle.|Snow fell upon the hill.|A bird sat upon the tree.|The crown sat upon her head.|Upon the hill was a castle.|The troll sat upon a stone.|Ice formed upon the lake.|Snow fell upon Sven.|Upon a sled, we slid down.
+always|Anna is always kind.|Olaf is always happy.|It is always cold here.|Sven always wants carrots.|Elsa always helps.|We always skate on Sunday.|The trolls always sing.|I always wear a scarf.|Kristoff always has a map.|Sisters always hug.
+also|Sven also likes snow.|I also have a sled.|Anna can also skate.|Olaf is also here.|Elsa also made a snowflake.|We also had cocoa.|The trolls are also small.|Kristoff also sings.|I also want a hug.|It is also windy.
+of|Anna had a cup of cocoa.|Sven has a bag of carrots.|Olaf is made of snow.|We are at the top of the hill.|A lot of snow fell.|Some of the trolls sleep.|Elsa is the queen of the castle.|I have a pair of mittens.|One of the sleds is red.|Look at the box of cake.
+eight|There are eight trees.|I see eight stars.|Sven ate eight carrots.|It is eight o'clock.|Eight trolls sat down.|The castle has eight doors.|Count to eight.|We made eight snowballs.|Eight birds flew by.|I have eight buttons.
+love|I love the snow.|Anna and Elsa love each other.|I love cocoa.|We love to skate.|Olaf and Sven love hugs.|I love my sister.|They love the castle.|I love the stars.|We love Sven.|I love winter.
+cover|Snow will cover the hill.|Cover your ears.|Ice will cover the lake.|Cover the cake.|Cover Olaf with a blanket.|Snow is a white cover.|The book has a blue cover.|Cover your nose with a scarf.|Leaves cover the path.|Cover the fire.
+after|We had cocoa after skating.|After lunch, we played.|Sven ran after Kristoff.|After the storm, the sun came out.|Olaf came after Anna.|After dark, the trolls woke.|Wash your hands after play.|Elsa went home after the party.|After the snow, we made a snowman.|I slept after the long day.
+every|It snows every day.|Sven eats a carrot every day.|Every tree is white.|Olaf hugs every friend.|Every snowflake is different.|We skate every week.|Every troll is asleep.|Anna smiles every morning.|Every window has ice.|I see stars every night.
+mother|The mother hugs her baby.|Anna and Elsa's mother was a queen.|The troll mother sang.|My mother made cocoa.|The mother reindeer ran.|A mother bird sat on her nest.|Mother, look at the snow!|Where is your mother?|Her mother gave her a hat.|The mother smiled.
+father|The father reads a story.|Anna and Elsa's father was a king.|My father made a sled.|The father troll laughed.|Father, can we skate?|The father reindeer is big.|His father is kind.|Where is your father?|The father carried the sled.|My father likes the snow.`;
+const TRICKY = TRICKY_TEXT.split('\n').map(l=>{const [w,...s]=l.split('|'); return {w,s};});
+const SIGHT = new Set(['into','see','for',...TRICKY.map(t=>t.w.toLowerCase())]);
+const NAMES = new Set(['elsa','anna','olaf','kristoff','sven']);
+
+const PICS = {ship:'⛵',shell:'🐚',fish:'🐟',shop:'🏪',chip:'🍟',chin:'🙂',king:'👑',ring:'💍',song:'🎵',pink:'🌸',drink:'🥤',bank:'🏦',
+  cat:'🐱',cup:'☕',duck:'🦆',rock:'🪨',sock:'🧦',wind:'🌬️',rain:'🌧️',train:'🚆',snail:'🐌',paint:'🎨',play:'🧸',day:'☀️',tray:'🍽️',
+  cake:'🍰',gate:'🚪',lake:'🏞️',skate:'⛸️',game:'🎲',sleigh:'🛷',tree:'🌳',feet:'🦶',sleep:'😴',queen:'👑',freeze:'❄️',
+  sea:'🌊',leaf:'🍃',dream:'💭',stream:'🏞️',key:'🔑',field:'🌾',shield:'🛡️',match:'🔥',lunch:'🥪',kit:'🎒',
+  hat:'🎩',bag:'👜',map:'🗺️',bed:'🛏️',hen:'🐔',pen:'🖊️',pig:'🐷',pin:'📌',dog:'🐶',log:'🪵',pot:'🍲',fox:'🦊',sun:'☀️',bun:'🍞',
+  bug:'🐛',egg:'🥚',hut:'🛖',jug:'🫗',gem:'💎',bridge:'🌉',badge:'📛',school:'🏫',bell:'🔔',doll:'🪆',hill:'⛰️',lamb:'🐑',thumb:'👍',
+  net:'🥅',nut:'🥜',knot:'🪢',knee:'🦵',rat:'🐀',van:'🚐',web:'🕸️',zip:'🤐',fizz:'🫧',phone:'📱',ghost:'👻',chef:'🧑‍🍳',moth:'🦋',
+  night:'🌙',light:'💡',pie:'🥧',bike:'🚲',sky:'🌌',fly:'🪰',coat:'🧥',boat:'⛵',snow:'❄️',home:'🏠',bone:'🦴',toe:'🦶',
+  cube:'🧊',moon:'🌙',spoon:'🥄',food:'🍲',glue:'🧴',fruit:'🍎',soup:'🍜',book:'📖',cook:'🧑‍🍳',wood:'🪵',foot:'🦶',
+  cloud:'☁️',house:'🏠',mouth:'👄',cow:'🐄',crown:'👑',owl:'🦉',coin:'🪙',boy:'👦',toy:'🧸',oil:'🛢️',
+  star:'⭐',car:'🚗',farm:'🚜',scarf:'🧣',palm:'🌴',heart:'💗',hair:'💇',chair:'🪑',bear:'🐻',pear:'🍐',
+  ear:'👂',deer:'🦌',fork:'🍴',horn:'📯',storm:'⛈️',corn:'🌽',ball:'⚽',door:'🚪',claw:'🦀',bird:'🐦',girl:'👧',shirt:'👕',
+  skirt:'👗',pearl:'⚪',worm:'🪱',onion:'🧅',bacon:'🥓',baby:'👶',paper:'📄',music:'🎵',mirror:'🪞',dollar:'💵',treasure:'💎',
+  potion:'🧪',station:'🚉',television:'📺',pony:'🐴',menu:'📋'};
+
+// ---------- Helpers ----------
+const parse = s => s.split('|').map(p=>{
+  const target=p.endsWith('*'), silent=p.endsWith('~'); let t=p.replace(/[*~]$/,''); let snd=null;
+  if(t.includes('=')){[t,snd]=t.split('=');}
+  return {t,target,silent,snd};
+});
+const textOf = tiles => tiles.map(x=>x.t).join('');
+const allWords = s => s.spell.flatMap(sp=>sp.w.map(w=>({tiles:parse(w), g:sp.g, word:textOf(parse(w))})));
+const commonWords = s => { const c=allWords(s).filter(w=>!s.spell.find(x=>x.g===w.g).rare); return c.length?c:allWords(s); };
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const FLAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4.2 10.5l3-.5-1-3M19.8 13.5l-3 .5 1 3M4.2 13.5l3 .5-1 3M19.8 10.5l-3-.5 1-3"/></svg>';
+
+// ---------- Storage (per device, same key as before so progress is kept) ----------
+const KEY='snowflake-sounds-v1';
+let P = {words:{}, sentences:{}, spelt:{}};
+try{ const raw=localStorage.getItem(KEY); if(raw) P=Object.assign(P, JSON.parse(raw)); }catch(e){}
+P.words=P.words||{}; P.sentences=P.sentences||{}; P.spelt=P.spelt||{}; P.tricky=P.tricky||{};
+const tstat = w => { const t=P.tricky[w] || (P.tricky[w]={read:0,notyet:0,spelt:0,lines:{}}); t.lines=t.lines||{}; return t; };
+const tLinesRead = t => Object.keys(P.tricky[t.w]?.lines||{}).filter(k=>k<t.s.length).length;
+const tKnown = t => tLinesRead(t)>=t.s.length && (P.tricky[t.w]?.spelt||0)>=1;
+const tProgress = t => Math.min(1, tLinesRead(t)/t.s.length*0.8 + ((P.tricky[t.w]?.spelt||0)>=1?0.2:0));
+const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){} };
+const wstat = w => P.words[w] || (P.words[w]={ok:0,notyet:0});
+const learnt = w => (P.words[w]?.ok||0) >= 3;
+const soundProgress = s => { const ws=allWords(s); return ws.filter(x=>learnt(x.word)).length/ws.length; };
+const readCount = s => allWords(s).reduce((n,x)=>n+(P.words[x.word]?.ok?1:0),0);
+
+// ---------- State ----------
+const S = {view:'home', sid:null, tab:'meet', blend:null, sort:null, spell:null, read:0, resetArm:false};
+const sound = ()=> SOUNDS.find(s=>s.id===S.sid);
+const app = document.getElementById('app');
+function nextSuggested(){ return SOUNDS.find(s=>soundProgress(s)<0.6) || null; }
+
+// ---------- Views ----------
+function render(){
+  if(S.view==='home') app.innerHTML = homeView();
+  else if(S.view==='sound') app.innerHTML = soundView();
+  else if(S.view==='tricky') app.innerHTML = trickyView();
+  else app.innerHTML = adultView();
+}
+function header(){
+  return `<header class="top"><div class="brand">${FLAKE}<h1>Snowflake Sounds</h1></div>
+    ${S.view==='home' ? `<button class="pill-btn" data-a="adult">Grown-ups</button>` : `<button class="pill-btn" data-a="home">All sounds</button>`}</header>`;
+}
+function flakes(frac){
+  const on=Math.round(frac*5); let h='';
+  for(let i=0;i<5;i++) h+=FLAKE.replace('<svg','<svg class="'+(i<on?'on':'')+'"');
+  return `<div class="flakes" aria-label="${on} of 5 snowflakes">${h}</div>`;
+}
+function homeView(){
+  const nxt=nextSuggested();
+  const stage=(n,label)=>`<section class="stage"><h2>${label}</h2><div class="grid">${
+    SOUNDS.filter(s=>s.stage===n).map(s=>`<button class="scard ${nxt&&nxt.id===s.id?'next':''}" data-a="open" data-id="${s.id}">
+      ${nxt&&nxt.id===s.id?'<span class="tag">Up next</span>':''}
+      <span class="big">${esc(s.title)}</span><span class="exw">as in ${esc(s.ex)}</span>
+      <span class="sp">${s.spell.map(x=>esc(x.g)).join(' · ')}</span>
+      ${flakes(soundProgress(s))}</button>`).join('')}</div></section>`;
+  return header()+`<p class="intro fade">44 sounds, every spelling, all in short words. Spellings that only appear in longer words are at the bottom. Tap a sound to begin.</p>`
+    + STAGES.map(x=>stage(x.n,x.label)).join('')
+    + `<section class="stage"><h2>Tricky words · one set per word, learnt by sight</h2><div class="grid tgrid-home">${
+      TRICKY.map((t,i)=>`<button class="scard tset" data-a="topen" data-set="${i}">
+        <span class="big">${esc(t.w)}</span><span class="sp">${t.s.length} sentences</span>${flakes(tProgress(t))}</button>`).join('')}</div></section>`;
+}
+
+function soundView(){
+  const s=sound(); const multi=s.spell.filter(x=>!x.rare).length>1;
+  const tabs=[['meet','Meet'],['blend','Blend'],...(multi?[['sort','Sort']]:[]),['spell','Spell'],['read','Read']];
+  if(!tabs.some(t=>t[0]===S.tab)) S.tab='meet';
+  let body='';
+  if(S.tab==='meet') body=meetPanel(s);
+  if(S.tab==='blend') body=blendPanel(s);
+  if(S.tab==='sort') body=sortPanel(s);
+  if(S.tab==='spell') body=spellPanel(s);
+  if(S.tab==='read') body=readPanel(s);
+  return header()+`<div class="sound-head"><h2>${esc(s.title)}</h2><span class="exw">as in ${esc(s.ex)}</span></div>
+    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-a="tab" data-t="${k}">${l}</button>`).join('')}</div>
+    <div class="panel fade">${body}</div>`;
+}
+
+function meetPanel(s){
+  const later = s.later?.length ? `<p class="hint">Also spelt this way in longer words (practise these in Longer words at the bottom)</p>
+    <div class="spellings">${s.later.map(l=>`<div class="spell later"><span class="g">${esc(l.g)}</span><span class="ex">${esc(l.ex)}</span></div>`).join('')}</div>` : '';
+  return `<p class="hint">Here are the ways to spell this sound.</p>
+  <div class="spellings">${s.spell.map(sp=>{const ex=textOf(parse(sp.w[0]));
+    return `<div class="spell"><span class="g">${esc(sp.g)}</span>
+      <span class="ex">${esc(ex)}</span>${sp.rare?'<span class="rare">Later</span>':''}</div>`;}).join('')}</div>
+  ${later}
+  <p class="rule">${esc(s.rule)}</p>`;
+}
+
+// Blend
+function buildQueue(s){
+  return allWords(s).map((w,i)=>({w,i,ok:P.words[w.word]?.ok||0}))
+    .sort((a,b)=>a.ok-b.ok || a.i-b.i).map(x=>x.w);
+}
+function blendPanel(s){
+  if(!S.blend){ S.blend={q:buildQueue(s), pos:0, tapped:[], joined:false}; }
+  const B=S.blend; const item=B.q[B.pos % B.q.length]; const tiles=item.tiles;
+  const need=tiles.map((t,i)=>t.silent?null:i).filter(i=>i!==null);
+  const ready=need.every(i=>B.tapped.includes(i));
+  const targets=tiles.map((t,i)=>t.target?i:-1).filter(i=>i>=0);
+  const split=targets.length>1 && targets[1]-targets[0]>1;
+  const pic=PICS[item.word];
+  return `<div class="pic ${B.joined&&pic?'':'empty'}" aria-hidden="true">${pic||''}</div>
+    <div class="tiles ${B.joined?'joined':''}">${tiles.map((t,i)=>`<button class="tile ${t.target?'target':''} ${t.silent?'silent':''} ${B.tapped.includes(i)?'done':''}"
+      data-a="tile" data-i="${i}" ${B.joined?'disabled':''} aria-label="${esc(t.t)}">${esc(t.t)}</button>`).join('')}</div>
+    ${split?`<p class="split-note">The two blue letters work as a team.</p>`:''}
+    <p class="msg">${B.joined?'Can you read it?':ready?'Now blend the sounds together.':'Say each sound as you tap it, left to right.'}</p>
+    <div class="row">${B.joined
+      ? `<button class="btn pink" data-a="notyet">Not yet</button>
+         <button class="btn" data-a="readok">I read it</button>`
+      : `<button class="btn" data-a="join" ${ready?'':'disabled'}>Blend it</button>`}</div>
+    <span class="counter">Word ${B.pos % B.q.length + 1} of ${B.q.length} · ${esc(item.g)}</span>`;
+}
+
+// Sort
+function newSort(s){
+  const ws=commonWords(s);
+  let w; do{ w=ws[Math.floor(Math.random()*ws.length)]; }while(S.sort && ws.length>1 && w.word===S.sort.item.word);
+  S.sort={item:w, tried:[], right:false};
+}
+function sortPanel(s){
+  if(!S.sort) newSort(s);
+  const T=S.sort; const opts=s.spell.filter(x=>!x.rare);
+  const msg = T.right ? `Yes. <b>${esc(T.item.g)}</b> is the spelling in ${esc(T.item.word)}.` : T.tried.length ? 'Look again at the letters.' : 'Which spelling is in this word?';
+  return `<div class="tiles joined">${T.item.tiles.map(t=>`<span class="tile ${T.right&&t.target?'target':''}">${esc(t.t)}</span>`).join('')}</div>
+    <p class="msg">${msg}</p>
+    <div class="choices">${opts.map(o=>`<button class="choice ${T.right&&o.g===T.item.g?'right':''} ${T.tried.includes(o.g)?'tried':''}"
+      data-a="pick" data-g="${esc(o.g)}" ${T.right?'disabled':''}>${esc(o.g)}</button>`).join('')}</div>
+    ${T.right?`<button class="btn" data-a="nextsort">Next word</button>`:''}`;
+}
+
+// Spell: build the word from a bank of tiles that includes other spellings of the same sound
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function newSpell(s){
+  const ws=commonWords(s);
+  const prev=S.spell?.item.word;
+  const pool=ws.filter(w=>w.word!==prev);
+  const withPic=pool.filter(w=>PICS[w.word]);
+  const from=(withPic.length && Math.random()<0.7)?withPic:(pool.length?pool:ws);
+  const item=from[Math.floor(Math.random()*from.length)];
+  const extra=s.spell.filter(x=>!x.rare && x.g!==item.g && !x.g.includes('-')).map(x=>x.g)
+    .filter(g=>!item.tiles.some(t=>t.t===g));
+  const bank=shuffle([...item.tiles.map(t=>t.t), ...shuffle(extra).slice(0,2)]).map(t=>({t,used:false}));
+  S.spell={item, placed:[], bank, wrong:null, peek:false, sid:s.id};
+}
+function spellPanel(s){
+  if(!S.spell || S.spell.sid!==s.id) newSpell(s);
+  const T=S.spell, tiles=T.item.tiles, done=T.placed.length===tiles.length, pic=PICS[T.item.word];
+  const slots=tiles.map((t,i)=>`<span class="slot ${t.target?'tgt':''} ${i<T.placed.length?'full':''} ${i===T.placed.length&&!done?'now':''}">${i<T.placed.length?esc(t.t):''}</span>`).join('');
+  const msg = done ? `Yes. You spelt ${esc(T.item.word)}.` : T.wrong!==null ? 'Try another tile.' : 'Spell the word. The blue boxes hold the sound.';
+  return `<div class="pic ${pic?'':'empty'}" aria-hidden="true">${pic||''}</div>
+    ${done?'':`<button class="peek" data-a="peek">${T.peek?`<span class="peekword">${esc(T.item.word)}</span>`:'Grown-up: show me the word to say'}</button>`}
+    <div class="slots" aria-label="${tiles.length} boxes">${slots}</div>
+    <p class="msg">${msg}</p>
+    ${done?`<button class="btn" data-a="nextspell">Next word</button>`:
+    `<div class="bank">${T.bank.map((b,i)=>`<button class="choice ${T.wrong===i?'tried':''}" data-a="place" data-i="${i}" ${b.used?'disabled':''}>${esc(b.t)}</button>`).join('')}</div>
+     ${T.placed.length?`<button class="btn soft" data-a="spellundo">Start again</button>`:''}`}
+    <span class="counter">${allWords(s).filter(w=>P.spelt[w.word]).length} words spelt for this sound</span>`;
+}
+
+// Read
+function readPanel(s){
+  const need=3, have=readCount(s);
+  if(have<need) return `<div class="locked">${FLAKE.replace('<svg','<svg style="width:40px;height:40px;color:var(--blue-ink)"')}
+    <p style="margin:0">Read ${need} words in Blend first, then sentences open here.</p>
+    <span class="counter">${have} of ${need} read</span>
+    <button class="btn" data-a="tab" data-t="blend">Go to Blend</button></div>`;
+  const list=SENTENCES[s.id]; const i=S.read % list.length; const sent=list[i];
+  const words=sent.split(' ').map(tok=>{
+    const tgt=tok.startsWith('['); const clean=tok.replace(/[\[\]]/g,'');
+    const bare=clean.replace(/[.,?!]/g,''); const lower=bare.toLowerCase();
+    const cls= tgt?'t': NAMES.has(lower)?'n': SIGHT.has(lower)?'s':'';
+    return `<span class="w ${cls}">${esc(clean)}</span>`;
+  }).join('');
+  const done=P.sentences[s.id+':'+i]||0;
+  return `<div class="sentence">${words}</div>
+    <div class="key"><span><i class="dot" style="background:var(--blue)"></i>New sound</span>
+      <span><i class="dot" style="background:var(--pink)"></i>Tricky word</span>
+      <span><i class="dot" style="border-bottom:2px dotted var(--ink-soft);border-radius:0"></i>Name</span></div>
+    <p class="msg">${done?'You have read this one before.':'Read the line out loud.'}</p>
+    <div class="row"><button class="btn" data-a="lineok">I read it</button></div>
+    <span class="counter">Sentence ${i+1} of ${list.length}</span>`;
+}
+
+// Tricky words
+function tSentence(t, line){
+  const w=t.w;
+  return `<div class="sentence">${line.split(' ').map(tok=>{
+    const bare=tok.replace(/[^\w']/g,'');
+    const hit = w==='I' ? bare==='I' : bare.toLowerCase()===w;
+    return `<span class="w ${hit?'tk':''}">${esc(tok)}</span>`;}).join('')}</div>`;
+}
+function trickyView(){
+  const t=TRICKY[S.tset];
+  const tabs=[['read','Read'],['spell','Spell']];
+  const body = S.ttab==='read'?tReadPanel(t):tSpellPanel(t);
+  const prev=S.tset>0, next=S.tset<TRICKY.length-1;
+  return header()+`<div class="sound-head"><h2>Tricky word: <span style="background:var(--pink);border-radius:12px;padding:0 12px">${esc(t.w)}</span></h2>
+      <div class="row"><button class="btn soft" style="min-width:0" data-a="tmove" data-d="-1" ${prev?'':'disabled'}>Previous word</button>
+      <button class="btn soft" style="min-width:0" data-a="tmove" data-d="1" ${next?'':'disabled'}>Next word</button></div></div>
+    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.ttab===k}" data-a="ttab" data-t="${k}">${l}</button>`).join('')}</div>
+    <div class="panel fade">${body}</div>`;
+}
+function tReadPanel(t){
+  const i=S.tpos%t.s.length, done=P.tricky[t.w]?.lines?.[i];
+  return `<p class="hint">The pink word is the tricky word. It does not follow the usual sound rules.</p>
+    ${tSentence(t,t.s[i])}
+    <div class="key"><span><i class="dot" style="background:var(--pink)"></i>Tricky word</span></div>
+    <p class="msg">${done?'You have read this one before.':'Read the line out loud.'}</p>
+    <div class="row"><button class="btn pink" data-a="tnot">Not yet</button><button class="btn" data-a="tread">I read it</button></div>
+    <span class="counter">Sentence ${i+1} of ${t.s.length} · ${tLinesRead(t)} read</span>`;
+}
+function newTSpell(t){
+  const letters=[...t.w]; const abc='abcdefghijklmnoprstuwy'.split('').filter(c=>!letters.includes(c.toLowerCase()));
+  const bank=shuffle([...letters, ...shuffle(abc).slice(0,2)]).map(c=>({t:c,used:false}));
+  S.tsp={t, phase:'look', placed:[], bank, wrong:null};
+}
+function tSpellPanel(t){
+  if(!S.tsp || S.tsp.t!==t) newTSpell(t);
+  const T=S.tsp, letters=[...t.w], done=T.placed.length===letters.length;
+  if(T.phase==='look') return `<p class="hint">Look at the word and say it.</p>
+    <div class="tword">${esc(t.w)}</div>${tSentence(t,t.s[0])}
+    <button class="btn" data-a="tcover">Cover it and spell it</button>`;
+  const slots=letters.map((c,i)=>`<span class="slot ${i<T.placed.length?'full':''} ${i===T.placed.length&&!done?'now':''}">${i<T.placed.length?esc(c):''}</span>`).join('');
+  return `<div class="tword ${done?'':'covered'}" aria-label="${done?esc(t.w):'covered word'}">${esc(t.w)}</div>
+    <div class="slots">${slots}</div>
+    <p class="msg">${done?'Check: does your word match?':T.wrong!==null?'Try another letter.':'Spell the word from memory.'}</p>
+    ${done?`<button class="btn" data-a="tagain">Spell it again</button>`:
+    `<div class="bank">${T.bank.map((b,i)=>`<button class="choice ${T.wrong===i?'tried':''}" data-a="tplace" data-i="${i}" ${b.used?'disabled':''}>${esc(b.t)}</button>`).join('')}</div>
+     <div class="row"><button class="btn soft" data-a="tpeek">Look again</button>${T.placed.length?`<button class="btn soft" data-a="tundo">Start again</button>`:''}</div>`}
+    <span class="counter">Spelt ${P.tricky[t.w]?.spelt||0} times</span>`;
+}
+
+// Grown-ups
+function adultView(){
+  const rows=STAGES.map(st=>`<p class="stagehead">${st.label}</p>`+SOUNDS.filter(s=>s.stage===st.n).map(s=>{
+    const ws=allWords(s); const l=ws.filter(w=>learnt(w.word)).length;
+    const weak=ws.filter(w=>{const st=P.words[w.word]; return st && st.notyet>=2 && st.notyet>=st.ok;}).map(w=>w.word);
+    const n=ws.filter(w=>P.spelt[w.word]).length;
+    return `<div class="arow"><div class="top"><span>${esc(s.title)} <span style="color:var(--ink-soft);font-weight:500">(${s.spell.map(x=>esc(x.g)).join(', ')})</span></span>
+      <span class="counter">${l} / ${ws.length} learnt</span></div>
+      <div class="bar"><i style="width:${Math.round(l/ws.length*100)}%"></i></div>
+      ${n?`<span class="counter">${n} spelt</span>`:''}
+      ${weak.length?`<span class="weak">Needs practice: ${weak.map(esc).join(', ')}</span>`:''}</div>`;
+  }).join('')).join('');
+  return header()+`<div class="adult fade">
+    <p class="small">A word counts as learnt after the child reads it 3 times (tap “I read it” in Blend). Progress is saved on this device only.</p>
+    <div class="small">How the 44 sounds are set out for British English:
+      <ul>
+        <li>wh is taught with w, as most British speakers say them the same.</li>
+        <li>aw, au, augh and ough are taught with or, and au in laugh with ar.</li>
+        <li>The ear, air and ure sounds have a quiet r.</li>
+        <li>Spellings that only appear in longer words (such as ti in motion, y in baby, irr in mirror) are practised in the Longer words section at the bottom.</li>
+      </ul></div>
+    ${rows}
+    <p class="stagehead">Tricky words</p>
+    ${(()=>{const known=TRICKY.filter(tKnown), started=TRICKY.filter(t=>!tKnown(t)&&P.tricky[t.w]);
+      const weak=TRICKY.filter(t=>{const st=P.tricky[t.w]; return st && st.notyet>=2 && st.notyet>=st.read;});
+      return `<div class="arow"><div class="top"><span>Tricky words known</span><span class="counter">${known.length} / ${TRICKY.length}</span></div>
+        <div class="bar"><i style="width:${Math.round(known.length/TRICKY.length*100)}%"></i></div>
+        <span class="small">A word is known once all its sentences are read and it has been spelt once.</span>
+        ${known.length?`<span class="small">Known: ${known.map(t=>esc(t.w)).join(', ')}</span>`:''}
+        ${started.length?`<span class="small">In progress: ${started.map(t=>esc(t.w)).join(', ')}</span>`:''}
+        ${weak.length?`<span class="weak">Needs practice: ${weak.map(t=>esc(t.w)).join(', ')}</span>`:''}</div>`;})()}
+    <div class="arow setting"><span>Start again from zero</span>
+      <button class="btn ${S.resetArm?'pink':'soft'}" data-a="reset">${S.resetArm?'Tap again to clear':'Clear progress'}</button></div>
+  </div>`;
+}
+
+// ---------- Events ----------
+app.addEventListener('click', e=>{
+  const b=e.target.closest('[data-a]'); if(!b) return;
+  const a=b.dataset.a, s=sound();
+  if(a!=='reset') S.resetArm=false;
+  switch(a){
+    case 'home': S.view='home'; break;
+    case 'adult': S.view='adult'; break;
+    case 'open': S.view='sound'; S.sid=b.dataset.id; S.tab='meet'; S.blend=null; S.sort=null; S.spell=null; S.read=0; break;
+    case 'tab': S.tab=b.dataset.t; break;
+    case 'tile': {
+      const B=S.blend; const item=B.q[B.pos%B.q.length]; const i=+b.dataset.i; const t=item.tiles[i];
+      const idx=[i]; if(t.target) item.tiles.forEach((x,j)=>{ if(x.target) idx.push(j); });
+      idx.forEach(j=>{ if(!B.tapped.includes(j)) B.tapped.push(j); });
+      break; }
+    case 'join': S.blend.joined=true; break;
+    case 'readok': case 'notyet': {
+      const B=S.blend; const w=B.q[B.pos%B.q.length].word; const st=wstat(w);
+      if(a==='readok') st.ok++; else st.notyet++; save();
+      B.pos++; B.tapped=[]; B.joined=false;
+      if(B.pos>=B.q.length){ S.blend={q:buildQueue(s),pos:0,tapped:[],joined:false}; }
+      break; }
+    case 'pick': {
+      const T=S.sort; const g=b.dataset.g;
+      if(g===T.item.g){ T.right=true; } else if(!T.tried.includes(g)) T.tried.push(g);
+      break; }
+    case 'nextsort': newSort(s); break;
+    case 'peek': S.spell.peek=!S.spell.peek; break;
+    case 'place': {
+      const T=S.spell, i=+b.dataset.i, want=T.item.tiles[T.placed.length];
+      if(want && T.bank[i].t===want.t){ T.bank[i].used=true; T.placed.push(i); T.wrong=null;
+        if(T.placed.length===T.item.tiles.length){ P.spelt[T.item.word]=(P.spelt[T.item.word]||0)+1; save(); } }
+      else T.wrong=i;
+      break; }
+    case 'spellundo': S.spell.bank.forEach(x=>x.used=false); S.spell.placed=[]; S.spell.wrong=null; break;
+    case 'nextspell': newSpell(s); break;
+    case 'lineok': { const k=s.id+':'+(S.read%SENTENCES[s.id].length); P.sentences[k]=(P.sentences[k]||0)+1; save(); S.read++; break; }
+    case 'topen': S.view='tricky'; S.tset=+b.dataset.set; S.ttab='read'; S.tpos=0; S.tsp=null; break;
+    case 'tmove': S.tset=Math.max(0,Math.min(TRICKY.length-1,S.tset+(+b.dataset.d))); S.tpos=0; S.tsp=null; break;
+    case 'ttab': S.ttab=b.dataset.t; break;
+    case 'tread': case 'tnot': { const t=TRICKY[S.tset], i=S.tpos%t.s.length, st=tstat(t.w);
+      if(a==='tread'){ st.read++; st.lines[i]=1; } else st.notyet++; save(); S.tpos++; break; }
+    case 'tcover': S.tsp.phase='spell'; break;
+    case 'tpeek': S.tsp.phase='look'; break;
+    case 'tplace': { const T=S.tsp, i=+b.dataset.i, want=[...T.t.w][T.placed.length];
+      if(T.bank[i].t===want){ T.bank[i].used=true; T.placed.push(i); T.wrong=null;
+        if(T.placed.length===[...T.t.w].length){ tstat(T.t.w).spelt++; save(); } }
+      else T.wrong=i;
+      break; }
+    case 'tundo': S.tsp.bank.forEach(x=>x.used=false); S.tsp.placed=[]; S.tsp.wrong=null; break;
+    case 'tagain': newTSpell(TRICKY[S.tset]); break;
+    case 'reset': if(S.resetArm){ P={words:{},sentences:{},spelt:{},tricky:{}}; save(); S.resetArm=false; } else S.resetArm=true; break;
+  }
+  render();
+});
+render();
+}
+</script>
+</body></html>
