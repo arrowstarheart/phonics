@@ -12,15 +12,16 @@ Open `index.html` in a browser. Keep the `audio` folder next to it. There is no 
 
 ## Daily lesson
 
-106 guided lessons of about 15 minutes for a child and a grown-up, built on Orton-Gillingham ideas. They run in 8 parts: first letters, more letters, letter teams and blends, magic e, vowel teams, r sounds, rare spellings, and longer words.
+113 guided lessons of about 15 minutes for a child and a grown-up, built on Orton-Gillingham ideas. They run in 8 parts: first letters, more letters, letter teams and blends, magic e, vowel teams, r sounds, rare spellings, and longer words.
 
 - **Six steps**: listen, cards, blend, new (see, say, write in the air, trace), read, spell.
+- **Splitting longer words** (part 8): find the vowels, tap where to split, read one beat at a time, then join. This step replaces Blend and covers small words joined together, two consonants, blends, one consonant (try both ways), endings and beginnings, consonant + le, two vowels, lazy vowels and three beats.
 - **Fair words only**: every word uses only spellings and tricky words already taught. Keep this rule when adding lessons.
 - **Scoring**: the grown-up taps Not yet, With help or Got it. A missed word gets a cue that matches the mistake, then comes back later. An item is secure after a clean answer on 3 different days.
 - **New words check**: each part ends with six words that never appear earlier in the lessons.
 - **Sound**: recorded clips say whole words. A grown-up can record the single sounds, which stay on the device.
 
-To add a lesson, add a line to `MORE_TEXT`, and list how each new word splits into spellings in `DSEG_TEXT`. Spellings are in `DU_TEXT` and tricky words in `DT_TEXT`.
+To add a lesson, add a line to `MORE_TEXT`, and list how each new word splits into spellings in `DSEG_TEXT`. Spellings are in `DU_TEXT` and tricky words in `DT_TEXT`. Longer words also need their split in `SPLIT_TEXT`.
 
 Lesson progress is stored separately from the rest of the app (`snowflake-lessons-v1`).
 
