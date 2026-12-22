@@ -6,147 +6,224 @@
 <meta name="claude:search" content="A calm phonics app that teaches children to read and spell one-syllable words in British English. It covers all 44 sounds with every spelling, using tap-to-blend tiles, spelling sorts, build-a-word spelling and short winter-themed sentences. Soft pastel pink and blue, no sound, no timers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Cinzel+Decorative:wght@700&amp;display=swap">
 <style>
-/* Layout: one calm column; home = 44 sound cards in 6 stages, sound view = quiet tabs, big tap targets */
+/* A winter kingdom in flat colour. Ice blue = sounds, pink = tricky words, lilac = everything quiet.
+   Each colour has an -edge: the thick side of the slab of ice. Navy for every letter. */
 :root{
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-  --bg:#f8f3f6; --surface:#ffffff; --pink:#f4dde6; --pink-ink:#b06a86;
-  --blue:#dde9f6; --blue-ink:#5b84ae; --ink:#3a4660; --ink-soft:#6f7a91; --line:#e8dfe6;
-  --read:"Andika", "Comic Sans MS", "Trebuchet MS", sans-serif;
-  --ui:"Nunito", system-ui, sans-serif;
-  --r:18px; color-scheme:light;
+  --bg:#f5fafe; --surface:#ffffff;
+  --blue:#d0e8fa; --blue-edge:#93c2e8; --blue-deep:#a3d2f4; --blue-deep-edge:#62a0d2; --blue-ink:#24558c;
+  --pink:#fbd9e6; --pink-edge:#e9a4bf; --pink-deep:#f6bed2; --pink-ink:#a33a64;
+  --plain:#efedfb; --plain-edge:#c6c0ea; --lilac:#dbd7f6; --lilac-deep:#beb8ea;
+  --ink:#17295a; --ink-soft:#3a4a78;
+  --sky:#bfe0f7;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#1f2433; --surface:#283043; --pink:#4a3a4b; --pink-ink:#e8b2c6;
-  --blue:#33445f; --blue-ink:#a9c6e6; --ink:#eef1f7; --ink-soft:#a9b2c5; --line:#3a435b; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#1f2433; --surface:#283043; --pink:#4a3a4b; --pink-ink:#e8b2c6;
-  --blue:#33445f; --blue-ink:#a9c6e6; --ink:#eef1f7; --ink-soft:#a9b2c5; --line:#3a435b; color-scheme:dark}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;overflow-x:clip;
-  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:20px 48px}
-.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:0 solid}
+h1,h2{font-size:inherit;font-weight:inherit}
+svg{display:block}
+body{margin:0;background:var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:3px solid var(--blue-ink);outline-offset:3px}
-.fade{animation:fade .35s ease}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+button:disabled{cursor:default}
+.fade{animation:fade .2s var(--ease)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:10px}
-.brand h1{font-family:var(--read);font-size:1.6rem;margin:0;font-weight:700}
-.brand svg{width:34px;height:34px;color:var(--blue-ink)}
-.pill-btn{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:700;font-size:.9rem;color:var(--ink-soft)}
-.pill-btn:hover{border-color:var(--blue-ink);color:var(--ink)}
+/* Page: sky, snow, drifts */
+.page{min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:"Andika","Comic Sans MS","Trebuchet MS",sans-serif;font-size:1.0625rem;line-height:1.5;overflow-x:clip}
+.page.tone-pink{--sky:#fbd3e2}
+.page.tone-lilac{--sky:#d6d2f5;--lilac:#e8e5fb;--lilac-deep:#c3bdec}
+.wrap{width:100%;max-width:792px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.home .wrap{max-width:992px}
+.sky{background:var(--sky);padding-top:env(safe-area-inset-top,0px)}
+.sky .wrap{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px 10px}
+.sky h1{font-family:"Cinzel Decorative","Andika",serif;font-size:clamp(1rem,4.4vw,1.2rem);line-height:1.2;margin:0;font-weight:700}
+.pill-btn{background:var(--surface);border-radius:999px;padding:10px 18px;font-weight:700;font-size:1rem;white-space:nowrap;box-shadow:0 3px 0 var(--blue-edge)}
+.tone-pink .pill-btn{box-shadow:0 3px 0 var(--pink-edge)}
+.tone-lilac .pill-btn{box-shadow:0 3px 0 var(--lilac-deep)}
+main.wrap{flex:1 0 auto;display:flex;flex-direction:column;gap:24px;padding-block:20px 48px}
 
-.intro{font-size:1.05rem;color:var(--ink-soft);margin:0}
-.stage h2{font-size:.95rem;color:var(--ink-soft);margin:0 0 10px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.scard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:132px;transition:border-color .2s}
-.scard:hover{border-color:var(--blue-ink)}
-.scard.next{border-color:var(--blue-ink);box-shadow:0 0 0 4px var(--blue)}
-.scard .big{font-family:var(--read);font-size:1.7rem;font-weight:700;line-height:1.1}
-.scard .exw{font-family:var(--read);font-size:.95rem;color:var(--ink)}
-.scard .sp{font-family:var(--read);font-size:1rem;color:var(--ink-soft)}
-.scard .tag{font-size:.8rem;font-weight:700;color:var(--blue-ink)}
-.flakes{display:flex;gap:4px;margin-top:auto}
-.flakes svg{width:16px;height:16px;color:var(--line)}
-.flakes svg.on{color:var(--blue-ink)}
+.scene,.drifts{position:relative;overflow:hidden;pointer-events:none}
+.scene{height:84px}
+.scene.tall{height:140px}
+.scene svg:not(.sky-flake),.drifts>svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);max-width:none;overflow:visible}
+.scene>svg{height:84px;width:550px}
+.scene.tall>svg{height:140px;width:916px}
+.drifts{height:96px;margin-top:auto}
+.drifts>svg{height:120px;width:785px}
+.snow{fill:#fff}
+.peak-lit{fill:var(--lilac)}
+.peak-shade{fill:var(--lilac-deep)}
+.ice-lit{fill:#f3faff}
+.ice-shade{fill:#8fc3ea}
+.ice-door{fill:var(--blue-ink)}
+.hill-back{fill:#e2f1fc}
+.hill-front{fill:var(--bg)}
+.pine{fill:#6f9fcb}
+.sky-flake{color:#fff}
+.drift-back{fill:var(--lilac)}
+.drift-front{fill:var(--blue)}
+.tone-pink .drift-front{fill:var(--pink)}
 
-.sound-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.sound-head h2{font-family:var(--read);font-size:2rem;margin:0;flex:1;min-width:0}
-.sound-head .exw{font-family:var(--read);color:var(--ink-soft);font-size:1.1rem}
-.tabs{display:flex;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:4px}
-.tabs button{flex:1;min-width:0;padding:10px 4px;border-radius:999px;font-weight:700;color:var(--ink-soft);font-size:.95rem}
-.tabs button[aria-selected="true"]{background:var(--pink);color:var(--ink)}
+/* Ice: a flat slab with a white rim, a thick lower edge and one glint across the corner */
+.scard,.spell{position:relative;isolation:isolate;overflow:hidden;border:2px solid #fff;border-radius:22px;background:var(--blue);box-shadow:0 4px 0 var(--blue-edge)}
+.scard::before,.spell::before{content:"";position:absolute;z-index:-1;top:0;right:0;width:44px;height:44px;background:#fff;opacity:.75;clip-path:polygon(0 0,38% 0,100% 62%,100% 100%)}
 
-.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-.rule{background:var(--blue);border-radius:14px;padding:12px 16px;font-size:1rem;max-width:56ch;text-align:left;margin:0}
-.spellings{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}
-.spell{border:1.5px solid var(--line);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg)}
-.spell .g{font-family:var(--read);font-size:2.2rem;font-weight:700;color:var(--blue-ink);line-height:1.1}
-.spell .ex{font-family:var(--read);font-size:1.05rem}
-.spell .rare{font-size:.8rem;font-weight:700;color:var(--pink-ink)}
-.spell.later{border-style:dashed;background:transparent}
-.spell.later .g{color:var(--ink-soft)}
-.hint{color:var(--ink-soft);font-size:.95rem;margin:0}
+/* Home */
+.intro{font-size:1.1rem;color:var(--ink-soft);margin:0;max-width:60ch}
+.stage{margin-top:12px}
+.stage h2{font-size:1.25rem;line-height:1.35;margin:0 0 14px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.scard{padding:16px;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:136px;transition:background-color .15s var(--ease),transform .12s var(--ease),box-shadow .12s var(--ease)}
+.scard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-edge)}
+.scard .big{font-size:1.6rem;font-weight:700;line-height:1.2}
+.scard .exw{font-size:1.05rem}
+.scard .sp{color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scard .tag{font-weight:700}
+.scard.next{grid-column:span 2;padding-right:124px;background:var(--blue-deep);box-shadow:0 4px 0 var(--blue-deep-edge)}
+.scard.next::before{content:none}
+.scard.next .big{font-size:2.2rem}
+.next-flake{position:absolute;right:16px;top:50%;width:96px;height:96px;margin-top:-48px;color:#fff}
+.scard.tset{background:var(--pink);box-shadow:0 4px 0 var(--pink-edge);min-height:116px}
+.scard.tset:active{box-shadow:0 1px 0 var(--pink-edge)}
+.flakes{display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:8px;color:#fff}
+.flakes>svg{width:18px;height:18px}
+.flakes .on{color:var(--ink)}
+.flakes .sparkles{width:22px;height:18px;margin:0}
 
-.pic{width:96px;height:96px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-size:3rem;filter:saturate(.55)}
+/* Sound and tricky word */
+.sound-head{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+.sound-head h2{font-size:2.3rem;line-height:1.25;margin:0;font-weight:700}
+.sound-head .exw{color:var(--ink-soft);font-size:1.25rem}
+.sound-head .row{margin-left:auto}
+.tabs{display:flex;gap:6px;background:var(--surface);border-radius:999px;padding:6px;box-shadow:0 0 0 2px var(--blue)}
+.tabs button{flex:1;min-width:0;padding:12px 4px;border-radius:999px;font-weight:700;color:var(--ink-soft)}
+.tabs button[aria-selected="true"]{background:var(--blue-deep);color:var(--ink)}
+.panel{background:var(--surface);border-radius:30px;padding:24px 14px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;box-shadow:0 0 0 2px var(--blue),0 6px 0 2px var(--blue)}
+.tone-pink .tabs{box-shadow:0 0 0 2px var(--pink)}
+.tone-pink .tabs button[aria-selected="true"]{background:var(--pink-deep)}
+.tone-pink .panel{box-shadow:0 0 0 2px var(--pink),0 6px 0 2px var(--pink)}
+.hint{color:var(--ink-soft);margin:0}
+.msg{min-height:1.6em;font-size:1.2rem;margin:0}
+.msg.reward{font-size:1.35rem}
+.counter{font-size:.95rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.sparkles{display:inline-block;vertical-align:middle;width:40px;height:34px;margin-inline:6px;overflow:visible;fill:var(--blue-deep-edge)}
+.sparkles.flip{transform:scaleX(-1)}
+.sparkles path{transform-box:fill-box;transform-origin:center;animation:glint .28s var(--ease) backwards}
+.sparkles path:nth-child(2){fill:var(--pink-edge);animation-delay:.06s}
+.sparkles path:nth-child(3){fill:#9f96dc;animation-delay:.12s}
+@keyframes glint{from{opacity:0;transform:scale(.6) rotate(-30deg)}to{opacity:1;transform:none}}
+
+.rule{background:var(--plain);border-radius:22px;padding:18px 22px;font-size:1.1rem;max-width:60ch;text-align:left;margin:0}
+.spellings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;width:100%}
+.spell{padding:20px 10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.spell .g{font-size:2.5rem;font-weight:700;line-height:1.15}
+.spell .ex{font-size:1.15rem}
+.spell .rare{font-size:.95rem;color:var(--ink-soft)}
+.spell.later{background:var(--plain);box-shadow:0 4px 0 var(--plain-edge)}
+
+/* The picture sits in a snow globe */
+.pic{position:relative;isolation:isolate;overflow:hidden;width:124px;height:124px;border-radius:50%;border:4px solid #fff;background:var(--blue);box-shadow:0 0 0 3px var(--blue-edge);display:grid;place-items:center;font-size:3.4rem}
+.pic::before{content:"";position:absolute;z-index:-1;left:-20%;bottom:-62%;width:140%;height:100%;border-radius:50%;background:#fff}
 .pic.empty{visibility:hidden}
-.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;transition:gap .5s ease}
-.tiles.joined{gap:0}
-.tile{font-family:var(--read);font-size:2.6rem;font-weight:700;min-width:60px;padding:8px 12px;border-radius:16px;background:var(--bg);border:2px solid var(--line);line-height:1.2;transition:background .25s,border-color .25s,border-radius .5s}
-.tiles.joined .tile{border-radius:0;border-left-width:0}
-.tiles.joined .tile:first-child{border-radius:16px 0 0 16px;border-left-width:2px}
-.tiles.joined .tile:last-child{border-radius:0 16px 16px 0}
-.tile.target{background:var(--blue);border-color:var(--blue-ink);color:var(--ink)}
-.tile.silent{color:var(--ink-soft)}
-.tile.done{box-shadow:inset 0 -5px 0 var(--pink-ink)}
-.tile:disabled{cursor:default}
-.split-note{font-size:.9rem;color:var(--ink-soft);margin:-8px 0 0}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;transition:gap .28s var(--ease)}
+.tile{--edge:var(--plain-edge);font-size:2.3rem;font-weight:700;min-width:56px;padding:12px;border-radius:18px;background:var(--plain);line-height:1.2;box-shadow:0 5px 0 var(--edge);transition:background-color .15s var(--ease),border-radius .28s var(--ease)}
+.tile.target{--edge:var(--blue-deep-edge);background:var(--blue-deep)}
+.tile.silent{color:var(--ink-soft);font-weight:400}
+.tile.done{box-shadow:inset 0 -6px 0 var(--ink),0 5px 0 var(--edge)}
+.tiles.joined{gap:14px 0}
+.tiles.joined .tile{border-radius:0;min-width:0;box-shadow:0 5px 0 var(--edge)}
+.tiles.joined .tile:first-child{border-radius:18px 0 0 18px;padding-left:20px}
+.tiles.joined .tile:last-child{border-radius:0 18px 18px 0;padding-right:20px}
+.split-note{color:var(--ink-soft);margin:-6px 0 0}
 
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.btn{border-radius:999px;padding:14px 24px;font-weight:700;font-size:1.05rem;background:var(--blue);color:var(--ink);min-width:140px}
-.btn.soft{background:var(--bg);border:1.5px solid var(--line);color:var(--ink-soft)}
-.btn.pink{background:var(--pink)}
-.btn:disabled{opacity:.45;cursor:default}
-.msg{min-height:1.6em;font-size:1.1rem;font-family:var(--read);margin:0}
-.counter{font-size:.85rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{border-radius:999px;padding:15px 28px;font-weight:700;font-size:1.15rem;line-height:1.3;background:var(--blue-deep);min-width:150px;box-shadow:0 4px 0 var(--blue-deep-edge);transition:transform .12s var(--ease)}
+.btn:not(:disabled):active,.choice:not(:disabled):active{transform:translateY(3px)}
+.btn.soft{background:var(--plain);font-size:1rem;padding:12px 20px;box-shadow:0 3px 0 var(--plain-edge)}
+.btn.pink{background:var(--pink);box-shadow:0 4px 0 var(--pink-edge)}
+.btn:disabled{background:var(--plain);color:var(--ink-soft);box-shadow:none}
+.btn.soft:disabled{opacity:.45}
 
-.choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.choice{font-family:var(--read);font-size:1.8rem;font-weight:700;padding:10px 18px;border-radius:16px;border:2px solid var(--line);background:var(--bg);min-width:76px}
-.choice.right{background:var(--blue);border-color:var(--blue-ink)}
-.choice.tried{background:var(--pink);border-color:var(--pink)}
-.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.slot{font-family:var(--read);font-size:2.2rem;font-weight:700;min-width:58px;height:72px;padding:0 10px;border-radius:14px;border:2px dashed var(--line);display:grid;place-items:center;line-height:1}
-.slot.tgt{border-color:var(--blue-ink);background:color-mix(in srgb, var(--blue) 50%, transparent)}
-.slot.full{border-style:solid;background:var(--bg)}
-.slot.full.tgt{background:var(--blue)}
-.slot.now{border-color:var(--pink-ink)}
-.bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:520px}
-.bank .choice{font-size:1.9rem;min-width:64px}
+.choices,.bank{display:flex;gap:14px 12px;flex-wrap:wrap;justify-content:center}
+.bank{max-width:560px}
+.choice{font-size:2rem;font-weight:700;line-height:1.3;padding:12px 18px;border-radius:18px;border:2px solid var(--blue-edge);background:var(--surface);min-width:72px;box-shadow:0 4px 0 var(--blue-edge);transition:background-color .15s var(--ease),transform .12s var(--ease)}
+.choice.right{background:var(--blue-deep);border-color:var(--blue-deep-edge);box-shadow:0 4px 0 var(--blue-deep-edge)}
+.choice.tried{background:var(--pink);border-color:var(--pink-edge);box-shadow:0 4px 0 var(--pink-edge)}
 .bank .choice:disabled{visibility:hidden}
-.peek{font-size:.95rem;color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px;padding:8px}
-.peekword{font-family:var(--read);font-size:1.3rem;color:var(--ink)}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.slot{font-size:2.2rem;font-weight:700;min-width:58px;height:76px;padding:0 12px;border-radius:18px;background:var(--plain);display:grid;place-items:center;line-height:1}
+.slot.tgt{background:var(--blue)}
+.slot.full.tgt{background:var(--blue-deep)}
+.slot.now{box-shadow:inset 0 0 0 3px var(--ink)}
+.peek{color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px;padding:8px}
+.peekword{font-size:1.5rem;color:var(--ink)}
 
-.sentence{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;font-family:var(--read);font-size:2rem;line-height:1.4;max-width:100%}
-.w{padding:2px 8px;border-radius:12px;border:2px solid transparent}
-.w.t{background:var(--blue)}
-.w.s{background:var(--pink);color:var(--ink)}
+/* Sentences stay plain. A tricky word is pink and underlined, so it never rests on colour alone. */
+.sentence{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 6px;font-size:2rem;line-height:1.4;max-width:100%}
+.w{padding:2px 8px;border-radius:12px}
+.w.t{background:var(--blue-deep)}
+.w.s,.w.tk{background:var(--pink);box-shadow:inset 0 -4px 0 var(--pink-ink)}
+.w.tk{font-weight:700}
 .w.n{text-decoration:underline dotted var(--ink-soft) 2px;text-underline-offset:6px}
-.key{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.85rem;color:var(--ink-soft)}
-.key span{display:inline-flex;align-items:center;gap:6px}
-.dot{width:14px;height:14px;border-radius:5px;display:inline-block}
-.locked{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-soft);font-size:1.05rem;max-width:40ch}
+.key{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:center;color:var(--ink-soft)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:18px;height:18px;border-radius:6px;display:inline-block}
+.locked{display:flex;flex-direction:column;align-items:center;gap:14px;font-size:1.2rem;max-width:36ch;padding-block:16px}
+.locked>svg{width:88px;height:88px;color:var(--blue-deep-edge)}
+.tword{position:relative;overflow:hidden;font-size:3.6rem;font-weight:700;line-height:1.2;background:var(--pink);border-radius:26px;padding:14px 36px;box-shadow:0 5px 0 var(--pink-edge)}
+/* Covered: the word has frozen over */
+.tword.covered{color:transparent;background:var(--blue-deep);box-shadow:0 5px 0 var(--blue-deep-edge);user-select:none}
+.tword .frost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff}
+.frost svg{flex:none;width:52px;height:52px}
+.frost svg:nth-child(2){width:72px;height:72px}
 
-.adult{display:flex;flex-direction:column;gap:14px}
-.arow{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
-.arow .top{display:flex;justify-content:space-between;gap:10px;font-weight:700;flex-wrap:wrap}
-.bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+/* Grown-ups: a plain list */
+.adult{display:flex;flex-direction:column}
+.small{color:var(--ink-soft);margin:0 0 14px;max-width:65ch}
+.small ul{margin:6px 0 0;padding-left:22px;list-style:disc}
+.stagehead{font-size:1.25rem;line-height:1.35;font-weight:700;margin:28px 0 4px}
+.arow{padding:16px 0;border-bottom:2px solid var(--blue);display:flex;flex-direction:column;gap:8px}
+.arow .top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;font-weight:700;flex-wrap:wrap}
+.arow .top .counter{font-weight:400}
+.arow .small{margin:0}
+.bar{height:12px;background:var(--blue);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--blue-ink);border-radius:99px}
-.weak{font-family:var(--read);font-size:1rem;color:var(--pink-ink)}
-.small{font-size:.95rem;color:var(--ink-soft);margin:0;max-width:65ch}
-.small ul{margin:6px 0 0;padding-left:20px}
-.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.stagehead{font-weight:700;color:var(--ink-soft);margin:8px 0 -4px}
-.w.tk{background:var(--pink);color:var(--ink);font-weight:700}
-.tword{font-family:var(--read);font-size:4rem;font-weight:700;line-height:1.1;background:var(--pink);border-radius:20px;padding:6px 28px}
-.tword.covered{color:transparent;background:repeating-linear-gradient(45deg,var(--pink),var(--pink) 10px,var(--bg) 10px,var(--bg) 20px)}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;width:100%}
-.tcard{border:1.5px solid var(--line);border-radius:16px;padding:14px 10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:4px}
-.tcard:hover{border-color:var(--pink-ink)}
-.tcard .g{font-family:var(--read);font-size:1.9rem;font-weight:700}
-.tcard .marks{font-size:.8rem;color:var(--ink-soft)}
-.tcard .marks b{color:var(--pink-ink)}
-.scard.tset .big{color:var(--pink-ink)}
-.tgrid-home{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
-.tgrid-home .scard{min-height:110px}
+.bar.tricky{background:var(--pink)}
+.bar.tricky i{background:var(--pink-ink)}
+.weak{color:var(--pink-ink)}
+.arow.setting{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:0;margin-top:16px;font-weight:700}
+
+@media (min-width:640px){
+  .sky .wrap{padding-block:22px 12px}
+  .sky h1{font-size:1.6rem}
+  .scene{height:112px}
+  .scene>svg{height:112px;width:733px}
+  .scene.tall{height:210px;margin-top:-40px}
+  .scene.tall>svg{height:210px;width:1375px}
+  main.wrap{gap:28px;padding-block:28px 64px}
+  .drifts{height:120px}
+  .drifts>svg{height:150px;width:982px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px 16px}
+  .tgrid-home{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .panel{padding:32px 28px}
+  .spellings{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 16px}
+  .tile{font-size:3rem;min-width:76px;padding:14px 18px;border-radius:22px}
+  .sentence{font-size:2.5rem}
+  .tword{font-size:4.5rem}
+}
+@media (hover:hover){
+  .scard:hover{background:var(--blue-deep)}
+  .scard.tset:hover{background:var(--pink-deep)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head><body>
 
-<div class="wrap" id="app"><p class="intro">Loading the sounds…</p></div>
+<div id="app"><p class="intro">Loading the sounds…</p></div>
 
 <script>
 {
@@ -468,7 +545,52 @@ const allWords = s => s.spell.flatMap(sp=>sp.w.map(w=>({tiles:parse(w), g:sp.g, 
 const commonWords = s => { const c=allWords(s).filter(w=>!s.spell.find(x=>x.g===w.g).rare); return c.length?c:allWords(s); };
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const FLAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4.2 10.5l3-.5-1-3M19.8 13.5l-3 .5 1 3M4.2 13.5l3 .5-1 3M19.8 10.5l-3-.5 1-3"/></svg>';
+// ---------- Winter art, all drawn here ----------
+// One arm of each snowflake, drawn from the centre up. Six turned copies make the flake.
+const ARMS = {
+  fern:'M24 24V3M24 10l-5-4M24 10l5-4M24 17l-6-5M24 17l6-5',
+  star:'M24 24V4M24 14l-4-5 4-5 4 5zM24 19l-5-3M24 19l5-3',
+  plain:'M24 24V4M24 13l-6-5M24 13l6-5',
+};
+const flake = (kind, attrs='', stroke=2.5) => `<svg ${attrs} viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
+  [0,60,120,180,240,300].map(turn=>`<path d="${ARMS[kind]}" transform="rotate(${turn} 24 24)"/>`).join('')}</svg>`;
+const sparkles = flip => `<svg class="sparkles ${flip?'flip':''}" viewBox="0 0 48 40" aria-hidden="true"><path d="M30 4q2 14 14 16q-12 2-14 16q-2-14-14-16q12-2 14-16z"/><path d="M10 2q1 7 7 8q-6 1-7 8q-1-7-7-8q6-1 7-8z"/><path d="M10 24q1 6 6 7q-5 1-6 7q-1-6-6-7q5-1 6-7z"/></svg>`;
+const reward = (right, msg) => `<p class="msg ${right?'reward':''}">${right?sparkles():''}${msg}${right?sparkles(true):''}</p>`;
+
+// Scenery is drawn 1440 x 220, centred, and runs on well past both sides.
+/** A rolling hill line; the first swell bends toward `bend`, and each one after mirrors it. */
+const wave = (y, bend) =>
+  `M-2000 ${y}Q-1700 ${bend} -1400 ${y}` +
+  [-800, -200, 400, 1000, 1600, 2200, 2800, 3400].map((x) => `T${x} ${y}`).join('') +
+  'V400H-2000z'
+
+const PEAKS = [
+  [-1300, 80, 210], [-960, 50, 230], [-620, 96, 190], [-260, 60, 220],
+  [120, 92, 190], [360, 62, 210], [600, 104, 170], [1040, 78, 190], [1290, 52, 220],
+  [1560, 96, 180], [1860, 60, 220], [2200, 88, 200], [2520, 56, 220],
+]
+const SPIRES = [
+  [722, 12, 112, 132], [918, 12, 108, 130], [750, 16, 80, 106], [890, 16, 74, 102],
+  [782, 16, 42, 78], [858, 16, 34, 74], [820, 22, 2, 52],
+]
+const PINES = [[430, 186, 58], [472, 184, 76], [640, 172, 50], [1010, 186, 70], [1050, 192, 52], [1230, 198, 66], [60, 184, 64], [-300, 176, 70], [1700, 176, 70]]
+const FLAKES = [
+  [30, 10, 56, 'star'], [215, 52, 30, 'plain'], [490, 42, 40, 'fern'], [660, 30, 28, 'plain'],
+  [960, 34, 36, 'star'], [1150, 44, 30, 'plain'], [1400, 4, 60, 'fern'], [1660, 30, 44, 'star'], [-240, 0, 44, 'fern'],
+]
+const peak = ([x,y,half]) => { const cap=(220-y)*0.3, w=half*0.3;
+  return `<path class="peak-lit" d="M${x} ${y}L${x-half} 220H${x}z"/><path class="peak-shade" d="M${x} ${y}L${x+half} 220H${x}z"/>
+    <path class="snow" d="M${x} ${y}L${x-w} ${y+cap}l${w*0.5} ${-cap*0.2}L${x} ${y+cap*1.25}l${w*0.45} ${-cap*0.45}L${x+w} ${y+cap}z"/>`; };
+const spire = ([x,half,top,shoulder]) => `<path class="ice-lit" d="M${x} ${top}L${x-half} ${shoulder}V221H${x}z"/><path class="ice-shade" d="M${x} ${top}L${x+half} ${shoulder}V221H${x}z"/>`;
+const pine = ([x,y,size]) => { const w=size*0.3;
+  return `<path class="pine" d="M${x} ${y-size}l${w*0.6} ${size*0.38}h${-w*0.25}l${w*0.5} ${size*0.3}h${-w*0.25}l${w*0.4} ${size*0.32}h${-w*2}l${w*0.4} ${-size*0.32}h${-w*0.25}l${w*0.5} ${-size*0.3}h${-w*0.25}z"/>
+    <path class="snow" d="M${x} ${y-size}l${w*0.38} ${size*0.24}l${-w*0.38} ${-size*0.05}l${-w*0.38} ${size*0.05}z"/>`; };
+const scenery = palace => `<div class="scene ${palace?'tall':''}" aria-hidden="true"><svg viewBox="0 0 1440 220">${PEAKS.map(peak).join('')}${
+  palace?SPIRES.map(spire).join('')+'<path class="ice-door" d="M808 221V134l12-15 12 15v87z"/>':''}<path class="hill-back" d="${wave(180,140)}"/>${
+  PINES.map(pine).join('')}<path class="hill-front" d="${wave(203,222)}"/>${
+  FLAKES.map(([x,y,size,kind])=>flake(kind,`class="sky-flake" x="${x}" y="${y}" width="${size}" height="${size}"`)).join('')}</svg></div>`;
+const DRIFTS = `<footer class="drifts" aria-hidden="true"><svg viewBox="0 0 1440 220"><path class="drift-back" d="${wave(120,70)}"/>${
+  [200,262,610,1010,1066,1120].map((x,i)=>pine([x, x===610?118:150, i%2?62:84])).join('')}<path class="drift-front" d="${wave(160,190)}"/></svg></footer>`;
 
 // ---------- Storage (per device, same key as before so progress is kept) ----------
 const KEY='snowflake-sounds-v1';
@@ -493,33 +615,49 @@ function nextSuggested(){ return SOUNDS.find(s=>soundProgress(s)<0.6) || null; }
 
 // ---------- Views ----------
 function render(){
-  if(S.view==='home') app.innerHTML = homeView();
-  else if(S.view==='sound') app.innerHTML = soundView();
-  else if(S.view==='tricky') app.innerHTML = trickyView();
-  else app.innerHTML = adultView();
+  const next=document.createElement('template');
+  next.innerHTML = S.view==='home' ? homeView() : S.view==='sound' ? soundView() : S.view==='tricky' ? trickyView() : adultView();
+  patch(app, next.content);
 }
-function header(){
-  return `<header class="top"><div class="brand">${FLAKE}<h1>Snowflake Sounds</h1></div>
-    ${S.view==='home' ? `<button class="pill-btn" data-a="adult">Grown-ups</button>` : `<button class="pill-btn" data-a="home">All sounds</button>`}</header>`;
+// Change only what differs, so a tap keeps keyboard focus and does not replay the fade.
+// A different data-key means a different thing: swap it whole.
+function patch(from, to){
+  const a=[...from.childNodes], b=[...to.childNodes];
+  b.forEach((n,i)=>{
+    const o=a[i];
+    if(!o) return from.appendChild(n);
+    if(o.nodeName!==n.nodeName || o.dataset?.key!==n.dataset?.key) return o.replaceWith(n);
+    if(n.nodeType!==1){ if(o.data!==n.data) o.data=n.data; return; }
+    for(const {name} of [...o.attributes]) if(!n.hasAttribute(name)) o.removeAttribute(name);
+    for(const {name,value} of [...n.attributes]) if(o.getAttribute(name)!==value) o.setAttribute(name,value);
+    patch(o,n);
+  });
+  a.slice(b.length).forEach(o=>o.remove());
+}
+// The sky says where you are: ice blue for sounds, dusk pink for tricky words, lilac for grown-ups.
+function page(tone, body){
+  const home=S.view==='home';
+  return `<div class="page tone-${tone} ${home?'home':''}" data-key="${S.view}"><header class="sky"><div class="wrap"><h1>Snowflake Sounds</h1>
+    ${home ? `<button class="pill-btn" data-a="adult">Grown-ups</button>` : `<button class="pill-btn" data-a="home">All sounds</button>`}</div>${scenery(home)}</header>
+    <main class="wrap">${body}</main>${DRIFTS}</div>`;
 }
 function flakes(frac){
-  const on=Math.round(frac*5); let h='';
-  for(let i=0;i<5;i++) h+=FLAKE.replace('<svg','<svg class="'+(i<on?'on':'')+'"');
-  return `<div class="flakes" aria-label="${on} of 5 snowflakes">${h}</div>`;
+  const on=Math.round(frac*5); if(!on) return '';
+  return `<span class="flakes" role="img" aria-label="${on} of 5 snowflakes">${[0,1,2,3,4].map(i=>flake('plain',`class="${i<on?'on':''}"`,5)).join('')}${on===5?sparkles():''}</span>`;
 }
 function homeView(){
   const nxt=nextSuggested();
   const stage=(n,label)=>`<section class="stage"><h2>${label}</h2><div class="grid">${
     SOUNDS.filter(s=>s.stage===n).map(s=>`<button class="scard ${nxt&&nxt.id===s.id?'next':''}" data-a="open" data-id="${s.id}">
-      ${nxt&&nxt.id===s.id?'<span class="tag">Up next</span>':''}
+      ${nxt&&nxt.id===s.id?flake('star','class="next-flake"')+'<span class="tag">Up next</span>':''}
       <span class="big">${esc(s.title)}</span><span class="exw">as in ${esc(s.ex)}</span>
       <span class="sp">${s.spell.map(x=>esc(x.g)).join(' · ')}</span>
       ${flakes(soundProgress(s))}</button>`).join('')}</div></section>`;
-  return header()+`<p class="intro fade">44 sounds, every spelling, all in short words. Spellings that only appear in longer words are at the bottom. Tap a sound to begin.</p>`
+  return page('blue', `<p class="intro fade">44 sounds, every spelling, all in short words. Spellings that only appear in longer words are at the bottom. Tap a sound to begin.</p>`
     + STAGES.map(x=>stage(x.n,x.label)).join('')
     + `<section class="stage"><h2>Tricky words · one set per word, learnt by sight</h2><div class="grid tgrid-home">${
       TRICKY.map((t,i)=>`<button class="scard tset" data-a="topen" data-set="${i}">
-        <span class="big">${esc(t.w)}</span><span class="sp">${t.s.length} sentences</span>${flakes(tProgress(t))}</button>`).join('')}</div></section>`;
+        <span class="big">${esc(t.w)}</span><span class="sp">${t.s.length} sentences</span>${flakes(tProgress(t))}</button>`).join('')}</div></section>`);
 }
 
 function soundView(){
@@ -532,9 +670,9 @@ function soundView(){
   if(S.tab==='sort') body=sortPanel(s);
   if(S.tab==='spell') body=spellPanel(s);
   if(S.tab==='read') body=readPanel(s);
-  return header()+`<div class="sound-head"><h2>${esc(s.title)}</h2><span class="exw">as in ${esc(s.ex)}</span></div>
+  return page('blue', `<div class="sound-head"><h2>${esc(s.title)}</h2><span class="exw">as in ${esc(s.ex)}</span></div>
     <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-a="tab" data-t="${k}">${l}</button>`).join('')}</div>
-    <div class="panel fade">${body}</div>`;
+    <div class="panel fade" data-key="${s.id}-${S.tab}">${body}</div>`);
 }
 
 function meetPanel(s){
@@ -584,7 +722,7 @@ function sortPanel(s){
   const T=S.sort; const opts=s.spell.filter(x=>!x.rare);
   const msg = T.right ? `Yes. <b>${esc(T.item.g)}</b> is the spelling in ${esc(T.item.word)}.` : T.tried.length ? 'Look again at the letters.' : 'Which spelling is in this word?';
   return `<div class="tiles joined">${T.item.tiles.map(t=>`<span class="tile ${T.right&&t.target?'target':''}">${esc(t.t)}</span>`).join('')}</div>
-    <p class="msg">${msg}</p>
+    ${reward(T.right,msg)}
     <div class="choices">${opts.map(o=>`<button class="choice ${T.right&&o.g===T.item.g?'right':''} ${T.tried.includes(o.g)?'tried':''}"
       data-a="pick" data-g="${esc(o.g)}" ${T.right?'disabled':''}>${esc(o.g)}</button>`).join('')}</div>
     ${T.right?`<button class="btn" data-a="nextsort">Next word</button>`:''}`;
@@ -612,7 +750,7 @@ function spellPanel(s){
   return `<div class="pic ${pic?'':'empty'}" aria-hidden="true">${pic||''}</div>
     ${done?'':`<button class="peek" data-a="peek">${T.peek?`<span class="peekword">${esc(T.item.word)}</span>`:'Grown-up: show me the word to say'}</button>`}
     <div class="slots" aria-label="${tiles.length} boxes">${slots}</div>
-    <p class="msg">${msg}</p>
+    ${reward(done,msg)}
     ${done?`<button class="btn" data-a="nextspell">Next word</button>`:
     `<div class="bank">${T.bank.map((b,i)=>`<button class="choice ${T.wrong===i?'tried':''}" data-a="place" data-i="${i}" ${b.used?'disabled':''}>${esc(b.t)}</button>`).join('')}</div>
      ${T.placed.length?`<button class="btn soft" data-a="spellundo">Start again</button>`:''}`}
@@ -622,7 +760,7 @@ function spellPanel(s){
 // Read
 function readPanel(s){
   const need=3, have=readCount(s);
-  if(have<need) return `<div class="locked">${FLAKE.replace('<svg','<svg style="width:40px;height:40px;color:var(--blue-ink)"')}
+  if(have<need) return `<div class="locked">${flake('star')}
     <p style="margin:0">Read ${need} words in Blend first, then sentences open here.</p>
     <span class="counter">${have} of ${need} read</span>
     <button class="btn" data-a="tab" data-t="blend">Go to Blend</button></div>`;
@@ -635,7 +773,7 @@ function readPanel(s){
   }).join('');
   const done=P.sentences[s.id+':'+i]||0;
   return `<div class="sentence">${words}</div>
-    <div class="key"><span><i class="dot" style="background:var(--blue)"></i>New sound</span>
+    <div class="key"><span><i class="dot" style="background:var(--blue-deep)"></i>New sound</span>
       <span><i class="dot" style="background:var(--pink)"></i>Tricky word</span>
       <span><i class="dot" style="border-bottom:2px dotted var(--ink-soft);border-radius:0"></i>Name</span></div>
     <p class="msg">${done?'You have read this one before.':'Read the line out loud.'}</p>
@@ -656,11 +794,11 @@ function trickyView(){
   const tabs=[['read','Read'],['spell','Spell']];
   const body = S.ttab==='read'?tReadPanel(t):tSpellPanel(t);
   const prev=S.tset>0, next=S.tset<TRICKY.length-1;
-  return header()+`<div class="sound-head"><h2>Tricky word: <span style="background:var(--pink);border-radius:12px;padding:0 12px">${esc(t.w)}</span></h2>
+  return page('pink', `<div class="sound-head"><h2>Tricky word: <span style="background:var(--pink);border-radius:16px;padding:0 14px">${esc(t.w)}</span></h2>
       <div class="row"><button class="btn soft" style="min-width:0" data-a="tmove" data-d="-1" ${prev?'':'disabled'}>Previous word</button>
       <button class="btn soft" style="min-width:0" data-a="tmove" data-d="1" ${next?'':'disabled'}>Next word</button></div></div>
     <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.ttab===k}" data-a="ttab" data-t="${k}">${l}</button>`).join('')}</div>
-    <div class="panel fade">${body}</div>`;
+    <div class="panel fade" data-key="${esc(t.w)}-${S.ttab}">${body}</div>`);
 }
 function tReadPanel(t){
   const i=S.tpos%t.s.length, done=P.tricky[t.w]?.lines?.[i];
@@ -683,9 +821,9 @@ function tSpellPanel(t){
     <div class="tword">${esc(t.w)}</div>${tSentence(t,t.s[0])}
     <button class="btn" data-a="tcover">Cover it and spell it</button>`;
   const slots=letters.map((c,i)=>`<span class="slot ${i<T.placed.length?'full':''} ${i===T.placed.length&&!done?'now':''}">${i<T.placed.length?esc(c):''}</span>`).join('');
-  return `<div class="tword ${done?'':'covered'}" aria-label="${done?esc(t.w):'covered word'}">${esc(t.w)}</div>
+  return `<div class="tword ${done?'':'covered'}" aria-label="${done?esc(t.w):'covered word'}">${esc(t.w)}${done?'':`<span class="frost">${flake('plain')}${flake('star')}${flake('plain')}</span>`}</div>
     <div class="slots">${slots}</div>
-    <p class="msg">${done?'Check: does your word match?':T.wrong!==null?'Try another letter.':'Spell the word from memory.'}</p>
+    ${reward(done, done?'Check: does your word match?':T.wrong!==null?'Try another letter.':'Spell the word from memory.')}
     ${done?`<button class="btn" data-a="tagain">Spell it again</button>`:
     `<div class="bank">${T.bank.map((b,i)=>`<button class="choice ${T.wrong===i?'tried':''}" data-a="tplace" data-i="${i}" ${b.used?'disabled':''}>${esc(b.t)}</button>`).join('')}</div>
      <div class="row"><button class="btn soft" data-a="tpeek">Look again</button>${T.placed.length?`<button class="btn soft" data-a="tundo">Start again</button>`:''}</div>`}
@@ -704,7 +842,7 @@ function adultView(){
       ${n?`<span class="counter">${n} spelt</span>`:''}
       ${weak.length?`<span class="weak">Needs practice: ${weak.map(esc).join(', ')}</span>`:''}</div>`;
   }).join('')).join('');
-  return header()+`<div class="adult fade">
+  return page('lilac', `<div class="adult fade">
     <p class="small">A word counts as learnt after the child reads it 3 times (tap “I read it” in Blend). Progress is saved on this device only.</p>
     <div class="small">How the 44 sounds are set out for British English:
       <ul>
@@ -718,14 +856,14 @@ function adultView(){
     ${(()=>{const known=TRICKY.filter(tKnown), started=TRICKY.filter(t=>!tKnown(t)&&P.tricky[t.w]);
       const weak=TRICKY.filter(t=>{const st=P.tricky[t.w]; return st && st.notyet>=2 && st.notyet>=st.read;});
       return `<div class="arow"><div class="top"><span>Tricky words known</span><span class="counter">${known.length} / ${TRICKY.length}</span></div>
-        <div class="bar"><i style="width:${Math.round(known.length/TRICKY.length*100)}%"></i></div>
+        <div class="bar tricky"><i style="width:${Math.round(known.length/TRICKY.length*100)}%"></i></div>
         <span class="small">A word is known once all its sentences are read and it has been spelt once.</span>
         ${known.length?`<span class="small">Known: ${known.map(t=>esc(t.w)).join(', ')}</span>`:''}
         ${started.length?`<span class="small">In progress: ${started.map(t=>esc(t.w)).join(', ')}</span>`:''}
         ${weak.length?`<span class="weak">Needs practice: ${weak.map(t=>esc(t.w)).join(', ')}</span>`:''}</div>`;})()}
     <div class="arow setting"><span>Start again from zero</span>
       <button class="btn ${S.resetArm?'pink':'soft'}" data-a="reset">${S.resetArm?'Tap again to clear':'Clear progress'}</button></div>
-  </div>`;
+  </div>`);
 }
 
 // ---------- Events ----------
