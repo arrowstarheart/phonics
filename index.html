@@ -238,6 +238,36 @@ main.wrap{flex:1 0 auto;display:flex;flex-direction:column;gap:24px;padding-bloc
 .fit .tile{flex:0 1 54px;min-width:0;padding:10px 0;text-align:center}
 .fit .gap{flex:none;width:24px}
 @media (max-width:640px){.fit .tile{font-size:1.65rem}}
+.tiles.endcut{gap:0;flex-wrap:nowrap;width:100%}
+.tiles.endcut .tile{min-width:0;padding-left:.28em;padding-right:.28em;font-size:clamp(1.15rem,6vw,2.4rem)}
+.endcut .gap{flex:0 1 24px;width:auto;min-width:14px;margin:0}
+.tword.mid{font-size:1.9rem}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}
+.opts .btn{min-width:130px}
+.opts .tried{opacity:.45}
+.choice.wide{width:auto;min-width:84px;padding-left:18px;padding-right:18px}
+.blank{display:inline-block;width:1.3em;border-bottom:5px solid var(--ink);margin:0 .08em;height:.9em;vertical-align:baseline}
+.hook{background:var(--lilac);border-radius:22px;padding:18px 22px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.htitle{text-align:center;font-weight:700;font-size:1.35rem;line-height:1.3;text-wrap:balance}
+.hline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;font-size:1.3rem}
+.hline b{font-size:1.6rem}
+.hline span+b,.hline b+span{background:var(--surface);border-radius:12px;padding:2px 14px}
+.sticks,.rounds{display:flex;gap:14px}
+.sticks i,.rounds i{font-style:normal;font-weight:700;font-size:1.7rem}
+.hookhint b{display:block}
+.hookhint{display:block;background:var(--lilac);border-radius:16px;padding:10px 16px;font-weight:400}
+.cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
+.rulecard{background:var(--surface);border-radius:24px;padding:16px;box-shadow:0 0 0 2px var(--blue);display:flex;flex-direction:column;gap:12px}
+.rulecard .hook{padding:14px}
+.sub{font-size:1.3rem}
+.doors{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.door{display:grid;grid-template-columns:auto auto;align-items:center;gap:0 4px;background:var(--blue);border-radius:16px;padding:10px 14px;font-size:2rem;font-weight:700;min-width:104px}
+.door .leaf{min-width:34px;min-height:48px;border-radius:8px;border:3px dashed var(--blue-edge);display:grid;place-items:center}
+.door.shut .leaf{background:var(--pink);border:3px solid var(--pink-ink)}
+.door small{grid-column:1/-1;font-size:.95rem;font-weight:400}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
+.lkey{min-height:48px;border-radius:12px;background:var(--plain);font-size:1.4rem;font-weight:700}
+.lkey.on{background:var(--blue-deep)}
 .keypic{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.4rem;min-height:4.2rem}
 .keypic i{font-style:normal;font-size:3.2rem;line-height:1.2}
 .slide{position:relative;width:min(100%,380px);height:60px;border-radius:999px;background:var(--plain);overflow:hidden;touch-action:none;cursor:pointer;display:grid;place-items:center;color:var(--ink);user-select:none;-webkit-user-select:none}
@@ -677,7 +707,7 @@ function nextSuggested(){ return SOUNDS.find(s=>soundProgress(s)<0.6) || null; }
 function render(){
   const next=document.createElement('template');
   next.innerHTML = S.view==='home' ? homeView() : S.view==='sound' ? soundView() : S.view==='tricky' ? trickyView()
-    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : adultView();
+    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='dtrace' ? dTraceView() : adultView();
   patch(app, next.content);
 }
 // Change only what differs, so a tap keeps keyboard focus and does not replay the fade.
@@ -1071,9 +1101,9 @@ i2|i|onion|🧅|middle|y|x|In a few longer words, i says y.
 y4|y|gym|🤸|middle|i|x|Inside a word, y can say i, as in insect.
 que|que|cheque|🧾|last|c|x|que at the end says c.
 sc|sc|scissors|✂️|first|s|x|Before e or i, sc often says s.`;
-const IDEAS = {"end2": {"title": "Two at the end", "ex": "hand, milk, jump", "text": "Some words end with two sounds close together. Say both: han-d, mil-k."}, "start2": {"title": "Two at the start", "ex": "stop, frog, clap", "text": "Some words start with two sounds close together. Say both quickly: s-top, f-rog."}, "three": {"title": "Three together", "ex": "splash, strap, crisp", "text": "Sometimes there are more sounds close together. Slide through them all: s-p-l-ash."}, "compound": {"title": "Two words in one", "ex": "pop-corn, cup-cake", "text": "Some long words are two small words joined together. Find the small words and split between them."}, "beats": {"title": "Split between two consonants", "ex": "rab-bit, pic-nic, sun-set", "text": "Every beat has one vowel sound, so the vowels tell you how many beats there are. When two consonants sit between the vowels, split between them. Double letters still say one sound."}, "blendsplit": {"title": "Keep blends together", "ex": "hun-dred, chil-dren", "text": "When three or more consonants sit between the vowels, keep a blend such as dr or tr together. If that does not make a word, move one letter over and try again."}, "flex": {"title": "Try both ways", "ex": "cab-in, lem-on", "text": "One consonant between two vowels can go either way. Try it in the second beat first: ca-bin. Is that a word? If not, move it to the first beat: cab-in."}, "lazy": {"title": "The lazy vowel", "ex": "les-son, drag-on", "text": "In a longer word, one vowel is often lazy and says a quick uh. If the word sounds odd, try uh for one of the vowels."}, "prefix": {"title": "Take off the start", "ex": "un-lock, re-play", "text": "Cover the start, read the word that is left, then put the start back. The start changes the meaning: un can mean undo, and re means again."}, "vv": {"title": "Split between two vowels", "ex": "li-on, qui-et", "text": "Sometimes two vowels sit side by side but do not work as a team. Then split between them."}, "beats3": {"title": "Three beats", "ex": "fan-tas-tic, to-ma-to", "text": "Do exactly the same with longer words. Count the vowels, split, read one beat at a time, then join them."}, "ing": {"title": "Adding ing", "ex": "jump, jumping; run, running; make, making", "text": "After one short vowel and one last letter, double it: running. After magic e, drop the e: making."}};
+const IDEAS = {"end2": {"title": "Two at the end", "ex": "hand, milk, jump", "text": "Some words end with two sounds close together. Say both: han-d, mil-k."}, "start2": {"title": "Two at the start", "ex": "stop, frog, clap", "text": "Some words start with two sounds close together. Say both quickly: s-top, f-rog."}, "three": {"title": "Three together", "ex": "splash, strap, crisp", "text": "Sometimes there are more sounds close together. Slide through them all: s-p-l-ash."}, "compound": {"title": "Two words in one", "ex": "pop-corn, cup-cake", "text": "Some long words are two small words joined together. Find the small words and split between them."}, "beats": {"title": "Split between two consonants", "ex": "rab-bit, pic-nic, sun-set", "text": "Every beat has one vowel sound, so the vowels tell you how many beats there are. When two consonants sit between the vowels, split between them. Double letters still say one sound."}, "blendsplit": {"title": "Keep blends together", "ex": "hun-dred, chil-dren", "text": "When three or more consonants sit between the vowels, keep a blend such as dr or tr together. If that does not make a word, move one letter over and try again."}, "flex": {"title": "Try both ways", "ex": "cab-in, lem-on", "text": "One consonant between two vowels can go either way. Try it in the second beat first: ca-bin. Is that a word? If not, move it to the first beat: cab-in."}, "lazy": {"title": "The lazy vowel", "ex": "les-son, drag-on", "text": "In a longer word, one vowel is often lazy and says a quick uh. If the word sounds odd, try uh for one of the vowels."}, "prefix": {"title": "Take off the start", "ex": "un-lock, re-play", "text": "Cover the start, read the word that is left, then put the start back. The start changes the meaning: un can mean undo, and re means again."}, "vv": {"title": "Split between two vowels", "ex": "li-on, qui-et", "text": "Sometimes two vowels sit side by side but do not work as a team. Then split between them."}, "beats3": {"title": "Three beats", "ex": "fan-tas-tic, to-ma-to", "text": "Do exactly the same with longer words. Count the vowels, split, read one beat at a time, then join them."}, "closed": {"title": "Closed syllables", "ex": "met, got, bed", "text": "A closed syllable has one vowel and ends in a consonant. The door is shut, so the vowel stays short."}, "open": {"title": "Open syllables", "ex": "me, go, be", "text": "An open syllable ends in a vowel. The door is open, so the vowel can shout its name."}, "magictype": {"title": "Magic e syllables", "ex": "home, cake, bike", "text": "A magic e syllable has one vowel, one consonant, then a silent e. The vowel says its name."}, "teamtype": {"title": "Vowel team syllables", "ex": "tree, rain, day", "text": "In a vowel team syllable, two or more letters sit together and make one vowel sound."}, "rtype": {"title": "Bossy r syllables", "ex": "car, park, star", "text": "In a bossy r syllable, r comes straight after the vowel. The vowel is not short and does not say its name. The r changes it."}, "letype": {"title": "Consonant + le syllables", "ex": "ap-ple, lit-tle", "text": "This one only comes at the end of a longer word: a consonant, then le. That makes all six syllable types."}, "es": {"title": "-s and -es", "ex": "dogs, foxes", "text": "An ending is added to a base word and changes its meaning. s and es mean more than one. es adds an extra beat: fox-es."}, "erdo": {"title": "-er: a person who", "ex": "help, helper; teach, teacher", "text": "This er means a person who does something. A helper is a person who helps."}, "ercomp": {"title": "-er and -est", "ex": "tall, taller, tallest", "text": "With two things, use er: taller means more tall. With three or more, use est: tallest means the most tall."}, "ly": {"title": "-ly", "ex": "slow, slowly", "text": "ly means in that way. Slowly means in a slow way. Just add it."}, "fulless": {"title": "-ful and -less", "ex": "helpful, helpless", "text": "ful means full of. less means without. They are nearly opposites. Full has two l letters, but the ending ful has one."}, "ness": {"title": "-ness", "ex": "kind, kindness", "text": "ness turns a describing word into the name of a thing. Kindness is being kind. Just add it."}, "ing": {"title": "Adding ing", "ex": "jump, jumping; run, running; make, making", "text": "ing means it is happening now. After one short vowel and one last letter, double it: running. After magic e, drop the e: making."}};
 // Words split into spellings: letters, then ":unit" when it is not the usual one. "~" is a silent e that works with an earlier vowel.
-const DSEG_TEXT = `at=a t;sat=s a t;tap=t a p;pat=p a t;sap=s a p;it=i t;sit=s i t;sip=s i p;tip=t i p;in=i n;pin=p i n;nap=n a p;pan=p a n;an=a n;cat=c a t;can=c a n;cap=c a p;on=o n;not=n o t;top=t o p;pot=p o t;pit=p i t;tan=t a n;cot=c o t;nip=n i p;pop=p o p;tin=t i n;am=a m;map=m a p;man=m a n;mop=m o p;mat=m a t;dad=d a d;sad=s a d;did=d i d;dot=d o t;and=a n d;hat=h a t;hop=h o p;hid=h i d;had=h a d;him=h i m;hen=h e n;ten=t e n;men=m e n;pen=p e n;met=m e t;dog=d o g;dig=d i g;get=g e t;got=g o t;peg=p e g;red=r e d;ran=r a n;rat=r a t;rag=r a g;rip=r i p;kid=k i d;kit=k i t;kim=k i m;ken=k e n;leg=l e g;lid=l i d;log=l o g;let=l e t;lip=l i p;up=u p;cup=c u p;sun=s u n;run=r u n;mud=m u d;hug=h u g;bed=b e d;big=b i g;bag=b a g;bug=b u g;bus=b u s;fun=f u n;fan=f a n;fog=f o g;fit=f i t;if=i f;wet=w e t;win=w i n;web=w e b;wag=w a g;jam=j a m;jog=j o g;jet=j e t;jug=j u g;job=j o b;van=v a n;vet=v e t;rev=r e v;yes=y e s;yet=y e t;yum=y u m;yak=y a k;yap=y a p;box=b o x;fox=f o x;six=s i x;mix=m i x;fix=f i x;zip=z i p;zap=z a p;zig=z i g;zag=z a g;quiz=qu i z;quit=qu i t;nod=n o d;gum=g u m;fin=f i n;wed=w e d;rub=r u b;yam=y a m;back=b a ck;sock=s o ck;duck=d u ck;kick=k i ck;rock=r o ck;hill=h i ll;bell=b e ll;doll=d o ll;off=o ff;puff=p u ff;kiss=k i ss;mess=m e ss;miss=m i ss;buzz=b u zz;fuss=f u ss;dogs=d o g s:s2;legs=l e g s:s2;his=h i s:s2;has=h a s:s2;egg=e gg;add=a dd;ship=sh i p;shop=sh o p;fish=f i sh;shut=sh u t;dish=d i sh;chin=ch i n;chip=ch i p;chop=ch o p;much=m u ch;rich=r i ch;thin=th i n;thick=th i ck;moth=m o th;thud=th u d;this=th:th2 i s;that=th:th2 a t;them=th:th2 e m;then=th:th2 e n;with=w i th:th2;hand=h a n d;nest=n e s t;milk=m i l k;jump=j u m p;tent=t e n t;stop=s t o p;frog=f r o g;clap=c l a p;drum=d r u m;swim=s w i m;flag=f l a g;splash=s p l a sh;stamp=s t a m p;strap=s t r a p;twist=t w i s t;crisp=c r i s p;ring=r i ng;king=k i ng;song=s o ng;long=l o ng;wing=w i ng;pink=p i nk;bank=b a nk;sink=s i nk;think=th i nk;drink=d r i nk;when=wh e n;which=wh i ch;whip=wh i p;whisk=wh i s k;catch=c a tch;match=m a tch;fetch=f e tch;patch=p a tch;hutch=h u tch;bridge=b r i dge;badge=b a dge;edge=e dge;fudge=f u dge;hedge=h e dge;me=m e:e3;be=b e:e3;so=s o:o3;fly=f l y:y3;sky=s k y:y3;cry=c r y:y3;dry=d r y:y3;try=t r y:y3;chest=ch e s t;brush=b r u sh;clock=c l o ck;shrink=sh r i nk;flock=f l o ck;grunt=g r u n t;cake=c a:a-e k e:~;lake=l a:a-e k e:~;game=g a:a-e m e:~;gate=g a:a-e t e:~;snake=s n a:a-e k e:~;bike=b i:i-e k e:~;line=l i:i-e n e:~;slide=s l i:i-e d e:~;hide=h i:i-e d e:~;time=t i:i-e m e:~;bone=b o:o-e n e:~;home=h o:o-e m e:~;stone=s t o:o-e n e:~;rope=r o:o-e p e:~;hole=h o:o-e l e:~;nose=n o:o-e s:s2 e:~;cube=c u:u-e b e:~;tube=t u:u-e b e:~;cute=c u:u-e t e:~;flute=f l u:u-e2 t e:~;rude=r u:u-e2 d e:~;give=g i ve;live=l i:i-e v e:~;these=th:th2 e:e-e s:s2 e:~;eve=e:e-e v e:~;ice=i:i-e c:c2 e:~;face=f a:a-e c:c2 e:~;race=r a:a-e c:c2 e:~;mice=m i:i-e c:c2 e:~;rice=r i:i-e c:c2 e:~;cell=c:c2 e ll;cent=c:c2 e n t;cage=c a:a-e g:g2 e:~;page=p a:a-e g:g2 e:~;huge=h u:u-e g:g2 e:~;gem=g:g2 e m;stage=s t a:a-e g:g2 e:~;cold=c old;gold=g old;find=f ind;kind=k ind;wild=w ild;child=ch ild;shade=sh a:a-e d e:~;stripe=s t r i:i-e p e:~;globe=g l o:o-e b e:~;price=p r i:i-e c:c2 e:~;spoke=s p o:o-e k e:~;fold=f old;rain=r ai n;train=t r ai n;tail=t ai l;day=d ay;play=p l ay;tray=t r ay;tree=t r ee;feet=f ee t;sleep=s l ee p;green=g r ee n;queen=qu ee n;sea=s ea;leaf=l ea f;dream=d r ea m;eat=ea t;team=t ea m;night=n igh t;light=l igh t;high=h igh;right=r igh t;pie=p ie;tie=t ie;boat=b oa t;coat=c oa t;road=r oa d;goat=g oa t;soap=s oa p;toe=t oe;snow=s n ow:ow2;slow=s l ow:ow2;grow=g r ow:ow2;throw=th r ow:ow2;crow=c r ow:ow2;moon=m oo n;spoon=s p oo n;food=f oo d;room=r oo m;zoo=z oo;book=b oo:oo2 k;look=l oo:oo2 k;good=g oo:oo2 d;wood=w oo:oo2 d;push=p u:u2 sh;put=p u:u2 t;new=n ew;few=f ew;blue=b l ue;glue=g l ue;flew=f l ew;cloud=c l ou d;house=h ou se;mouse=m ou se;shout=sh ou t;round=r ou n d;cow=c ow;town=t ow n;down=d ow n;brown=b r ow n;owl=ow l;crown=c r ow n;coin=c oi n;join=j oi n;point=p oi n t;toy=t oy;boy=b oy;joy=j oy;paint=p ai n t;greed=g r ee d;toast=t oa s t;flight=f l igh t;scoop=s c oo p;spout=s p ou t;car=c ar;star=s t ar;park=p ar k;dark=d ar k;farm=f ar m;shark=sh ar k;fork=f or k;storm=s t or m;horn=h or n;corn=c or n;more=m ore;bird=b ir d;girl=g ir l;shirt=sh ir t;first=f ir s t;fern=f er n;turn=t ur n;burn=b ur n;hurt=h ur t;fur=f ur;church=ch ur ch;bath=b a:a4 th;path=p a:a4 th;grass=g r a:a4 ss;fast=f a:a4 s t;last=l a:a4 s t;ask=a:a4 s k;ball=b all;tall=t all;wall=w all;fall=f all;walk=w al k;talk=t al k;claw=c l aw;draw=d r aw;saw=s aw;straw=s t r aw;paw=p aw;launch=l au n ch;hair=h air;chair=ch air;stairs=s t air s:s2;share=sh are;care=c are;ear=ear;near=n ear;hear=h ear;clear=c l ear;deer=d eer;door=d oor;floor=f l oor;roar=r oar;four=f our;pour=p our;cure=c ure;spark=s p ar k;porch=p or ch;swirl=s w ir l;prawn=p r aw n;flair=f l air;smear=s m ear;knee=kn ee;knot=kn o t;knock=kn o ck;wrap=wr a p;wrist=wr i s t;write=wr i:i-e t e:~;lamb=l a mb;thumb=th u mb;crumb=c r u mb;gnat=gn a t;gnome=gn o:o-e m e:~;phone=ph o:o-e n e:~;graph=g r a:a4 ph;phil=ph i l;phase=ph a:a-e s:s2 e:~;school=s ch:ch2 oo l;chef=ch:ch3 e f;chute=ch:ch3 u:u-e2 t e:~;chrome=ch:ch2 r o:o-e m e:~;head=h ea:ea2 d;bread=b r ea:ea2 d;spread=s p r ea:ea2 d;thread=th r ea:ea2 d;dead=d ea:ea2 d;want=w a:a2 n t;swan=s w a:a2 n;wash=w a:a2 sh;wasp=w a:a2 s p;squash=s qu a:a2 sh;watch=w a:a2 tch;son=s o:o2 n;won=w o:o2 n;love=l o:o2 ve;glove=g l o:o2 ve;front=f r o:o2 n t;touch=t ou:ou2 ch;field=f ie:ie2 l d;chief=ch ie:ie2 f;shield=sh ie:ie2 l d;thief=th ie:ie2 f;key=k ey:ey2;eight=eigh t;sleigh=s l eigh;weigh=w eigh;grey=g r ey;great=g r ea:ea3 t;steak=s t ea:ea3 k;fruit=f r ui t;suit=s ui t;juice=j ui ce:c2;soup=s ou:ou3 p;group=g r ou:ou3 p;work=w or:or2 k;word=w or:or2 d;worm=w or:or2 m;earth=ear:ear3 th;learn=l ear:ear3 n;pearl=p ear:ear3 l;caught=c augh t;taught=t augh t;thought=th ough t;bought=b ough t;brought=b r ough t;knight=kn igh t;knife=kn i:i-e f e:~;wrong=wr o ng;tread=t r ea:ea2 d;swamp=s w a:a2 m p;grief=g r ie:ie2 f;bruise=b r ui se:s2;popcorn=p o p c or n;bedroom=b e d r oo m;cupcake=c u p c a:a-e k e:~;raincoat=r ai n c oa t;football=f oo:oo2 t b all;rabbit=r a bb:b i t;picnic=p i c n i c;sunset=s u n s e t;magnet=m a g n e t;insect=i n s e c t;hundred=h u n d r e d;pumpkin=p u m p k i n;children=ch i l d r e n;subtract=s u b t r a c t;complete=c o m p l e:e-e t e:~;happy=h a pp:p y:y2;funny=f u nn:n y:y2;sunny=s u nn:n y:y2;puppy=p u pp:p y:y2;jelly=j e ll:l y:y2;ladder=l a dd er:er2;summer=s u mm:m er:er2;winter=w i n t er:er2;dinner=d i nn:n er:er2;river=r i v er:er2;apple=a pp:p le;little=l i tt:t le;bubble=b u bb:b le;puddle=p u dd le;middle=m i dd le;paper=p a:a3 p er:er2;baby=b a:a3 b y:y2;tiger=t i:i5 g er:er2;spider=s p i:i5 d er:er2;robot=r o:o3 b o t;music=m u:u3 s:s2 i c;cabin=c a b i n;lemon=l e m o n;robin=r o b i n;seven=s e v e n;visit=v i s:s2 i t;lesson=l e ss o n;problem=p r o b l e m;dragon=d r a g o n;wagon=w a g o n;basket=b a:a4 s k e t;jumping=j u m p i ng;running=r u nn:n i ng;hopping=h o pp:p i ng;making=m a:a3 k i ng;swimming=s w i mm:m i ng;jumped=j u m p ed;played=p l ay ed;helped=h e l p ed;landed=l a n d ed;rained=r ai n ed;unlock=u n l o ck;unzip=u n z i p;untie=u n t ie;replay=r e:e3 p l ay;remake=r e:e3 m a:a-e k e:~;station=s t a:a3 ti o n;motion=m o:o3 ti o n;lotion=l o:o3 ti o n;mission=m i ssi:si o n;special=s p e ci a l;treasure=t r ea:ea2 s:s3 ure;measure=m ea:ea2 s:s3 ure;pleasure=p l ea:ea2 s:s3 ure;vision=v i si:si2 o n;television=t e l e v i si:si2 o n;doctor=d o c t or:or3;sailor=s ai l or:or3;dollar=d o ll:l ar:ar2;collar=c o ll:l ar:ar2;onion=o:o2 n i:i2 o n;lion=l i:i5 o n;quiet=qu i:i5 e t;poem=p o:o3 e m;giant=g:g2 i:i5 a n t;diet=d i:i5 e t;fantastic=f a n t a s t i c;elephant=e l e ph a n t;hospital=h o s p i t a l;remember=r e m e m b er:er2;tomato=t o m a:a4 t o:o3;gym=g:g2 y:y4 m;myth=m y:y4 th;cheque=ch e que;scene=sc e:e-e n e:~;scent=sc e n t;muffin=m u ff i n;candle=c a n d le;pilot=p i:i5 l o t;lucky=l u ck y:y2;nation=n a:a3 ti o n;sister=s i s t er:er2`;
+const DSEG_TEXT = `at=a t;sat=s a t;tap=t a p;pat=p a t;sap=s a p;it=i t;sit=s i t;sip=s i p;tip=t i p;in=i n;pin=p i n;nap=n a p;pan=p a n;an=a n;cat=c a t;can=c a n;cap=c a p;on=o n;not=n o t;top=t o p;pot=p o t;pit=p i t;tan=t a n;cot=c o t;nip=n i p;pop=p o p;tin=t i n;am=a m;map=m a p;man=m a n;mop=m o p;mat=m a t;dad=d a d;sad=s a d;did=d i d;dot=d o t;and=a n d;hat=h a t;hop=h o p;hid=h i d;had=h a d;him=h i m;hen=h e n;ten=t e n;men=m e n;pen=p e n;met=m e t;dog=d o g;dig=d i g;get=g e t;got=g o t;peg=p e g;red=r e d;ran=r a n;rat=r a t;rag=r a g;rip=r i p;kit=k i t;kid=k i d;kim=k i m;ken=k e n;leg=l e g;lid=l i d;log=l o g;let=l e t;lip=l i p;up=u p;cup=c u p;sun=s u n;run=r u n;mud=m u d;hug=h u g;bed=b e d;big=b i g;bag=b a g;bug=b u g;bus=b u s;fun=f u n;fan=f a n;fog=f o g;fit=f i t;if=i f;wet=w e t;win=w i n;web=w e b;wag=w a g;jam=j a m;jog=j o g;jet=j e t;jug=j u g;job=j o b;van=v a n;vet=v e t;rev=r e v;yes=y e s;yet=y e t;yum=y u m;yak=y a k;yap=y a p;box=b o x;fox=f o x;six=s i x;mix=m i x;fix=f i x;zip=z i p;zap=z a p;zig=z i g;zag=z a g;quiz=qu i z;quit=qu i t;nod=n o d;gum=g u m;fin=f i n;wed=w e d;rub=r u b;yam=y a m;back=b a ck;sock=s o ck;duck=d u ck;kick=k i ck;rock=r o ck;hill=h i ll;off=o ff;bell=b e ll;doll=d o ll;puff=p u ff;kiss=k i ss;mess=m e ss;miss=m i ss;buzz=b u zz;fuss=f u ss;dogs=d o g s:s2;legs=l e g s:s2;his=h i s:s2;has=h a s:s2;egg=e gg;add=a dd;ship=sh i p;shop=sh o p;fish=f i sh;shut=sh u t;dish=d i sh;chin=ch i n;chip=ch i p;chop=ch o p;much=m u ch;rich=r i ch;thin=th i n;thick=th i ck;moth=m o th;thud=th u d;this=th:th2 i s;that=th:th2 a t;them=th:th2 e m;then=th:th2 e n;with=w i th:th2;hand=h a n d;nest=n e s t;milk=m i l k;jump=j u m p;tent=t e n t;stop=s t o p;frog=f r o g;clap=c l a p;drum=d r u m;swim=s w i m;flag=f l a g;splash=s p l a sh;stamp=s t a m p;strap=s t r a p;twist=t w i s t;crisp=c r i s p;ring=r i ng;king=k i ng;song=s o ng;long=l o ng;wing=w i ng;pink=p i nk;bank=b a nk;sink=s i nk;think=th i nk;drink=d r i nk;when=wh e n;which=wh i ch;whip=wh i p;whisk=wh i s k;match=m a tch;catch=c a tch;lunch=l u n ch;fetch=f e tch;patch=p a tch;hutch=h u tch;badge=b a dge;bridge=b r i dge;edge=e dge;fudge=f u dge;hedge=h e dge;me=m e:e3;be=b e:e3;so=s o:o3;fly=f l y:y3;sky=s k y:y3;cry=c r y:y3;dry=d r y:y3;try=t r y:y3;chest=ch e s t;brush=b r u sh;clock=c l o ck;shrink=sh r i nk;flock=f l o ck;grunt=g r u n t;cake=c a:a-e k e:~;lake=l a:a-e k e:~;game=g a:a-e m e:~;gate=g a:a-e t e:~;snake=s n a:a-e k e:~;bike=b i:i-e k e:~;line=l i:i-e n e:~;slide=s l i:i-e d e:~;hide=h i:i-e d e:~;time=t i:i-e m e:~;bone=b o:o-e n e:~;home=h o:o-e m e:~;stone=s t o:o-e n e:~;rope=r o:o-e p e:~;hole=h o:o-e l e:~;nose=n o:o-e s:s2 e:~;cube=c u:u-e b e:~;tube=t u:u-e b e:~;cute=c u:u-e t e:~;flute=f l u:u-e2 t e:~;rude=r u:u-e2 d e:~;give=g i ve;live=l i:i-e v e:~;these=th:th2 e:e-e s:s2 e:~;eve=e:e-e v e:~;ice=i:i-e c:c2 e:~;cent=c:c2 e n t;face=f a:a-e c:c2 e:~;race=r a:a-e c:c2 e:~;mice=m i:i-e c:c2 e:~;rice=r i:i-e c:c2 e:~;cell=c:c2 e ll;gem=g:g2 e m;page=p a:a-e g:g2 e:~;cage=c a:a-e g:g2 e:~;huge=h u:u-e g:g2 e:~;stage=s t a:a-e g:g2 e:~;cold=c old;gold=g old;find=f ind;kind=k ind;wild=w ild;child=ch ild;shade=sh a:a-e d e:~;stripe=s t r i:i-e p e:~;globe=g l o:o-e b e:~;price=p r i:i-e c:c2 e:~;spoke=s p o:o-e k e:~;fold=f old;rain=r ai n;day=d ay;train=t r ai n;tail=t ai l;play=p l ay;tray=t r ay;tree=t r ee;feet=f ee t;sleep=s l ee p;green=g r ee n;queen=qu ee n;sea=s ea;leaf=l ea f;dream=d r ea m;eat=ea t;team=t ea m;night=n igh t;light=l igh t;high=h igh;right=r igh t;pie=p ie;tie=t ie;boat=b oa t;coat=c oa t;road=r oa d;goat=g oa t;soap=s oa p;toe=t oe;snow=s n ow:ow2;slow=s l ow:ow2;grow=g r ow:ow2;throw=th r ow:ow2;crow=c r ow:ow2;moon=m oo n;spoon=s p oo n;food=f oo d;room=r oo m;zoo=z oo;book=b oo:oo2 k;look=l oo:oo2 k;good=g oo:oo2 d;wood=w oo:oo2 d;push=p u:u2 sh;put=p u:u2 t;new=n ew;few=f ew;blue=b l ue;glue=g l ue;flew=f l ew;cloud=c l ou d;house=h ou se:s2;mouse=m ou se;shout=sh ou t;round=r ou n d;cow=c ow;town=t ow n;down=d ow n;brown=b r ow n;owl=ow l;crown=c r ow n;coin=c oi n;toy=t oy;boy=b oy;join=j oi n;point=p oi n t;joy=j oy;paint=p ai n t;greed=g r ee d;toast=t oa s t;flight=f l igh t;scoop=s c oo p;spout=s p ou t;car=c ar;star=s t ar;park=p ar k;dark=d ar k;farm=f ar m;shark=sh ar k;fork=f or k;storm=s t or m;horn=h or n;corn=c or n;more=m ore;bird=b ir d;girl=g ir l;shirt=sh ir t;first=f ir s t;fern=f er n;turn=t ur n;burn=b ur n;hurt=h ur t;fur=f ur;church=ch ur ch;bath=b a:a4 th;path=p a:a4 th;grass=g r a:a4 ss;fast=f a:a4 s t;last=l a:a4 s t;ask=a:a4 s k;ball=b all;tall=t all;wall=w all;fall=f all;walk=w al k;talk=t al k;claw=c l aw;draw=d r aw;saw=s aw;straw=s t r aw;paw=p aw;launch=l au n ch;hair=h air;chair=ch air;stairs=s t air s:s2;share=sh are;care=c are;ear=ear;near=n ear;hear=h ear;clear=c l ear;deer=d eer;door=d oor;floor=f l oor;roar=r oar;four=f our;pour=p our;cure=c ure;spark=s p ar k;porch=p or ch;swirl=s w ir l;prawn=p r aw n;flair=f l air;smear=s m ear;knee=kn ee;knot=kn o t;knock=kn o ck;wrap=wr a p;wrist=wr i s t;write=wr i:i-e t e:~;lamb=l a mb;thumb=th u mb;crumb=c r u mb;gnat=gn a t;gnome=gn o:o-e m e:~;phone=ph o:o-e n e:~;graph=g r a:a4 ph;phil=ph i l;phase=ph a:a-e s:s2 e:~;school=s ch:ch2 oo l;chef=ch:ch3 e f;chute=ch:ch3 u:u-e2 t e:~;chrome=ch:ch2 r o:o-e m e:~;head=h ea:ea2 d;bread=b r ea:ea2 d;spread=s p r ea:ea2 d;thread=th r ea:ea2 d;dead=d ea:ea2 d;want=w a:a2 n t;wash=w a:a2 sh;swan=s w a:a2 n;wasp=w a:a2 s p;squash=s qu a:a2 sh;watch=w a:a2 tch;son=s o:o2 n;won=w o:o2 n;love=l o:o2 ve;glove=g l o:o2 ve;front=f r o:o2 n t;touch=t ou:ou2 ch;field=f ie:ie2 l d;chief=ch ie:ie2 f;shield=sh ie:ie2 l d;thief=th ie:ie2 f;key=k ey:ey2;eight=eigh t;sleigh=s l eigh;weigh=w eigh;grey=g r ey;great=g r ea:ea3 t;steak=s t ea:ea3 k;fruit=f r ui t;suit=s ui t;juice=j ui ce:c2;soup=s ou:ou3 p;group=g r ou:ou3 p;word=w or:or2 d;work=w or:or2 k;worm=w or:or2 m;earth=ear:ear3 th;learn=l ear:ear3 n;pearl=p ear:ear3 l;caught=c augh t;taught=t augh t;thought=th ough t;bought=b ough t;brought=b r ough t;knight=kn igh t;knife=kn i:i-e f e:~;wrong=wr o ng;tread=t r ea:ea2 d;swamp=s w a:a2 m p;grief=g r ie:ie2 f;bruise=b r ui se:s2;popcorn=p o p c or n;bedroom=b e d r oo m;cupcake=c u p c a:a-e k e:~;raincoat=r ai n c oa t;football=f oo:oo2 t b all;picnic=p i c n i c;rabbit=r a bb:b i t;sunset=s u n s e t;magnet=m a g n e t;insect=i n s e c t;hundred=h u n d r e d;pumpkin=p u m p k i n;children=ch i l d r e n;subtract=s u b t r a c t;complete=c o m p l e:e-e t e:~;happy=h a pp:p y:y2;sunny=s u nn:n y:y2;funny=f u nn:n y:y2;puppy=p u pp:p y:y2;jelly=j e ll y:y2;ladder=l a dd er:er2;summer=s u mm:m er:er2;winter=w i n t er:er2;dinner=d i nn:n er:er2;river=r i v er:er2;apple=a pp:p le;little=l i tt:t le;bubble=b u bb:b le;puddle=p u dd le;middle=m i dd le;paper=p a:a3 p er:er2;baby=b a:a3 b y:y2;tiger=t i:i5 g er:er2;spider=s p i:i5 d er:er2;robot=r o:o3 b o t;music=m u:u3 s:s2 i c;cabin=c a b i n;lemon=l e m o n;robin=r o b i n;seven=s e v e n;visit=v i s:s2 i t;lesson=l e ss o n;problem=p r o b l e m;dragon=d r a g o n;wagon=w a g o n;basket=b a:a4 s k e t;jumping=j u m p i ng;running=r u nn:n i ng;hopping=h o pp:p i ng;making=m a:a3 k i ng;swimming=s w i mm:m i ng;jumped=j u m p ed;played=p l ay ed;helped=h e l p ed;landed=l a n d ed;rained=r ai n ed;unlock=u n l o ck;unzip=u n z i p;untie=u n t ie;replay=r e:e3 p l ay;remake=r e:e3 m a:a-e k e:~;station=s t a:a3 ti o n;motion=m o:o3 ti o n;lotion=l o:o3 ti o n;mission=m i ssi:si o n;special=s p e ci a l;treasure=t r ea:ea2 s:s3 ure;measure=m ea:ea2 s:s3 ure;pleasure=p l ea:ea2 s:s3 ure;vision=v i si:si2 o n;television=t e l e v i si:si2 o n;doctor=d o c t or:or3;sailor=s ai l or:or3;dollar=d o ll ar:ar2;collar=c o ll ar:ar2;onion=o:o2 n i:i2 o n;lion=l i:i5 o n;quiet=qu i:i5 e t;poem=p o:o3 e m;giant=g:g2 i:i5 a n t;diet=d i:i5 e t;fantastic=f a n t a s t i c;elephant=e l e ph a n t;hospital=h o s p i t a l;remember=r e m e m b er:er2;tomato=t o m a:a4 t o:o3;gym=g:g2 y:y4 m;myth=m y:y4 th;cheque=ch e que;scene=sc e:e-e n e:~;scent=sc e n t;muffin=m u ff i n;candle=c a n d le;pilot=p i:i5 l o t;lucky=l u ck y:y2;nation=n a:a3 ti o n;sister=s i s t er:er2;foxes=f o x e s:s2;dishes=d i sh e s:s2;boxes=b o x e s:s2;wishes=w i sh e s:s2;glasses=g l a:a4 ss e s:s2;helper=h e l p er:er2;teacher=t ea ch er:er2;farmer=f ar m er:er2;painter=p ai n t er:er2;player=p l ay er:er2;taller=t all er:er2;tallest=t all e s t;colder=c old er:er2;coldest=c old e s t;faster=f a:a4 s t er:er2;fastest=f a:a4 s t e s t;stopped=s t o pp:p ed;biggest=b i gg:g e s t;hopped=h o pp:p ed;hotter=h o tt:t er:er2;sitting=s i tt:t i ng;baking=b a:a3 k i ng;riding=r i:i5 d i ng;nicer=n i:i5 c:c2 er:er2;hoping=h o:o3 p i ng;smiled=s m i:i-e l e:~ d;taping=t a:a3 p i ng;tapping=t a pp:p i ng;filling=f i ll i ng;filing=f i:i5 l i ng;babies=b a:a4 b ie:ie2 s:s2;puppies=p u pp:p ie:ie2 s:s2;cried=c r i:i5 ed;flies=f l ie s:s2;carried=c a rr:r ie:ie2 d;quickly=qu i ck l y:y2;slowly=s l ow:ow2 l y:y2;sadly=s a d l y:y2;softly=s o f t l y:y2;kindly=k ind l y:y2;helpful=h e l p f u:u2 l;careful=c are f u:u2 l;painful=p ai n f u:u2 l;helpless=h e l p l e ss;endless=e n d l e ss;kindness=k ind n e ss;sadness=s a d n e ss;darkness=d ar k n e ss;softness=s o f t n e ss;dresses=d r e ss e s:s2;drummer=d r u mm:m er:er2;hiking=h i:i5 k i ng;thicker=th i ck er:er2;poppies=p o pp:p ie:ie2 s:s2;gladly=g l a d l y:y2`;
 // Tricky words. The part in brackets is the odd bit.
 const DT_TEXT = `the|[the]|The cat sat on the mat.
 is|i[s]|Pip is a penguin.
@@ -1117,7 +1147,7 @@ const MORE_TEXT = `2|m|I|am map man mop mat|man map mop|I am Pip./I am on the ma
 2|e||hen ten men pen met|pen ten men|Ten men met Dad./Dad had a pet hen./The hen sat on the men!/Can the hen hop to Dad?|How many men met Dad?|Ten.
 2|g|he|dog dig get got peg|dog get dig|Pip met a dog./The dog can dig./Did he get the hat?/He got a peg and a map.|What did the dog get?|A peg and a map.
 2|r|was|red ran rat rag rip|red ran rat|The rat was red./He ran to the pan./Pip ran and got him./The rat was not sad.|What colour was the rat?|Red.
-2|k|you|kid kit Kim Ken|kid kit|Kim is a kid./Can you get the kit, Kim?/Kim ran to the dog./The dog had the kit!|Who had the kit?|The dog.
+2|k h:cvk|you|kid kit Kim Ken|kid kit|Kim is a kid./Can you get the kit, Kim?/Kim ran to the dog./The dog had the kit!|Who had the kit?|The dog.
 2|l|she|leg lid log let lip|leg log lip|Kim sat on a log./She got a leg in the log./Can you get it, Pip?/Pip did it!|Where did her leg get stuck?|In the log.
 2|u||up cup sun run mud hug|cup sun mud|The sun is up./Pip can run in the mud./Pat got mud on the mug./Get up and run, Pat!|What did Pat get mud on?|The mug.
 2|b|of|bed big bag bug bus|bed big bug|A big bug sat on the bed./Pat had a bag of mud./The bug got in the bag!/Get up, Pat!|What was in the bag at first?|Mud.
@@ -1128,10 +1158,10 @@ const MORE_TEXT = `2|m|I|am map man mop mat|man map mop|I am Pip./I am on the ma
 2|y|said|yes yet yum yak yap|yes yum yet|"Did you get my jam?" said Pip./"Not yet," said Pat./The yak had it./"Yum, yum!" said the yak.|Who had the jam?|The yak.
 2|x|go|box fox six mix fix|fox box six|The fox can go in the box./We can mix the jam./Six men go to fix the van./Go, van, go!|Where can the fox go?|In the box.
 2|z|no|zip zap zig zag|zip zap|Pip had a red bag./No, the zip is not up!/The bug can zig and zag./Zap! No, bug, no!|What was not up?|The zip.
-2|qu|do|quiz quit|quiz quit|We can do a quiz./Do not quit, Pat!/Can a yak run? Yes!/We win a big cup.|What did we win?|A big cup.
+2|qu h:quu|do|quiz quit|quiz quit|We can do a quiz./Do not quit, Pat!/Can a yak run? Yes!/We win a big cup.|What did we win?|A big cup.
 2|!nod gum fin wed rub yam||box van yes|jug bed wet|Pip and Pat are on a bus./The bus is big and red./"Go, bus, go!" said Pip./A fox ran up to the bus.|What colour is the bus?|Red.
-3|ck||back sock duck kick rock|sock back duck|The duck sat on a rock./Pip had a red sock./The duck got the sock!/"Go back, duck!" said Pip.|What did the duck get?|The red sock.
-3|ll ff||hill bell doll off puff|hill bell off|Pat ran up the hill./Huff! Puff!/The bell fell off the hill./"I will get it," said Pip.|What fell off the hill?|The bell.
+3|ck h:guard||back sock duck kick rock|sock back duck|The duck sat on a rock./Pip had a red sock./The duck got the sock!/"Go back, duck!" said Pip.|What did the duck get?|The red sock.
+3|ll ff h:floss||hill bell doll off puff|hill bell off|Pat ran up the hill./Huff! Puff!/The bell fell off the hill./"I will get it," said Pip.|What fell off the hill?|The bell.
 3|ss zz|they|kiss mess miss buzz fuss|kiss miss buzz|They had a big mess./Buzz! A bug was in the jam./They ran to get a mop./"Do not fuss," said Pat.|What was in the jam?|A bug.
 3|s2 dd gg||dogs legs his has egg add|dogs his egg|Pip has an egg./His egg is odd./It has six legs!/Can you add six and ten?|How many legs has the egg?|Six.
 3|sh||ship shop fish shut dish|ship fish shut|The fish is in a dish./A big ship is in the shop./"Shut the shop!" said Pat./I wish I had a ship.|Where is the fish?|In a dish.
@@ -1144,22 +1174,23 @@ const MORE_TEXT = `2|m|I|am map man mop mat|man map mop|I am Pip./I am on the ma
 3|ng||ring king song long wing|king ring song|The king has a long song./He can sing with the bells./Ding, dong, bang!/The duck fell off the swing.|Who has a long song?|The king.
 3|nk||pink bank sink think drink|pink think drink|The king had a pink drink./It fell in the sink./"I think it is jam," said Pat./The frog did a wink.|What fell in the sink?|The pink drink.
 3|wh|what|when which whip whisk|when which whip|"What is that?" said Pip./"It is an egg," said Pat./When will it crack?/Crack! It is a duck.|What was in the egg?|A duck.
-3|tch||catch match fetch patch hutch|catch match fetch|The dog can catch and fetch./Fetch the stick, dog!/He will catch it with a jump./Then he naps in the hutch.|Where does the dog nap?|In the hutch.
-3|dge|there|bridge badge edge fudge hedge|bridge badge edge|Pat has a red badge./They stop at the edge of the bridge./There is a frog in the hedge./"Is that fudge?" said the frog.|Where is the frog?|In the hedge.
+3|tch h:tchg||catch match fetch patch hutch|catch match fetch|The dog can catch and fetch./Fetch the stick, dog!/He will catch it with a jump./Then he naps in the hutch.|Where does the dog nap?|In the hutch.
+3|dge h:endj|there|bridge badge edge fudge hedge|bridge badge edge|Pat has a red badge./They stop at the edge of the bridge./There is a frog in the hedge./"Is that fudge?" said the frog.|Where is the frog?|In the hedge.
 3|e3 o3||me we be so no go|we me so|He has no socks on./So we go to the shop./She will get him ten socks./We will be back!|How many socks will she get?|Ten.
 3|y3||my fly sky cry dry try|sky fly cry|The duck can fly in the sky./Why did the frog cry?/He can not fly./Try a big jump, frog!|Why did the frog cry?|Because he can not fly.
+3|closed open||me met be bed no not|bed not we|We met a frog by the pond./He got wet, so he sat in the sun./Be quick and get the net!/No, let him go.|Who got wet?|The frog.
 3|!chest brush clock shrink flock grunt||splash bridge think|ship sky king|The king sang us a song./We clap and clap./Then six ducks fell in the mud./Quack! They ran back to the pond.|Who fell in the mud?|Six ducks.
 4|a-e|one|cake lake game gate snake|cake gate lake|Pip and Pat bake a cake./One snake came to the gate./"Take a plate, snake," said Pat./The snake ate the cake!|Who ate the cake?|The snake.
 4|i-e||bike line slide hide time|bike slide hide|Pip can ride his bike./Pat will hide by the slide./It is time to fly a kite./Five white ducks fly by.|Where will Pat hide?|By the slide.
-4|o-e||bone home stone rope hole nose|bone home stone|The dog hid a bone./He dug a hole by the stone./Pat broke the rope./They went home with the bone.|Where did the dog dig?|By the stone.
+4|o-e magictype||bone home stone rope hole nose|bone home stone|The dog hid a bone./He dug a hole by the stone./Pat broke the rope./They went home with the bone.|Where did the dog dig?|By the stone.
 4|u-e u-e2||cube tube cute flute rude|cube flute rude|It is June and the sun is up./The cute mule has a flute./Do not be rude, mule!/The mule can hum a tune.|What does the mule have?|A flute.
-4|ve e-e|were|have give live these eve|give live these|I live on the hill./We have five hens./There were ten eggs./Give these eggs to Pete.|Who gets the eggs?|Pete.
-4|c2|who|ice face race mice rice|ice cell cent|Five mice ran a race./They slid on the ice!/Who fell on his face?/The prince did. He is fine.|Who fell on his face?|The prince.
-4|g2||cage page huge gem stage|huge gem page|The gem is in a cage./A huge frog is on the stage./He has a gem on his badge./Which gem is the best?|Where is the huge frog?|On the stage.
+4|ve e-e h:vshy|were|have give live these eve|give live these|I live on the hill./We have five hens./There were ten eggs./Give these eggs to Pete.|Who gets the eggs?|Pete.
+4|c2 h:softc|who|ice face race mice rice|ice cell cent|Five mice ran a race./They slid on the ice!/Who fell on his face?/The prince did. He is fine.|Who fell on his face?|The prince.
+4|g2 h:softg||cage page huge gem stage|huge gem page|The gem is in a cage./A huge frog is on the stage./He has a gem on his badge./Which gem is the best?|Where is the huge frog?|On the stage.
 4|old ind ild||cold gold find kind wild child|cold find child|The child was cold./A kind king gave him a gold hat./Can you find the wild fox?/He hid in an old box.|What did the king give the child?|A gold hat.
 4|!shade stripe globe price spoke fold||huge gold these|cube ice kind|The mice live in a cave./They have a stove and a pot./"Time to make rice," said the wife./They sat by the pot.|What did the mice make?|Rice.
-5|ai ay||rain train tail day play tray|rain train day|It is a day of rain./The train is late./A snail left a trail on the tray./Wait and play, Pip!|What is late?|The train.
-5|ee||tree feet sleep green queen|tree feet queen|I see three green trees./The queen will sleep by a tree./Her feet are in the weeds./Do not peep, sheep!|Where will the queen sleep?|By a tree.
+5|ai ay h:inout||rain train tail day play tray|rain train day|It is a day of rain./The train is late./A snail left a trail on the tray./Wait and play, Pip!|What is late?|The train.
+5|ee teamtype||tree feet sleep green queen|tree feet queen|I see three green trees./The queen will sleep by a tree./Her feet are in the weeds./Do not peep, sheep!|Where will the queen sleep?|By a tree.
 5|ea||sea leaf dream eat team|sea leaf dream|We eat a peach by the sea./A leaf fell in the stream./The seal had a dream./"Please clean the beach," said Pat.|Who had a dream?|The seal.
 5|igh ie||night light high right pie tie|night light pie|The light is on at night./The pie is up high./Pip might try the pie./Hold on tight, Pip!|Where is the pie?|Up high.
 5|oa oe||boat coat road goat soap toe|boat coat toe|The goat is in a boat./He has a big red coat./The boat can float./He has soap on his toes!|What is on his toes?|Soap.
@@ -1169,9 +1200,9 @@ const MORE_TEXT = `2|m|I|am map man mop mat|man map mop|I am Pip./I am on the ma
 5|ew ue|two|new few blue glue flew|blue glue flew|The crew has two new blue hats./A duck flew by./Stick the hats with glue./The goat will chew the glue!|What colour are the hats?|Blue.
 5|ou se||cloud house mouse shout round|cloud shout house|A mouse is in the house./"Get out!" shouts Pat./The mouse found the cheese./It is a round white cheese.|What did the mouse find?|The cheese.
 5|ow||cow town down brown owl crown|cow down crown|How did the cow get to town?/She has a gold crown./The brown owl can frown./Now sit down, cow!|What does the cow have?|A gold crown.
-5|oi oy||coin join point toy boy joy|coin toy boy|The boy has a toy train./He found a coin in the soil./Do not spoil the toy!/They jump with joy.|What was in the soil?|A coin.
+5|oi oy h:oyend||coin join point toy boy joy|coin toy boy|The boy has a toy train./He found a coin in the soil./Do not spoil the toy!/They jump with joy.|What was in the soil?|A coin.
 5|!paint greed toast flight scoop spout||queen snow point|train boat cow|The king and queen sail in a boat./They see a whale and a seal./"Throw the seal a fish," said the queen./The seal claps with joy.|Who claps with joy?|The seal.
-6|ar||car star park dark farm shark|car star park|The car is in the dark./A shark is in the park!/It has a red scarf./The stars are up high.|Where is the shark?|In the park.
+6|ar rtype||car star park dark farm shark|car star park|The car is in the dark./A shark is in the park!/It has a red scarf./The stars are up high.|Where is the shark?|In the park.
 6|or ore||fork storm horn corn more|fork storm more|The storm is by the shore./We have more corn in the store./Toot the horn!/The horse ran north.|Which way did the horse run?|North.
 6|er ir||bird girl shirt first fern|bird girl shirt|The girl has a bird./The bird sat on her shirt./It will chirp at the fern./The bird was first and she was third.|Who was first?|The bird.
 6|ur|your|turn burn hurt fur church|turn burn hurt|The cat has black fur./Turn left at the church./Did you hurt your leg?/The nurse can help you.|Who can help?|The nurse.
@@ -1187,20 +1218,20 @@ const MORE_TEXT = `2|m|I|am map man mop mat|man map mop|I am Pip./I am on the ma
 7|ph|laugh|phone graph Phil phase|phone graph|Phil is on the phone./The graph made him laugh./The phone fell in the sink!/Phone me back, Phil.|Where did the phone fall?|In the sink.
 7|ch2 ch3||school chef chute chrome|school chef|The chef is at school./He made fish and chips./A chimp slid down the chute./We all had lunch.|What did the chef make?|Fish and chips.
 7|ea2||head bread spread thread dead|head bread spread|Pat has bread on her head./Spread the jam on the bread./A thread hung from her sleeve./Pull it, Pip!|What is on Pat's head?|Bread.
-7|a2||want swan wash wasp squash watch|want wash swan|The swan is in the pond./I want to wash the dog./A wasp sat on my watch./Do not squash it!|What sat on my watch?|A wasp.
+7|a2 h:wa||want swan wash wasp squash watch|want wash swan|The swan is in the pond./I want to wash the dog./A wasp sat on my watch./Do not squash it!|What sat on my watch?|A wasp.
 7|o2 ou2||son won love glove front touch|love son touch|My son won the race./He is at the front of the bus./I love this glove./Do not touch the young duck.|Who won the race?|My son.
-7|ie2 ey2||field chief shield thief key|key field chief|The thief hid in a field./The chief has the key./He ran with a shield./"Drop it, thief!" said the chief.|Where did the thief hide?|In a field.
+7|ie2 ey2 h:iec||field chief shield thief key|key field chief|The thief hid in a field./The chief has the key./He ran with a shield./"Drop it, thief!" said the chief.|Where did the thief hide?|In a field.
 7|eigh ey ea3||eight sleigh weigh grey great steak|eight they great|Eight dogs pull the sleigh./They have grey fur./How much do they weigh?/Take a break and eat a steak.|How many dogs are there?|Eight.
 7|ui ou3||fruit suit juice soup group|fruit soup group|The group had fruit./I like hot soup./The juice is on his suit!/Will you help him clean it?|What is on his suit?|Juice.
-7|or2 ear3|once|work word worm earth learn pearl|word learn earth|Once a worm hid in the earth./We learn a new word./I heard her search for it./She found a pearl.|What did she find?|A pearl.
+7|or2 ear3 h:wor|once|work word worm earth learn pearl|word learn earth|Once a worm hid in the earth./We learn a new word./I heard her search for it./She found a pearl.|What did she find?|A pearl.
 7|augh ough||caught taught thought bought brought|caught bought thought|Pat caught a fish./Pip thought it was a whale./Dad taught them to fish./They bought some chips.|What did Pip think it was?|A whale.
 7|!knife wrong tread swamp grief bruise||knight school watch|knee phone word|The knight went to school./He thought of a great word./The chef brought him some bread./They shook hands and had a laugh.|Who brought the bread?|The chef.
 8|compound||popcorn bedroom cupcake raincoat football|popcorn cupcake raincoat|Pip had popcorn in his bedroom./Pat put on her raincoat./They kick a football in the rain./A cupcake fell in the mud!|What did Pat put on?|Her raincoat.
-8|beats||rabbit picnic sunset magnet insect|sunset rabbit picnic|A rabbit had a picnic./There was an insect in the jam!/The rabbit ran off in a panic./They all went home at sunset.|When did they go home?|At sunset.
+8|beats h:cend||rabbit picnic sunset magnet insect|sunset rabbit picnic|A rabbit had a picnic./There was an insect in the jam!/The rabbit ran off in a panic./They all went home at sunset.|When did they go home?|At sunset.
 8|blendsplit||hundred pumpkin children subtract complete|hundred pumpkin children|The children had a hundred pumpkins./Can you subtract ten?/One pumpkin has an insect in it!/The job is complete.|How many pumpkins did they have?|A hundred.
-8|y2|many|happy funny sunny puppy jelly|happy funny sunny|The puppy is muddy./It is a sunny day./Silly Pip fell in the jelly!/How many plums are left?|What did Pip fall in?|The jelly.
+8|y2 h:yend|many|happy funny sunny puppy jelly|happy funny sunny|The puppy is muddy./It is a sunny day./Silly Pip fell in the jelly!/How many plums are left?|What did Pip fall in?|The jelly.
 8|er2|water|ladder summer winter dinner river|summer winter ladder|In winter the river is ice./In summer we swim in the water./Dad has a ladder and a hammer./Dinner is never late!|When do we swim?|In summer.
-8|le|people|apple little bubble puddle middle|little apple bubble|The little duck is in the puddle./Pip has an apple./People pop the bubbles./The turtle sits in the middle.|Where is the little duck?|In the puddle.
+8|le letype|people|apple little bubble puddle middle|little apple bubble|The little duck is in the puddle./Pip has an apple./People pop the bubbles./The turtle sits in the middle.|Where is the little duck?|In the puddle.
 8|a3 i5 u3||paper baby tiger spider robot music|paper baby music|The robot has a paper hat./The baby likes music./A spider sat by the tiger./The robot made us bacon.|What does the baby like?|Music.
 8|flex||cabin lemon robin seven visit|cabin lemon seven|A robin sat on the cabin./Seven camels came to visit./Pip gave them a lemon./They did not like it!|How many camels came?|Seven.
 8|lazy||lesson problem dragon wagon basket|lesson dragon basket|The dragon had a problem./His wagon had lost a wheel./Pip had a basket of nuts and bolts./It was a lesson in how to fix it.|What had the wagon lost?|A wheel.
@@ -1213,10 +1244,45 @@ const MORE_TEXT = `2|m|I|am map man mop mat|man map mop|I am Pip./I am on the ma
 8|vv||lion quiet poem giant diet|lion quiet giant|The giant lion was quiet./He had to write a poem./Was the lion on a diet?/No, he ate a giant cake!|What did the lion have to write?|A poem.
 8|beats3||fantastic elephant hospital remember tomato|fantastic tomato remember|The elephant was in hospital./She had a fantastic red hat./Remember to bring her a tomato./"I feel so much better," she said.|Where was the elephant?|In hospital.
 8|y4 que sc||gym myth cheque scene scent|gym myth scene|We jump in the gym./I think that is just a myth./Pay with a cheque./I like the scene with the whale.|Where do we jump?|In the gym.
-8|!muffin candle pilot lucky nation sister||robot station treasure|puppy winter happy|It was a frosty winter night./Pip and Pat were reading in bed./"We started with a and t," said Pip./"Now we can read this book," said Pat./They smiled and turned the page.|What can Pip and Pat do now?|Read a book.`;
+8|!muffin candle pilot lucky nation sister||robot station treasure|puppy winter happy|It was a frosty winter night./Pip and Pat were reading in bed./"We started with a and t," said Pip./"Now we can read this book," said Pat./They smiled and turned the page.|What can Pip and Pat do now?|Read a book.
+9|es h:hiss||foxes boxes dishes wishes glasses|foxes dishes wishes|Two foxes hid in the boxes./Pat had three wishes./The dishes fell with a crash!/Mind the glasses, Pip.|Where did the foxes hide?|In the boxes.
+9|erdo||helper teacher farmer painter player|helper teacher farmer|The farmer has a helper./The teacher is a good singer./A painter fell off the ladder./The player kicked the ball.|Who fell off the ladder?|A painter.
+9|ercomp||taller tallest colder coldest faster|taller coldest fastest|Pip is tall, but Pat is taller./The giant is the tallest of all./Ice is colder than milk./Who can run the fastest?|Who is the tallest?|The giant.
+9|h:double||hopped stopped biggest hotter sitting|stopped biggest sitting|The bus stopped at the shop./Pip was sitting at the back./It got hotter and hotter./The biggest dog hopped off!|Who hopped off the bus?|The biggest dog.
+9|h:drop||baking riding hoping smiled nicer|baking riding nicer|Dad is baking a cake./Pip is riding his bike./Pat smiled at the baby./This cake is nicer than mine!|What is Dad doing?|Baking a cake.
+9|h:onetwo||tapping taping hopping hoping filling filing|tapping taping hoping|Pip is tapping the drum./Pat is taping up the box./The frog is hopping by./I am hoping for a cake!|What is Pat doing?|Taping up the box.
+9|h:yi||babies puppies cried flies carried|babies puppies cried|The babies cried all night./Dad carried them to bed./Three puppies ran past./The duck flies home.|Who carried the babies?|Dad.
+9|ly||quickly slowly sadly softly kindly|quickly slowly sadly|The snail went slowly up the hill./Pip ran quickly to the top./The snow fell softly./"I lost," said the snail sadly.|Who ran quickly?|Pip.
+9|fulless||helpful careful painful helpless endless|helpful careful endless|Be careful on the ice!/Pat was helpful and kind./The road was endless./The little bird was helpless, so they took it home.|What did they take home?|A little bird.
+9|ness||kindness sadness darkness softness|kindness darkness sadness|The stars shine in the darkness./Pip was full of kindness./He gave Pat a hug in her sadness./Soon she smiled.|What did Pip give Pat?|A hug.
+9|!dresses drummer hiking thicker poppies gladly||helper babies softly|boxes helpful riding|Pip and Pat sat in the softest snow./"We can read the hardest words now," said Pip./"Reading is like magic," said Pat./They quickly turned to the next page.|What can they read now?|The hardest words.`;
 // Where each longer word splits into beats: "." between beats, "+" between two small words, "-" where a beginning or ending comes off
 const SPLIT_TEXT = `pop+corn bed+room cup+cake rain+coat foot+ball rab.bit pic.nic sun.set mag.net in.sect hun.dred pump.kin chil.dren sub.tract com.plete hap.py fun.ny sun.ny pup.py jel.ly lad.der sum.mer win.ter din.ner riv.er ap.ple lit.tle bub.ble pud.dle mid.dle pa.per ba.by ti.ger spi.der ro.bot mu.sic cab.in lem.on rob.in sev.en vis.it les.son prob.lem drag.on wag.on bas.ket jump-ing run-ning hop-ping ma-king swim-ming un-lock un-zip un-tie re-play re-make sta.tion mo.tion lo.tion mi.ssion spe.cial trea.sure mea.sure plea.sure vi.sion tel.e.vi.sion doc.tor sail.or dol.lar col.lar on.ion li.on qui.et po.em gi.ant di.et fan.tas.tic el.e.phant hos.pi.tal re.mem.ber to.ma.to`;
-const PART_NAMES = ["First letters", "More letters", "Letter teams and blends", "Magic e", "Vowel teams", "R sounds and more", "Rare spellings", "Longer words"];
+// Words with an ending: word, base word, ending, and what happens to the base (add, double, drop, y)
+const ENDS_TEXT = `foxes fox es add|boxes box es add|dishes dish es add|wishes wish es add|glasses glass es add|helper help er add|teacher teach er add|farmer farm er add|painter paint er add|player play er add|taller tall er add|tallest tall est add|colder cold er add|coldest cold est add|faster fast er add|fastest fast est add|hopped hop ed double|stopped stop ed double|biggest big est double|hotter hot er double|sitting sit ing double|baking bake ing drop|riding ride ing drop|hoping hope ing drop|smiled smile ed drop|nicer nice er drop|tapping tap ing double|taping tape ing drop|hopping hop ing double|filling fill ing add|filing file ing drop|babies baby es y|puppies puppy es y|cried cry ed y|flies fly es y|carried carry ed y|quickly quick ly add|slowly slow ly add|sadly sad ly add|softly soft ly add|kindly kind ly add|helpful help ful add|careful care ful add|painful pain ful add|helpless help less add|endless end less add|kindness kind ness add|sadness sad ness add|darkness dark ness add|softness soft ness add`;
+// Rule cards: id | title | lines (left = right) | the trick | spellings it helps with | practice (say, shown, choices, answer)
+const HOOK_TEXT = `cvk|c or k?|k = e i y;c = a o u|Stick letters stay together. You can make k, E, I and Y with sticks. The round letter c goes with the round letters a, o and u.|c k|kit,_it,c/k,k;cat,_at,c/k,c;kid,_id,c/k,k
+quu|q needs u|q + u = kw|The letter q never goes anywhere without u.|qu|quiz,_iz,q/qu,qu;quit,_it,q/qu,qu
+guard|Two letters guard a short vowel|a = back;o = sock;u = duck|A short vowel likes two letters after it, to keep it short. So after a short vowel, the k sound at the end is ck.|ck|back,ba_,k/ck,ck;sock,so_,k/ck,ck;duck,du_,k/ck,ck
+floss|The floss rule|f = off;l = bell;s = miss|Look at the word floss. After one short vowel, f, l and s are doubled at the end of a short word.|ff ll ss|hill,hi_,l/ll,ll;off,o_,f/ff,ff;bell,be_,l/ll,ll
+tchg|ch or tch?|short vowel + tch = catch;another letter + ch = lunch|The t is the guard. After a short vowel, use tch. If another consonant is already there, just use ch.|tch|match,ma_,ch/tch,tch;catch,ca_,ch/tch,tch;lunch,lun_,ch/tch,ch
+endj|j is never last|start = jam;end = badge|The letter j only goes at the start. At the end, after a short vowel, use dge.|dge j|badge,ba_,j/dge,dge;jam,_am,j/dge,j;bridge,bri_,j/dge,dge
+vshy|v is shy|have;give;live|The letter v is too shy to stand last. An e always stands behind it.|ve|have,ha_,v/ve,ve;give,gi_,v/ve,ve;live,li_,v/ve,ve
+softc|c and the stick letters|c + e i y = s;c + a o u = k|When a stick letter e, i or y comes after c, c says s. This always works.|c2|ice,i[c]e,k/s,s;cat,[c]at,k/s,k;cent,[c]ent,k/s,s
+softg|g and the stick letters|g + e i y = j;g + a o u = g|When a stick letter e, i or y comes after g, g usually says j. Get and give are rule breakers.|g2|gem,[g]em,g/j,j;got,[g]ot,g/j,g;page,pa[g]e,g/j,j
+inout|ai or ay?|inside = rain;at the end = day|The i hides inside the word. The y waits at the end, because English words do not like to end in i.|ai ay|rain,r_n,ai/ay,ai;day,d_,ai/ay,ay;train,tr_n,ai/ay,ai
+oyend|oi or oy?|inside = coin;at the end = toy|Just like ai and ay. The i hides inside, and the y waits at the end.|oi oy|coin,c_n,oi/oy,oi;toy,t_,oi/oy,oy;boy,b_,oi/oy,oy
+yend|y at the end|happy;sunny;puppy|In a longer word, an ee sound at the end is nearly always y.|y2|happy,happ_,y/ee,y;tree,tr_,y/ee,ee;sunny,sunn_,y/ee,y
+cend|The lonely c|short word = sock;longer word = picnic|In a word with two or more beats, a k sound at the end is usually just c.|c|picnic,picni_,c/ck,c;sock,so_,c/ck,ck;duck,du_,c/ck,ck
+iec|i before e|field;chief;after c = ceiling|When the sound is ee, i comes before e, except after c.|ie2|field,f_ld,ie/ei,ie;chief,ch_f,ie/ei,ie;shield,sh_ld,ie/ei,ie
+wa|w changes a|want;wash;swan|After w, an a often says o. If you hear wo, try writing wa.|a2|want,w_nt,a/o,a;wash,w_sh,a/o,a;swan,sw_n,a/o,a
+wor|w changes or|word;work;worm|After w, or says er. Think of a worm at work.|or2|word,w_d,or/er,or;work,w_k,or/er,or;worm,w_m,or/er,or
+hiss|s or es?|dog + s = dogs;fox + es = foxes|If the word ends with a hiss, add es. The hissing ends are s, x, z, sh and ch.||foxes,fox + _,s/es,es;dogs,dog + _,s/es,s;dishes,dish + _,s/es,es
+double|The 1-1-1 rule|hop + ing = hopping;jump + ing = jumping|One beat, one short vowel, one last letter? Then double the last letter before an ending that starts with a vowel.||stopped,stop + ed,stoped/stopped,stopped;biggest,big + est,biggest/bigest,biggest;jumping,jump + ing,jumpping/jumping,jumping
+drop|The e runs away|bake + ing = baking;ride + er = rider|When an ending starts with a vowel, the silent e runs away.||baking,bake + ing,bakeing/baking,baking;riding,ride + ing,riding/rideing,riding;nicer,nice + er,nicer/niceer,nicer
+onetwo|One letter or two?|two letters = short: hopping;one letter = long: hoping|Take off the ending. Two letters keep the vowel short. One letter lets the vowel say its name.||hopping,hopping is from,hop/hope,hop;hoping,hoping is from,hop/hope,hope;taping,taping is from,tap/tape,tape
+yi|y turns into i|baby + es = babies;fly + ing = flying;boy + s = boys|After a consonant, y turns into i. But not before ing, because two i letters do not sit together. If a vowel comes before y, just add the ending.||babies,baby + es,babys/babies,babies;puppies,puppy + es,puppies/puppys,puppies;cried,cry + ed,cryed/cried,cried`;
+const PART_NAMES = ["First letters", "More letters", "Letter teams and blends", "Magic e", "Vowel teams", "R sounds and more", "Rare spellings", "Longer words", "Word endings"];
 // Listening games for lessons 11 on: blend, split, take away, swap
 const HEAR3 = `m a p|map|🗺️
 b e d|bed|🛏️
@@ -1371,6 +1437,39 @@ const DW = {
   z:['Across, slant down, across.','M56 80L144 80L56 182L146 182'],
 };
 
+// Capital letters, drawn the same way
+const DC = {
+  A:['Slant down, slant down, then across.','M100 24L46 182','M100 24L154 182','M66 126L134 126'],
+  B:['Down, back to the top, around, and around again.','M56 24L56 182','M56 24L98 24C136 26 136 96 98 98L56 98L104 98C150 100 150 182 104 182L56 182'],
+  C:['Start near the top and curve round.','M150 52C132 22 112 22 102 22C66 22 46 60 46 102C46 146 66 182 102 182C124 182 140 172 152 150'],
+  D:['Down, back to the top, and one big curve.','M56 24L56 182','M56 24L90 24C176 28 176 178 90 182L56 182'],
+  E:['Down, then three lines across: top, middle, bottom.','M58 24L58 182','M58 24L142 24','M58 100L128 100','M58 182L142 182'],
+  F:['Down, then two lines across: top and middle.','M58 24L58 182','M58 24L142 24','M58 100L128 100'],
+  G:['Curve round like a big C, up a little, and in.','M150 52C132 22 112 22 102 22C66 22 46 60 46 102C46 146 66 182 102 182C134 182 152 162 152 112L108 112'],
+  H:['Down, down, then across the middle.','M54 24L54 182','M146 24L146 182','M54 102L146 102'],
+  I:['Down, then a line at the top and a line at the bottom.','M100 24L100 182','M68 24L132 24','M68 182L132 182'],
+  J:['Down and hook.','M124 24L124 140C124 190 64 194 58 146'],
+  K:['Down, then in, then out.','M58 24L58 182','M142 24L60 108L146 182'],
+  L:['Down and across.','M60 24L60 182L142 182'],
+  M:['Down, back to the top, down, up, and down.','M40 24L40 182','M40 24L100 122L160 24L160 182'],
+  N:['Down, back to the top, slant down, and up.','M52 24L52 182','M52 24L148 182L148 24'],
+  O:['Curve all the way round.','M100 22C62 22 42 60 42 102C42 146 62 182 100 182C138 182 158 146 158 102C158 60 138 22 100 22'],
+  P:['Down, back to the top, and around to the middle.','M58 24L58 182','M58 24L102 24C148 26 148 104 102 106L58 106'],
+  Q:['Curve all the way round, then a little tail.','M100 22C62 22 42 60 42 102C42 146 62 182 100 182C138 182 158 146 158 102C158 60 138 22 100 22','M112 142L160 194'],
+  R:['Down, back to the top, around to the middle, and kick out.','M58 24L58 182','M58 24L102 24C146 26 146 100 102 102L58 102L88 102L148 182'],
+  S:['Curve one way, then curve back the other way.','M144 50C130 14 56 14 56 62C56 108 148 92 148 138C148 190 66 196 50 150'],
+  T:['Down, then across the top.','M100 24L100 182','M48 24L152 24'],
+  U:['Down, curve round, and up.','M52 24L52 126C52 164 72 182 100 182C128 182 148 164 148 126L148 24'],
+  V:['Slant down, slant up.','M48 24L100 182L152 24'],
+  W:['Down, up, down, up.','M28 24L64 182L100 60L136 182L172 24'],
+  X:['Slant down one way, then slant down the other.','M52 24L148 182','M148 24L52 182'],
+  Y:['A short slant to the middle, then the other side and straight down.','M50 24L100 102','M150 24L100 102L100 182'],
+  Z:['Across, slant down, across.','M52 24L148 24L52 182L148 182'],
+};
+const CAP_SAME = 'cjkmopsuvwxyz'; // these capitals look like the small letter, so one go is enough
+const HOOKS={}; for(const x of HOOK_TEXT.split('\n')){ const [id,title,lines,trick,units,tries]=x.split('|');
+  HOOKS[id]={id,title,trick,lines:lines.split(';').map(l=>l.split(' = ')),units:units.split(' ').filter(Boolean),tries:tries.split(';').map(t=>{ const [w,show,ops,ans]=t.split(','); return {w,show,ops:ops.split('/'),ans}; })}; }
+const ENDS=Object.fromEntries(ENDS_TEXT.split('|').map(x=>{ const [w,base,end,rule]=x.split(' '); return [w,{base,end,rule}]; }));
 const DU={}; for(const x of DU_TEXT.split('\n')){ const [id,g,key,pic,pos,snd,role,how]=x.split('|'); DU[id]={id,g,key,pic,pos,snd,role,how}; }
 const DSEG=Object.fromEntries(DSEG_TEXT.split(';').map(x=>x.split('=')));
 /** The tiles of a word: t = letters, u = the spelling it is, silent = a magic e. */
@@ -1414,7 +1513,7 @@ for(const l of LESSONS) l.part=1;
 const HEAR=[HEAR3,HEAR4,TAKE,SWAP].map(t=>t.split('\n').map(x=>x.split('|')));
 /** Three listening questions. They get harder: blend, split into sounds, take a sound away, swap a sound. */
 function hearSet(part,k){
-  const mode=[0,0,k%2?1:3,4,5,6,k%2?5:6,k%2?6:5][part-1]; // 0 blend 3, 1 blend 4, 3 split 3, 4 split 4, 5 take away, 6 swap
+  const mode=[0,0,k%2?1:3,4,5,6,k%2?5:6,k%2?6:5,k%2?5:6][part-1]; // 0 blend 3, 1 blend 4, 3 split 3, 4 split 4, 5 take away, 6 swap
   const bank=HEAR[{0:0,1:1,3:0,4:1,5:2,6:3}[mode]];
   return [0,1,2].map(j=>{ const x=bank[(k*3+j)%bank.length];
     if(mode<2) return [x[0].replace(/ /g,' … '),x[1],x[2]];
@@ -1430,24 +1529,60 @@ const DCHECK = new Set(LESSONS.flatMap(l=>l.check||[]));  // kept back: never sh
 const DAVOID = /^(tit|pis|sis|nis|cis|sot|pap)$|tit|shit|piss|cum|dik|dick|cock|kok|coc|fag|nig|fuk|fuc|fuh|arse|ass|sex|cun|kun|cunt|poo|boob|wan[ck]|hoar|whor|jap|pak|pake|gook|coon|slu|pus|^rap|nob|jiz|^bum|^sod|gob|spik|chin?k$|chink|wop|^homo|kik|fap|pube|dyk|dike|kill|die|dead|hoe|tard|git|suc|suk|fux|cuk|cuc|shag|gay|pee|wee|bich|bitch|bit?ch|vag|coo[nk]|pood|toot|dag|rape|nud|lust|drug|gun|damn|hell|shat|puk|butt|^but|turd|fart|slag|scum|wog|yid|tranq|weed|^fat|porn|quim|thong|bong|bonk|dong|chong|mong|dope|fard|vadge|^crack|^toss|^slag|^(said|some|come|done|gone|put|son|won|ton|none|one|doth|both|lose)$/;
 const taughtBefore = n => LESSONS.slice(0,n).flatMap(l=>l.letters||[]).filter(u=>DU[u]);     // spellings from lessons before index n
 const taughtBy = n => taughtBefore(n+1);
-const showSp = u => IDEAS[u] ? IDEAS[u].title : DU[u] ? DU[u].g : u;
-const lessonBits = l => l.letters ? [...new Set(l.letters.map(showSp))] : [];
-const lessonName = l => l.letters ? lessonBits(l).join(', ').replace(/, ([^,]*)$/,' and $1') : l.tricky ? l.tricky : 'New words check';
+const hookOf = u => u.startsWith('h:') ? HOOKS[u.slice(2)] : null;
+const showSp = u => hookOf(u) ? hookOf(u).title : IDEAS[u] ? IDEAS[u].title : DU[u] ? DU[u].g : u;
+/** What a lesson is called: its spellings, or else its idea, or else its rule. */
+const lessonBits = l => { const L=l.letters||[], sp=L.filter(u=>DU[u]), id=L.filter(u=>IDEAS[u]); return [...new Set((sp.length?sp:id.length?id:L).map(showSp))]; };
+const lessonWith = u => LESSONS.findIndex(l=>l.letters?.includes(u));
+const hooksBy = n => LESSONS.slice(0,n+1).flatMap(l=>(l.letters||[]).map(hookOf).filter(Boolean));
+// The six syllable types
+const TYPES={closed:['Closed','It has one vowel and ends in a consonant.'],open:['Open','It ends in a vowel, and the vowel says its name.'],magictype:['Magic e','There is a vowel, one consonant, then a silent e.'],
+  teamtype:['Vowel team','Two or more letters sit together to make one vowel sound.'],rtype:['Bossy r','The letter r comes straight after the vowel and changes it.'],letype:['Consonant + le','It is a consonant followed by le.']};
+const typesBy = n => Object.keys(TYPES).filter(t=>lessonWith(t)<=n);
+const TEAMS=new Set('ai ay ee ea igh ie oa oe ow2 oo oo2 ew ue ou ow oi oy aw au ea2 ie2 eigh ey ey2 ui ou3 ough augh'.split(' ')), BOSSY=new Set('ar or er ir ur or2'.split(' '));
+/** The type of a one-beat word, or null if it is not a clear example. */
+function typeOf(w){
+  const T=segs(w).filter(x=>!x.silent), V=T.map((x,i)=>NOT_VOWEL.has(x.u)?-1:i).filter(i=>i>=0); if(V.length!==1||w in DT) return null;
+  const u=T[V[0]].u, last=V[0]===T.length-1;
+  if(u.includes('-')) return 'magictype';
+  if(TEAMS.has(u)) return 'teamtype';
+  if(BOSSY.has(u)) return 'rtype';
+  if('aeiou'.includes(u)) return last||segs(w).some(x=>x.silent||x.t.endsWith('e')&&x.t.length>1)?null:'closed';
+  return ['e3','o3','y3'].includes(u)&&last ? 'open' : null;
+}
+/** Cards for the sorting game: fair words, about the same number of each type. */
+function sortSet(n){
+  const known=new Set(taughtBy(n)), types=typesBy(n), newest=(LESSONS[n].letters||[]).filter(u=>TYPES[u]), pool={};
+  for(const w of [...Object.keys(DSEG),'me','he','she','we','go','no','so','my','be']) if(!DCHECK.has(w)&&!ENDS[w]&&!SPLIT[w]&&!['kim','ken','eve'].includes(w)&&segs(w).every(x=>x.silent||known.has(x.u))){ const t=openWord(w)?'open':typeOf(w); if(types.includes(t)) (pool[t]=pool[t]||new Set()).add(w); }
+  if(types.includes('letype')) pool.letype=new Set(['-ple','-tle','-ble','-dle']);
+  const out=[], each=types.map(t=>[t,shuffle([...(pool[t]||[])])]).sort((a,b)=>newest.includes(b[0])-newest.includes(a[0]));
+  for(let k=0;out.length<8&&k<8;k++) for(const [t,ws] of each) if(out.length<8&&ws[k]) out.push({w:ws[k],t});
+  return shuffle(out);
+}
+const openWord = w => ['me','he','she','we','go','no','so','my','be'].includes(w);
+const lessonName = l => l.letters ? lessonBits(l).join(', ').replace(/, ([^,]*)$/,' and $1').replace('Closed syllables and Open','Closed and open') : l.tricky ? l.tricky : 'New words check';
 /** Some words stop being tricky once their pattern has been taught. */
-const FAIR_FROM={he:45,she:45,we:45,no:45,go:45,my:46,is:32,your:79,here:999};
+const FAIR_FROM={he:45,she:45,we:45,no:45,go:45,my:46,is:32,your:80,here:999};
 const isTricky = (tok,n) => { const m=tok.replace(/[^A-Za-z]/g,''), w=m==='I'?m:m.toLowerCase(); return w in DT && n<(FAIR_FROM[w]??999); };
-const STEP_NAMES = {split:'Split',guess:'Listen',cards:'Cards',blend:'Blend',fresh:'New',check:'Check',read:'Read',spell:'Spell'};
-const stepsOf = n => n===0 ? ['guess','fresh','read','spell'] : LESSONS[n].part===8 ? (LESSONS[n].check?['guess','cards','split','check','read','spell']:['guess','cards','fresh','split','read','spell']) : ['guess','cards','blend',LESSONS[n].check?'check':'fresh','read','spell'];
+const STEP_NAMES = {sort:'Sort',chop:'Endings',split:'Split',guess:'Listen',cards:'Cards',blend:'Blend',fresh:'New',check:'Check',read:'Read',spell:'Spell'};
+const hasType = n => LESSONS[n].letters?.some(u=>TYPES[u]);
+const stepsOf = n => n===0 ? ['guess','fresh','read','spell'] : LESSONS[n].part===9 ? (LESSONS[n].check?['guess','cards','chop','check','read','spell']:['guess','cards','fresh','chop','read','spell'])
+  : hasType(n)&&LESSONS[n].part===8 ? ['guess','fresh','sort','split','read','spell'] : hasType(n)&&LESSONS[n].part<8 ? ['guess','cards','fresh','sort','read','spell'] : LESSONS[n].check&&LESSONS[n].part<8&&lessonWith('open')<n ? ['guess','cards','sort','check','read','spell'] : LESSONS[n].part===8 ? (LESSONS[n].check?['guess','cards','split','check','read','spell']:['guess','cards','fresh','split','read','spell']) : ['guess','cards','blend',LESSONS[n].check?'check':'fresh','read','spell'];
 
 const DKEY='snowflake-lessons-v1';
-const dBlank = ()=>({cur:0,done:{},items:{},checks:{},last:0,run:null,v:2});
+const dBlank = ()=>({cur:0,done:{},items:{},checks:{},last:0,run:null,v:3});
 // Lessons 95 on moved when the splitting lessons were added, so older saves are lined up again.
 function dMoveOld(){
   const to=[95,97,98,99,100,103,104,106,107,108,111,112], mv=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[+k<94?k:to[k-94],v]));
   D.done=mv(D.done); D.checks=mv(D.checks); D.cur=Math.min(D.cur,94); if(D.run&&D.run.n>=94) D.run=null; D.v=2;
 }
+// The open and closed lesson was added as lesson 48, so later lessons moved on by one.
+function dMoveOn(){
+  const at=47, mv=o=>Object.fromEntries(Object.entries(o||{}).map(([k,x])=>[+k<at?k:+k+1,x]));
+  D.done=mv(D.done); D.checks=mv(D.checks); if(D.cur>at) D.cur++; if(D.run){ if(D.run.n>=at) D.run.n++; D.run.step=0; D.run.res={}; } D.v=3;
+}
 let D=dBlank();
-try{ const raw=localStorage.getItem(DKEY); if(raw) D=Object.assign(D, JSON.parse(raw)); if(D.check){ D.checks[9]=D.check; delete D.check; } if(!JSON.parse(raw).v) dMoveOld(); }catch(e){}
+try{ const raw=localStorage.getItem(DKEY); if(raw) D=Object.assign(D, JSON.parse(raw)); if(D.check){ D.checks[9]=D.check; delete D.check; } const v=JSON.parse(raw).v; if(!v) dMoveOld(); if(!v||v<3) dMoveOn(); }catch(e){}
 const dSave = ()=>{ try{ localStorage.setItem(DKEY, JSON.stringify(D)); }catch(e){} };
 const today = ()=>{ const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); };
 const GAPS=[1,2,4,7,14];
@@ -1474,8 +1609,12 @@ function dEnter(){
   if(kind==='cards'){ const k=taughtBefore(n); R.q=shuffle([...k.slice(-3),...byNeed(k.slice(0,-3),'L:').slice(0,6)]); }  // the newest, and the ones that need it most
   if(kind==='blend') R.q=blendChain(taughtBefore(n),n);
   if(kind==='fresh'){
-    R.q=[...(L.letters||[]).map(v=>({k:IDEAS[v]?'idea':'l',v})), ...(L.tricky?[{k:'t',v:L.tricky}]:[])];
-    const many=R.q.filter(x=>x.k==='l').length; R.goal=n===0||many<2?3:many===2?2:1; R.phase='meet'; R.count=0; }
+    R.q=[...(L.letters||[]).map(v=>({k:hookOf(v)?'hook':IDEAS[v]?'idea':'l',v})), ...(L.tricky?[{k:'t',v:L.tricky}]:[])];
+    const many=R.q.filter(x=>x.k==='l').length; R.goal=n===0||many<2?3:many===2?2:1; R.phase='meet'; R.count=0; R.ti=0; R.miss=null; R.door={}; }
+  if(kind==='sort'){ R.q=sortSet(n); R.miss=null; R.okd=false; }
+  if(kind==='chop'){
+    const mine=L.words.filter(w=>ENDS[w]), old=[...new Set(LESSONS.slice(0,n).filter(l=>l.part===9).flatMap(l=>l.words))].filter(w=>ENDS[w]&&!mine.includes(w));
+    R.q=[...mine,...byNeed(old,'W:').slice(0,Math.max(1,6-mine.length))]; dChopItem(); }
   if(kind==='split'){
     const mine=L.words.filter(w=>SPLIT[w]), old=[...new Set(LESSONS.slice(0,n).filter(l=>l.part===8).flatMap(l=>l.words))].filter(w=>SPLIT[w]&&!mine.includes(w));
     R.q=[...mine,...byNeed(old,'W:').slice(0,Math.max(1,5-mine.length))]; dSplitItem(); }
@@ -1532,11 +1671,12 @@ function blendChain(known,n){
   }
   return best;
 }
+function dChopItem(){ R.cp={phase:'find',no:null,msg:''}; }
 function dSplitItem(){ R.sp={phase:'vowels',found:[],cuts:[],beat:0,msg:''}; }
 function dSpellItem(){
   const it=R.q[R.pos]; if(!it) return;
   R.placed=[]; R.wrong=null; R.slips=0; R.peek=false; R.tapped=[]; R.want=it.l?[{t:DU[it.l].g,u:it.l}]:segs(it.w);
-  R.taps=R.want.filter(x=>!x.silent).length; R.phase=it.l?'sound':R.taps>5||SPLIT[it.w]?'build':'tap';
+  R.taps=R.want.filter(x=>!x.silent).length; R.hint=null; R.phase=it.l?'sound':ENDS[it.w]&&rulesBy(R.n).length>1?'rule':R.taps>5||SPLIT[it.w]||ENDS[it.w]?'build':'tap';
   const used=R.want.map(x=>x.t), snds=R.want.map(x=>DU[x.u]?.snd), extra=[];
   for(const u of shuffle([...taughtBy(R.n).slice(-24)])) if(extra.length<2 && !snds.includes(DU[u].snd) && !DU[u].g.includes('-') && !used.includes(DU[u].g) && !extra.includes(DU[u].g)) extra.push(DU[u].g);
   R.bank=shuffle([...used,...extra]).map(t=>({t,used:false}));
@@ -1596,29 +1736,29 @@ function dailyView(){
   const go = resume ? {n:resume.n,t:'Carry on'} : {n,t:all?'Practise again':D.cur?'Next':'Start'};
   const doneToday = !resume && D.last===today(), open=S.dPart??LESSONS[go.n].part;
   const parts=PART_NAMES.map((name,p)=>{
-    const ids=LESSONS.map((l,i)=>i).filter(i=>LESSONS[i].part===p+1), done=ids.filter(i=>i<D.cur).length, chk=D.checks[ids[ids.length-1]];
+    const ids=LESSONS.map((l,i)=>i).filter(i=>LESSONS[i].part===p+1), done=ids.filter(i=>i<D.cur&&D.done[i]).length, chk=D.checks[ids[ids.length-1]];
     return `<section class="part"><button class="partbtn" data-a="d-part" data-p="${p+1}" aria-expanded="${open===p+1}"><span><b>Part ${p+1}</b> ${name}</span><span class="counter">${done} of ${ids.length}</span></button>
       ${open===p+1?`${chk?`<p class="rule">New words check: ${chk.right} of ${chk.of} words read correctly that had not been practised in these lessons.</p>`:''}
       <div class="grid">${ids.map(i=>{ const l=LESSONS[i], b=lessonBits(l); return `<button class="scard lesson" data-a="d-open" data-n="${i}">
-        <span class="sp">Lesson ${i+1}</span><span class="${l.letters&&IDEAS[l.letters[0]]?'mid':'big'}">${esc(l.check?'Check':b.length?b.join(' '):l.tricky)}</span>
-        <span class="exw">${i<D.cur?'Done':D.done[i]?'Practise again':l.check?'New words':b.length?(l.tricky?'and “'+l.tricky+'”':'New'):'Tricky word'}</span></button>`; }).join('')}</div>`:''}</section>`; }).join('');
+        <span class="sp">Lesson ${i+1}</span><span class="${l.letters&&!l.letters.some(u=>DU[u])?'mid':'big'}">${esc(l.check?'Check':b.length?b.join(' '):l.tricky)}</span>
+        <span class="exw">${i<D.cur&&D.done[i]?'Done':D.done[i]?'Practise again':l.check?'New words':b.length?(l.tricky?'and “'+l.tricky+'”':'New'):'Tricky word'}</span></button>`; }).join('')}</div>`:''}</section>`; }).join('');
   return page('blue', `<div class="sound-head"><h2>Daily lesson</h2></div>
-    <p class="intro">${LESSONS.length} short lessons for a child and a grown-up side by side, from the first letters to longer words. Each one takes about 15 minutes and only uses spellings already taught.</p>
+    <p class="intro">${LESSONS.length} short lessons for a child and a grown-up side by side, from the first letters to longer words and endings. Each one takes about 15 minutes and only uses spellings already taught.</p>
     <button class="scard next" data-a="d-open" data-n="${go.n}" style="grid-column:auto">${flake('star','class="next-flake"')}
       <span class="tag">${go.t}</span><span class="big">Lesson ${go.n+1}</span><span class="exw">${esc(lessonName(LESSONS[go.n]))}</span></button>
     ${doneToday?`<p class="hint">You have done a lesson today. One a day is plenty, and tomorrow's practice will help it stick.</p>`:''}
     <div class="parts">${parts}</div>
     <p class="hint">Does your child already know some of these? Start at the first lesson with something they do not know.</p>
-    <div class="row"><button class="btn soft" data-a="d-grown">Progress and sounds</button></div>`,
+    <div class="row"><button class="btn soft" data-a="d-letters">Trace letters</button><button class="btn soft" data-a="d-rules">Spelling rules</button><button class="btn soft" data-a="d-grown">Progress and sounds</button></div>`,
     ['home','All sounds']);
 }
 function lessonView(){
   if(R.kind==='end') return page('blue', dEndPanel(), ['d-home','All lessons']);
   const steps=stepsOf(R.n);
-  const body={guess:dGuess,cards:dCards,blend:dBlend,split:dSplit,fresh:dFresh,check:dWord,read:dRead,spell:dSpell}[R.kind]();
+  const body={guess:dGuess,cards:dCards,blend:dBlend,split:dSplit,sort:dSort,chop:dChop,fresh:dFresh,check:dWord,read:dRead,spell:dSpell}[R.kind]();
   return page('blue', `<div class="sound-head"><h2>Lesson ${R.n+1}</h2><span class="exw">${esc(lessonName(LESSONS[R.n]))}</span></div>
     <ol class="steps">${steps.map((k,i)=>`<li class="${i<R.step?'was':i===R.step?'now':''}" ${i===R.step?'aria-current="step"':''}>${STEP_NAMES[k]}</li>`).join('')}</ol>
-    <div class="panel fade" data-key="d${R.n}-${R.step}-${R.phase||''}-${R.pos}-${R.cue||''}${R.kind==='split'?R.sp.phase:''}">${body}</div>
+    <div class="panel fade" data-key="d${R.n}-${R.step}-${R.phase||''}-${R.pos}-${R.cue||''}${R.kind==='split'?R.sp.phase:R.kind==='chop'?R.cp.phase:R.kind==='fresh'?R.ti:''}">${body}</div>
     <div class="row"><button class="peek" data-a="d-skip">Skip this step</button></div>`, ['d-home','Stop']);
 }
 function dGuess(){
@@ -1697,17 +1837,19 @@ function beatHelp(w,n){
   if(v.u==='o2') return 'Here o says u, as in umbrella.';
   if(v.u==='ea2') return 'Here ea says e, as in egg.';
   if('aeiou'.includes(v.u)&&ends&&sh.includes(nextT)) return 'Use the short vowel here.';
-  if(v.u==='le') return 'This beat says a quick ul after its first letter.';
-  if(v.u.includes('-')) return 'The e at the end makes the vowel say its name.';
-  if(['a3','e3','i5','o3','u3','y3'].includes(v.u)) return ends?'It ends in a vowel, so the vowel says its name.':'Here the vowel says its name.';
+  if(v.u==='le') return 'Consonant + le: this beat says a quick ul after its first letter.';
+  if(v.u.includes('-')) return 'Magic e: the vowel says its name.';
+  if(['a3','e3','i5','o3','u3','y3'].includes(v.u)) return ends?'Open: it ends in a vowel, so the vowel says its name.':'Here the vowel says its name.';
   if(v.u==='y2') return 'At the end of a longer word, y says ee.';
   if(['er2','or3','ar2','ure'].includes(v.u)) return 'This ending is a quick, lazy uh.';
-  if('aeiou'.includes(v.u)) return ends?'This vowel can be lazy. Try a quick uh, or a short i.':'It ends in a consonant, so try the short vowel first.';
-  return v.t.length>1?`The letters ${[...v.t].join(', ')} work as a team.`:'';
+  if('aeiou'.includes(v.u)) return ends?'This vowel can be lazy. Try a quick uh, or a short i.':'Closed: it ends in a consonant, so try the short vowel first.';
+  if(BOSSY.has(v.u)) return 'Bossy r: the r changes the vowel.';
+  return v.t.length>1?`Vowel team: the letters ${[...v.t].join(', ')} work as a team.`:'';
 }
 function dFresh(){
   const {k,v:it}=R.q[R.pos], next=`<button class="btn" data-a="d-phase">Next</button>`;
-  if(k==='idea'){ const I=IDEAS[it]; return `${dSay(I.text)}<div class="ltr word">${esc(I.title)}</div><p class="hint" style="font-size:1.4rem">${esc(I.ex)}</p>${next}`; }
+  if(k==='idea'){ const I=IDEAS[it]; return `${dSay(I.text+(it==='open'?' Tap each door. Watch the vowel change its sound.':''))}<div class="ltr word">${esc(I.title)}</div>${it==='open'?dDoors():`<p class="hint" style="font-size:1.4rem">${esc(I.ex)}</p>`}${next}`; }
+  if(k==='hook') return dHook(hookOf(it),next);
   if(k==='t'){
     const T=DT[it], word=ltr(T.parts.map(([p,odd])=>`<span class="${odd?'unfair':''}">${p}</span>`).join(''),it.length), names=[...it].join(', ');
     if(R.phase==='meet') return `${dSay(`This is a tricky word. Say “${it}”. ${T.why}`)}${word}<p class="hint">${esc(T.use)}</p>${hearWord(it)}${next}`;
@@ -1720,23 +1862,61 @@ function dFresh(){
   if(R.phase==='air') return `${dSay(`Straight arm, two fingers. Write a big <b>${chars.join(' ')}</b> in the air and say: “${names}, ${L.key}”, then the sound.`)}
     ${card}${dAir()}`;
   if(R.phase==='trace') return `${dSay(`${chars.length===1?DW[g][0]:'Write each letter in turn.'} Say the sound each time.`)}
-    ${traceSvg(g,it)}
+    ${traceSvg(g,it,R.count)}
     <p class="msg">Start on the dot. ${R.count+1} of ${R.goal}</p><button class="peek" data-a="d-paper">We wrote it on paper</button>`;
+  if(R.phase==='cap') return `${dSay(`Now the big ${g.toUpperCase()}. ${DC[g.toUpperCase()][0]} ${CAP_SAME.includes(g)?'It looks just like the small one, only taller.':''}`)}
+    ${traceSvg(g.toUpperCase(),it,R.count)}
+    <p class="msg">Big ${g.toUpperCase()}. ${R.count+1} of ${capGoal(g)}</p><button class="peek" data-a="d-paper">We wrote it on paper</button>`;
   return `${dSay(`Now ask: “What sound ${chars.length>1?'do these make':'does it make'}?”${also?' Your child may give the other sound first. That is fine. Ask for the new one too.':''}`)}${card}${dScoreRow()}`;
 }
 /** Letters side by side, each as wide as it needs to be. A magic e gets a gap for the letter it jumps over. */
-function traceSvg(g,it){
+const capGoal = g => CAP_SAME.includes(g)?1:2;
+/** Doors: a consonant shuts the door and the vowel goes short. */
+function dDoors(){ return `<div class="doors">${[['me','t'],['go','t'],['we','b'],['he','n'],['no','t']].map(([a,b],i)=>`<button class="door ${R.door[i]?'shut':''}" data-a="d-door" data-i="${i}" aria-label="${R.door[i]?a+b+', closed':a+', open'}"><span>${a}</span><span class="leaf">${R.door[i]?b:''}</span><small>${R.door[i]?'closed':'open'}</small></button>`).join('')}</div>`; }
+/** A rule card. "left = right" lines, then the trick in words. */
+const hookCard = H => `<div class="hook"><p class="htitle">${esc(H.title)}</p>${H.lines.map(([a,b])=>`<div class="hline">${H.id==='cvk'&&b?`<b>${esc(a)}</b><span class="${a==='k'?'sticks':'rounds'}">${b.split(' ').map(x=>`<i>${a==='k'?x.toUpperCase():x}</i>`).join('')}</span>`:b?`<span>${esc(a)}</span><b>${esc(b)}</b>`:`<b>${esc(a)}</b>`}</div>`).join('')}</div>`;
+function dHook(H,next){
+  if(R.phase==='meet') return `${dSay(`This is a spelling trick to remember. ${esc(H.trick)}`)}${hookCard(H)}${next}`;
+  const t=H.tries[R.ti], sound=t.show.includes('['), from=H.id==='onetwo';
+  return `${dSay(sound?`Read the word “${t.w}”. Ask: “What does the marked letter say?”`:from?`Ask: “What is the base word of ${t.w}?”`:`Say “${t.w}”. Ask: “Which one is right?”`)}
+    <div class="tword ${t.show.length>7?'mid':''}">${esc(t.show).replace(/\[(.)\]/,'<span class="unfair">$1</span>').replace(/_/,'<span class="blank"></span>')}</div>
+    <div class="opts">${t.ops.map((o,i)=>`<button class="choice wide ${R.miss===i?'tried':''}" data-a="d-try" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+    <p class="msg">${R.miss!==null?esc(H.trick):''}</p><span class="counter">${R.ti+1} of ${H.tries.length}</span>`;
+}
+// Sorting syllables by type
+function dSort(){
+  const x=R.q[R.pos], types=typesBy(R.n);
+  return `${dSay('Ask: “How many vowels? How does it end? So what type is it?” Then ask your child to read it.')}
+    <div class="ltr ${x.w.length>2?'long':''}">${esc(x.w)}</div>
+    ${R.okd?`${reward(true,`Yes. ${TYPES[x.t][0]}.`)}<p class="hint">${TYPES[x.t][1]}</p><button class="btn" data-a="d-sorted">Next</button>`
+      :`<div class="opts">${types.map(t=>`<button class="btn soft ${R.miss===t?'tried':''}" data-a="d-sort" data-t="${t}">${TYPES[t][0]}</button>`).join('')}</div>
+        <p class="msg">${R.miss?`${TYPES[R.miss][0]} means this: ${TYPES[R.miss][1].replace(/^./,c=>c.toLowerCase())} Look again.`:''}</p>`}${dCount('Card')}`;
+}
+// Endings: find the ending, find the base word, read them together
+function dChop(){
+  const w=R.q[R.pos], E=ENDS[w], P=R.cp, stem=w.slice(0,w.length-E.end.length);
+  if(P.phase==='find') return `${dSay('Do not say the word. Ask: “Can you see an ending we can take off?” Your child taps where the ending starts.')}
+    <div class="tiles cutting endcut">${[...w].map((c,i)=>`${i>1?`<button class="gap ${P.no===i?'no':''}" data-a="d-end" data-k="${i}" aria-label="Ending starts at ${c}"></button>`:''}<span class="tile">${c}</span>`).join('')}</div>
+    <p class="msg">${P.msg||'Tap where the ending starts.'}</p>${dCount('Word')}`;
+  if(P.phase==='base') return `${dSay(E.rule==='y'?'The i used to be a letter y. Ask: “What was the base word?”':'Count the consonants before the ending. Two keep the vowel short. One lets the vowel say its name. Ask: “What was the base word?”')}
+    <div class="beats"><span class="beat now">${stem}</span><span class="beat">${E.end}</span></div>
+    <div class="opts">${P.ops.map((o,i)=>`<button class="choice wide ${P.no===i?'tried':''}" data-a="d-base" data-i="${i}">${o}</button>`).join('')}</div>
+    <p class="msg">${P.msg}</p>${dCount('Word')}`;
+  return `${dSay(`Read the base word, <b>${E.base}</b>. Then add the ending and read it all. The ending ${[...E.end].join(', ')} ${endMeans(w)}. Ask: “So what does the word mean?”`)}
+    <div class="beats joined"><span class="beat tile">${stem}</span><span class="beat tile">${E.end}</span></div>${slideBar()}${dScoreRow()}${dCount('Word')}`;
+}
+function traceSvg(g,it,count){
   let x=30; const strokes=[];
   for(const c of g){
     if(c==='-'){ x+=70; continue; }
-    const ds=DW[c].slice(1), xs=ds.flatMap(d=>[...d.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map(m=>+m[1])), lo=Math.min(...xs), hi=Math.max(...xs);
+    const ds=(DW[c]||DC[c]).slice(1), xs=ds.flatMap(d=>[...d.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map(m=>+m[1])), lo=Math.min(...xs), hi=Math.max(...xs);
     for(const d of ds) strokes.push(d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,a,b)=>`${Math.round(+a-lo+x)} ${b}`));
     x+=hi-lo+44;
   }
   const one=g.length===1, W=one?200:x-14, sh=one?(200-(x-44-30))/2-30:0;
   const P=one?strokes.map(d=>d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,a,b)=>`${Math.round(+a+sh)} ${b}`)):strokes, [,sx,sy]=P[0].match(/M(\d+) (\d+)/);
-  return `<svg class="trace" style="width:min(100%,${Math.min(520,Math.max(300,W*1.1))}px)" viewBox="0 0 ${W} 244" data-trace="${it}" data-key="t${it}${R.count}" role="img" aria-label="Trace ${g}">
-      <path class="rule-line" d="M10 78H${W-10}" stroke-dasharray="6 6"/><path class="rule-line" d="M10 182H${W-10}"/>
+  return `<svg class="trace" style="width:min(100%,${Math.min(520,Math.max(300,W*1.1))}px)" viewBox="0 0 ${W} 244" data-trace="${it}" data-key="t${it}${g}${count}" role="img" aria-label="Trace ${g}">
+      <path class="rule-line" d="M10 24H${W-10}"/><path class="rule-line" d="M10 78H${W-10}" stroke-dasharray="6 6"/><path class="rule-line" d="M10 182H${W-10}"/>
       ${P.map(d=>`<path class="guide" d="${d}"/>`).join('')}${P.map(d=>`<path class="ink" d="${d}" style="visibility:hidden"/>`).join('')}
       <circle class="start" cx="${sx}" cy="${sy}" r="8"/></svg>`;
 }
@@ -1771,8 +1951,20 @@ function dRead(){
     <span class="counter">Line ${R.line+1} of ${L.story.length}</span>`;
 }
 const dLine = s => `<div class="sentence">${s.split(' ').map(t=>`<span class="w ${isTricky(t,R.n)?'s':''}">${esc(t)}</span>`).join('')}</div>`;
+// What can happen to a base word when an ending is added
+const RULES={add:'Just add it',double:'Double the last letter',drop:'Drop the e',y:'Change y to i'};
+const rulesBy = n => ['add',...[['double','h:double'],['drop','h:drop'],['y','h:yi']].filter(([,h])=>lessonWith(h)<=n).map(x=>x[0])];
+const RULE_WHY={add:'The base word does not change.',double:'One beat, one short vowel, one last letter: double it.',drop:'The ending starts with a vowel, so the silent e runs away.',y:'A consonant comes before y, so y turns into i.'};
+const END_MEANS={es:'means more than one, or that someone does it',ed:'means it already happened',ing:'means it is happening now',est:'means the most',ly:'means in that way',ful:'means full of',less:'means without',ness:'names what it is to be like that'};
+const DOERS=new Set('helper teacher farmer painter player drummer'.split(' '));
+const endMeans = w => ENDS[w].end==='er' ? (DOERS.has(w)?'means a person who does it':'means more') : END_MEANS[ENDS[w].end];
 function dSpell(){
   const it=R.q[R.pos];
+  if(R.phase==='rule'){ const E=ENDS[it.w];
+    return `${dSay(`Say “${esc(it.w)}”. Ask: “What is the base word? What is the ending?” (${E.base}, ${[...E.end].join(', ')}.) Then ask: “What happens to the base word?”`)}
+      <div class="row">${hearWord(it.w)}</div>
+      <div class="opts">${rulesBy(R.n).map(k=>`<button class="btn soft ${R.wrong===k?'tried':''}" data-a="d-rule" data-k="${k}">${RULES[k]}</button>`).join('')}</div>
+      <p class="msg">${R.wrong!==null?'Not this time. Look at the end of the base word, and at the first letter of the ending.':''}</p>${dCount('')}`; }
   const bank=`<div class="bank">${R.bank.map((b,i)=>`<button class="choice ${R.wrong===i?'tried':''}" data-a="d-place" data-i="${i}" ${b.used?'disabled':''}>${b.t}</button>`).join('')}</div>`;
   if(it.l){
     const ok=R.placed.length===1;
@@ -1787,10 +1979,10 @@ function dSpell(){
     <div class="fingers">${[86,120,132,118,72].map((h,i)=>`<button class="${i<R.tapped.length?'on':''}" style="height:${h}px" data-a="d-finger" data-i="${i}" aria-label="Finger ${i+1}"></button>`).join('')}</div>
     <p class="msg">${R.tapped.length===n?`Yes, ${n} sounds.`:R.over?'Too many. Say it slowly and tap again.':'Tap from left to right.'}</p>
     <button class="btn" data-a="d-phase" ${R.tapped.length===n?'':'disabled'}>Now spell it</button>${dCount('')}`;
-  return `${dSay('Your child builds the word. They can also write it on paper first, saying each sound.'+(SPLIT[it.w]?` Clap the beats first: there are ${beatsOf(it.w).length}. Then spell one beat at a time. If a vowel sounds lazy, say the beat the way it is spelt.`:'')+(W.some(x=>x.silent)?' Remember the e that makes no sound.':''))}${done?'':show}
+  return `${dSay('Your child builds the word. They can also write it on paper first, saying each sound.'+(ENDS[it.w]?` ${RULE_WHY[ENDS[it.w].rule]} Spell the base word first, then add ${[...ENDS[it.w].end].join(', ')}.`:'')+(SPLIT[it.w]?` Clap the beats first: there are ${beatsOf(it.w).length}. Then spell one beat at a time. If a vowel sounds lazy, say the beat the way it is spelt.`:'')+(W.some(x=>x.silent)?' Remember the e that makes no sound.':''))}${done?'':show}
     <div class="slots" aria-label="${W.length} boxes">${W.map(({t:c},i)=>`${i&&newBeat(it.w,W,i)?`<span class="beatgap ${W.length>5?'brk':''}" aria-hidden="true"></span>`:''}<span class="slot ${i<R.placed.length?'full tgt':i===R.placed.length?'now':''}">${i<R.placed.length?c:''}</span>`).join('')}</div>
     ${done?`${reward(true,`Yes. You spelt ${esc(it.w)}.`)}<button class="btn" data-a="d-spelt">Next</button>`
-      :`${bank}<p class="msg">${R.wrong!==null?'Say the word slowly. What comes next?':''}</p>`}${dCount('')}`;
+      :`${bank}<p class="msg">${R.hint?`<span class="hookhint"><b>${esc(R.hint.title)}</b> ${esc(R.hint.trick)}</span>`:R.wrong!==null?'Say the word slowly. What comes next?':''}</p>`}${dCount('')}`;
 }
 /** Does tile i start a new beat? A double letter stays with the beat before. */
 function newBeat(w,W,i){ if(!SPLIT[w]) return false; const from=W.slice(0,i).map(x=>x.t).join('').length, to=from-W[i-1].t.length; return [...cutsOf(w).keys()].some(k=>k>to&&k<=from); }
@@ -1804,6 +1996,23 @@ function dEndPanel(){
       <span>${R.ready?(last?'That was the last lesson.':`Next time: lesson ${R.n+2}, ${esc(lessonName(LESSONS[R.n+1]))}.`):'Next time: do this lesson again. It should feel easier.'}</span></div></div>
     <button class="btn" data-a="d-home">Finish</button>
     ${!R.ready&&!last?`<button class="peek" data-a="d-anyway">Move on to lesson ${R.n+2} anyway</button>`:''}</div>`;
+}
+function dRulesView(){
+  const all=LESSONS.flatMap((l,i)=>(l.letters||[]).filter(hookOf).map(u=>[i,hookOf(u)])), have=all.filter(([i])=>i<Math.max(D.cur,1)||D.done[i]), more=all.filter(x=>!have.includes(x));
+  const types=Object.keys(TYPES).filter(t=>lessonWith(t)<D.cur||D.done[lessonWith(t)]);
+  return page('blue', `<div class="sound-head"><h2>Spelling rules</h2></div>
+    <p class="intro">Every rule card your child has met. Look at one together when a spelling goes wrong.</p>
+    ${have.length?`<div class="cards2">${have.map(([,H])=>`<div class="rulecard">${hookCard(H)}<p>${esc(H.trick)}</p></div>`).join('')}</div>`:'<p class="hint">No rule cards yet. The first one comes in lesson '+(all[0][0]+1)+'.</p>'}
+    ${types.length?`<h2 class="sub">Syllable types</h2><div class="cards2">${types.map(t=>`<div class="rulecard"><p class="htitle">${TYPES[t][0]}</p><p>${TYPES[t][1]} ${esc(IDEAS[t].ex)}</p></div>`).join('')}</div>`:''}
+    ${more.length?`<p class="hint">Still to come: ${more.map(([i,H])=>`${esc(H.title)} (lesson ${i+1})`).join('; ')}</p>`:''}`, ['d-home','All lessons']);
+}
+function dTraceView(){
+  const l=S.tl, big=l!==l.toLowerCase();
+  const row = cap => `<div class="letters">${[...'abcdefghijklmnopqrstuvwxyz'].map(c=>{ const x=cap?c.toUpperCase():c; return `<button class="lkey ${x===l?'on':''}" data-a="d-letter" data-l="${x}" aria-pressed="${x===l}">${x}</button>`; }).join('')}</div>`;
+  return page('blue', `<div class="sound-head"><h2>Trace letters</h2></div>
+    <div class="panel">${dSay(`${(DW[l]||DC[l])[0]}`)}${traceSvg(l,l,S.tn||0)}
+      <p class="msg">${S.tn?`Well done. ${S.tn} time${S.tn>1?'s':''}.`:'Start on the dot.'}</p></div>
+    <h2 class="sub">Small letters</h2>${row(false)}<h2 class="sub">Capital letters</h2>${row(true)}`, ['d-home','All lessons']);
 }
 function dGrownView(){
   const by={}; for(const u in DU) (by[DU[u].snd]=by[DU[u].snd]||[]).push(u);
@@ -1828,9 +2037,10 @@ function dGrownView(){
 }
 
 // ---------- Daily lesson actions ----------
-function dKeyOf(){ const it=R.q[R.pos]; return R.kind==='cards'?'L:'+it : R.kind==='read'||R.kind==='split'?'W:'+it : null; }
+function dKeyOf(){ const it=R.q[R.pos]; return R.kind==='cards'?'L:'+it : R.kind==='read'||R.kind==='split'||R.kind==='chop'?'W:'+it : null; }
+function dFreshNext(){ R.pos++; R.phase='meet'; R.count=0; R.ti=0; R.miss=null; if(R.pos>=R.q.length) dNextStep(); }
 function dMoved(){ // after a score: is the step finished?
-  if(R.pos<R.q.length){ if(R.kind==='split') dSplitItem(); return; }
+  if(R.pos<R.q.length){ if(R.kind==='split') dSplitItem(); if(R.kind==='chop') dChopItem(); return; }
   if(R.kind==='read'){ R.phase='story'; R.line=0; R.shown=false; } else dNextStep();
 }
 function dAct(a,b){
@@ -1857,6 +2067,18 @@ function dAct(a,b){
       if(R.kind==='check'){ R.res['C:'+it]=res; R.pos++; R.tapped=[]; if(R.pos>=R.q.length) dNextStep(); break; }
       if(R.kind==='read' && res==='not'){ R.cue='ask'; R.tapped=[]; break; }
       dScore(dKeyOf(),it,res); dMoved(); break; }
+    case 'd-door': R.door[b.dataset.i]=!R.door[b.dataset.i]; break;
+    case 'd-try': { const H=hookOf(it.v), t=H.tries[R.ti], i=+b.dataset.i; if(t.ops[i]!==t.ans){ R.miss=i; break; } R.miss=null; if(++R.ti>=H.tries.length) dFreshNext(); break; }
+    case 'd-sort': if(b.dataset.t===it.t){ R.okd=true; R.miss=null; } else R.miss=b.dataset.t; break;
+    case 'd-sorted': R.pos++; R.okd=false; R.miss=null; if(R.pos>=R.q.length) dNextStep(); break;
+    case 'd-end': { const k=+b.dataset.k, E=ENDS[it], P=R.cp; if(k!==it.length-E.end.length){ P.no=k; P.msg=`Is “${it.slice(k)}” an ending you know?`; break; }
+      P.no=null; P.msg=''; const long=it.slice(0,-E.end.length), pair={tapping:['tap','tape'],taping:['tap','tape'],hopping:['hop','hope'],hoping:['hop','hope'],filling:['fill','file'],filing:['fill','file']}[it];
+      if(E.rule==='add'&&!pair) P.phase='read'; else { P.phase='base'; P.ops=shuffle(pair?[...pair]:[E.base,long]); } break; }
+    case 'd-base': { const P=R.cp, i=+b.dataset.i, E=ENDS[it]; if(P.ops[i]===E.base){ P.phase='read'; P.no=null; } else { P.no=i; P.msg=RULE_WHY[E.rule==='add'?'double':E.rule].replace('One beat, one short vowel, one last letter: double it.','Two letters before the ending mean the vowel stays short.').replace('The ending starts with a vowel, so the silent e runs away.','One letter before the ending means a silent e ran away.'); } break; }
+    case 'd-rule': if(b.dataset.k===ENDS[it.w].rule){ R.phase='build'; R.wrong=null; } else { R.wrong=b.dataset.k; R.slips++; } break;
+    case 'd-rules': S.view='drules'; scrollTo(0,0); break;
+    case 'd-letters': S.view='dtrace'; S.tl=S.tl||'a'; S.tn=0; scrollTo(0,0); break;
+    case 'd-letter': S.tl=b.dataset.l; S.tn=0; break;
     case 'd-vowel': { const i=+b.dataset.i, x=cutTiles(it)[i]; if(x.vowel){ if(!R.sp.found.includes(i)) R.sp.found.push(i); R.sp.msg=''; } else R.sp.msg=x.silent?'That e makes no sound. Look for the others.':'That one is not a vowel. Try another.'; break; }
     case 'd-cutstart': R.sp.phase='cut'; R.sp.msg=''; break;
     case 'd-cut': { const k=+b.dataset.k, C=cutsOf(it), P=R.sp; if(C.has(k)){ if(!P.cuts.includes(k)) P.cuts.push(k); P.no=null; P.msg=''; if(P.cuts.length===C.size) P.phase='beats'; } else { P.no=k; P.msg=cutMiss(it,cutTiles(it),C,k); } break; }
@@ -1865,18 +2087,26 @@ function dAct(a,b){
     case 'd-leave': dScore(dKeyOf(),it,'not'); dMoved(); break;
     case 'd-fixed': dScore(dKeyOf(),it,'help'); dMoved(); break;
     case 'd-line': R.line++; if(R.line>=LESSONS[R.n].story.length){ R.phase='ask'; R.shown=false; } break;
-    case 'd-phase': if(R.kind==='spell'){ R.phase='build'; R.peek=false; } else if(it.k==='idea'){ R.pos++; if(R.pos>=R.q.length) dNextStep(); } else { R.phase='air'; R.count=0; } break;
+    case 'd-phase': if(R.kind==='spell'){ R.phase='build'; R.peek=false; } else if(it.k==='idea') dFreshNext(); else if(it.k==='hook'){ R.phase='try'; R.ti=0; R.miss=null; } else { R.phase='air'; R.count=0; } break;
     case 'd-air': if(++R.count>=R.goal){ R.phase=it.k==='t'||DU[it.v].g.length>3?'ask':'trace'; R.count=0; } break;
-    case 'd-paper': R.phase='ask'; break;
+    case 'd-paper': R.phase=R.phase==='trace'&&DU[it.v].g.length===1?'cap':'ask'; R.count=0; break;
     case 'd-peek': R.peek=!R.peek; break;
     case 'd-finger': { const n=R.taps; if(R.tapped.length>=n){ R.tapped=[]; R.over=true; } else { R.tapped.push(1); R.over=false; } break; }
     case 'd-place': { const i=+b.dataset.i, want=R.want[R.placed.length]?.t; R.peek=false;
-      if(R.bank[i].t===want){ R.bank[i].used=true; R.placed.push(i); R.wrong=null; } else { R.wrong=i; R.slips++; } break; }
+      if(R.bank[i].t===want){ R.bank[i].used=true; R.placed.push(i); R.wrong=null; R.hint=null; } else { R.wrong=i; R.slips++; const u=R.want[R.placed.length]?.u; R.hint=it.w&&u?hooksBy(R.n).find(h=>h.units.includes(u))||null:null; } break; }
     case 'd-spelt': { const res=R.slips?'help':'got', key=it.l?null:'S:'+it.w; if(key) dGrade(key,res); R.pos++; R.over=false;
       if(R.pos>=R.q.length) dNextStep(); else dSpellItem(); break; }
     case 'd-anyway': D.cur=Math.max(D.cur,R.n+1); dSave(); S.view='daily'; S.dPart=null; break;
     case 'd-reset': if(S.dArm){ D=dBlank(); R=null; dSave(); S.dArm=false; } else S.dArm=true; break;
   }
+}
+/** One tracing finished: count it, then small letter to capital to the sound question. */
+function dTraced(){
+  if(S.view==='dtrace'){ S.tn=(S.tn||0)+1; return; }
+  if(!R||R.kind!=='fresh') return;
+  const g=DU[R.q[R.pos].v].g; R.count++;
+  if(R.phase==='trace'&&R.count>=R.goal){ R.phase=g.length===1?'cap':'ask'; R.count=0; }
+  else if(R.phase==='cap'&&R.count>=capGoal(g)){ R.phase='ask'; R.count=0; }
 }
 // Finger work: sliding under a word, and tracing a letter in the right order
 let drag=null;
@@ -1898,7 +2128,7 @@ function traceTo(svg,x,y){
     if(t.k>=st.pts.length){
       t.s++; t.k=0; const nx=t.strokes[t.s], dot=svg.querySelector('.start');
       if(nx){ dot.setAttribute('cx',nx.pts[0].x); dot.setAttribute('cy',nx.pts[0].y); drag=null; return; }   // lift for the next stroke
-      drag=null; setTimeout(()=>{ if(!svg.isConnected||R?.phase!=='trace') return; if(++R.count>=R.goal){ R.phase='ask'; R.count=0; } render(); },450); return;
+      drag=null; setTimeout(()=>{ if(svg.isConnected){ dTraced(); render(); } },450); return;
     }
   }
 }

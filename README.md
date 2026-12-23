@@ -12,16 +12,20 @@ Open `index.html` in a browser. Keep the `audio` folder next to it. There is no 
 
 ## Daily lesson
 
-113 guided lessons of about 15 minutes for a child and a grown-up, built on Orton-Gillingham ideas. They run in 8 parts: first letters, more letters, letter teams and blends, magic e, vowel teams, r sounds, rare spellings, and longer words.
+125 guided lessons of about 15 minutes for a child and a grown-up, built on Orton-Gillingham ideas. They run in 9 parts: first letters, more letters, letter teams and blends, magic e, vowel teams, r sounds, rare spellings, longer words, and word endings.
 
-- **Six steps**: listen, cards, blend, new (see, say, write in the air, trace), read, spell.
+- **Six steps**: listen, cards, blend, new (see, say, write in the air, trace the small letter and then the capital), read, spell.
 - **Splitting longer words** (part 8): find the vowels, tap where to split, read one beat at a time, then join. This step replaces Blend and covers small words joined together, two consonants, blends, one consonant (try both ways), endings and beginnings, consonant + le, two vowels, lazy vowels and three beats.
+- **Syllable types**: closed, open, magic e, vowel team, bossy r, and consonant + le. A Sort step asks which type a word is. It appears when a type is taught and in later checks.
+- **Rule cards**: spelling rules with a memory trick and three quick tries, such as k with the stick letters E, I and Y. The card comes back when a spelling goes wrong. The Spelling rules page keeps them all.
+- **Endings** (part 9): find the ending, find the base word, then read it and say what it means. Covers -s, -es, -er, -est, -ing, -ed, -ly, -ful, -less and -ness, with the rules for doubling, dropping e, and changing y to i.
+- **Trace letters page**: any small or capital letter, at any time.
 - **Fair words only**: every word uses only spellings and tricky words already taught. Keep this rule when adding lessons.
 - **Scoring**: the grown-up taps Not yet, With help or Got it. A missed word gets a cue that matches the mistake, then comes back later. An item is secure after a clean answer on 3 different days.
 - **New words check**: each part ends with six words that never appear earlier in the lessons.
 - **Sound**: recorded clips say whole words. A grown-up can record the single sounds, which stay on the device.
 
-To add a lesson, add a line to `MORE_TEXT`, and list how each new word splits into spellings in `DSEG_TEXT`. Spellings are in `DU_TEXT` and tricky words in `DT_TEXT`. Longer words also need their split in `SPLIT_TEXT`.
+To add a lesson, add a line to `MORE_TEXT`, and list how each new word splits into spellings in `DSEG_TEXT`. Spellings are in `DU_TEXT` and tricky words in `DT_TEXT`. Longer words also need their split in `SPLIT_TEXT`, and words with endings need their base word and rule in `ENDS_TEXT`. Rule cards are in `HOOK_TEXT`.
 
 Lesson progress is stored separately from the rest of the app (`snowflake-lessons-v1`).
 
