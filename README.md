@@ -10,9 +10,22 @@ Open `index.html` in a browser. Keep the `audio` folder next to it. There is no 
 - A **Longer words** section for spellings that only appear in words with more than one syllable, such as ti in motion and y in baby.
 - 72 **tricky words**, each with its own set of 10 or more short winter-themed sentences. The tricky word is shown on a pink chip.
 
+## Finding your way
+
+Four tabs at the top, hidden during a lesson:
+
+- **Today**: opens first. It carries on with the lesson and step the child was on, and offers the last topic opened.
+- **Topics**: all the sounds, tricky words, tracing and spelling rules.
+- **Themes**: pick a look.
+- **Progress**: for the grown-up. Lessons done, words learnt, recording the sounds, and starting again.
+
+Back buttons go back one word or sentence.
+
+**Trace words**: the child reads a word, traces it, then reads it again. There is one set per lesson, using only sounds already taught.
+
 ## Themes
 
-The grown-up can pick a theme on the Grown-ups page: Snowflake, Moonlight, Swing, Tower or Bramble. It changes the colours, pictures, tricky-word sentences and sound sentences, and is remembered on the device. Daily lesson sentences are the same in every theme. To add a tricky word or sound, add its lines to each theme in `THEME_TEXT` too.
+The grown-up can pick a theme on the Themes tab: Snowflake, Moonlight, Swing, Tower, Bramble, Wonderland, Zoo, Kitty or Puppy. It changes the colours, pictures, tricky-word sentences and sound sentences, and is remembered on the device. Daily lesson sentences are the same in every theme. To add a tricky word or sound, add its lines to each theme in `THEME_TEXT` too. A new theme also needs its sky colour in `SKIES`.
 
 ## Daily lesson
 
