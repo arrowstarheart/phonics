@@ -270,6 +270,9 @@ html .tone-pink .topnav button[aria-current],html[data-theme] .tone-pink .topnav
 .rulecard{background:var(--surface);border-radius:24px;padding:16px;box-shadow:0 0 0 2px var(--blue);display:flex;flex-direction:column;gap:12px}
 .rulecard .hook{padding:14px}
 .sub{font-size:1.3rem}
+.scard.rtile{min-height:104px}
+.rtile .mid{padding-right:16px}
+.rex{font-weight:700}
 .doors{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
 .door{display:grid;grid-template-columns:auto auto;align-items:center;gap:0 4px;background:var(--blue);border-radius:16px;padding:10px 14px;font-size:2rem;font-weight:700;min-width:104px}
 .door .leaf{min-width:34px;min-height:48px;border-radius:8px;border:3px dashed var(--blue-edge);display:grid;place-items:center}
@@ -1952,7 +1955,7 @@ function render(){
   S.root=TAB_OF[S.view]||S.root;
   const next=document.createElement('template');
   next.innerHTML = S.view==='home' ? homeView() : S.view==='sound' ? soundView() : S.view==='tricky' ? trickyView()
-    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='dtrace' ? dTraceView() : S.view==='whub' ? wHubView() : S.view==='wtrace' ? wTraceView() : S.view==='themes' ? themesView() : adultView();
+    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='drule' ? dRuleView() : S.view==='dtrace' ? dTraceView() : S.view==='whub' ? wHubView() : S.view==='wtrace' ? wTraceView() : S.view==='themes' ? themesView() : adultView();
   patch(app, next.content);
 }
 // Change only what differs, so a tap keeps keyboard focus and does not replay the fade.
@@ -3158,11 +3161,15 @@ function dDoors(){ return `<div class="doors">${[['me','t'],['go','t'],['we','b'
 const hookCard = H => `<div class="hook"><p class="htitle">${esc(H.title)}</p>${H.lines.map(([a,b])=>`<div class="hline">${H.id==='cvk'&&b?`<b>${esc(a)}</b><span class="${a==='k'?'sticks':'rounds'}">${b.split(' ').map(x=>`<i>${a==='k'?x.toUpperCase():x}</i>`).join('')}</span>`:b?`<span>${esc(a)}</span><b>${esc(b)}</b>`:`<b>${esc(a)}</b>`}</div>`).join('')}</div>`;
 function dHook(H,next){
   if(R.phase==='meet') return `${dSay(`This is a spelling trick to remember. ${esc(H.trick)}`)}${hookCard(H)}${next}`;
-  const t=H.tries[R.ti], sound=t.show.includes('['), from=H.id==='onetwo';
+  return dTry(H,R.ti,R.miss);
+}
+/** One practice question for a rule. */
+function dTry(H,ti,miss){
+  const t=H.tries[ti], sound=t.show.includes('['), from=H.id==='onetwo';
   return `${dSay(sound?`Read the word “${t.w}”. Ask: “What does the marked letter say?”`:from?`Ask: “What is the base word of ${t.w}?”`:`Say “${t.w}”. Ask: “Which one is right?”`)}
     <div class="tword ${t.show.length>7?'mid':''}">${esc(t.show).replace(/\[(.)\]/,'<span class="unfair">$1</span>').replace(/_/,'<span class="blank"></span>')}</div>
-    <div class="opts">${t.ops.map((o,i)=>`<button class="choice wide ${R.miss===i?'tried':''}" data-a="d-try" data-i="${i}">${esc(o)}</button>`).join('')}</div>
-    <p class="msg">${R.miss!==null?esc(H.trick):''}</p><span class="counter">${R.ti+1} of ${H.tries.length}</span>`;
+    <div class="opts">${t.ops.map((o,i)=>`<button class="choice wide ${miss===i?'tried':''}" data-a="d-try" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+    <p class="msg">${miss!==null?esc(H.trick):''}</p><span class="counter">${ti+1} of ${H.tries.length}</span>`;
 }
 // Sorting syllables by type
 function dSort(){
@@ -3331,14 +3338,22 @@ function wTraceView(){
   return page('blue', `${head}<div class="panel fade" data-key="w${W.n}-${W.pos}-${W.phase}-${W.piece}">${body}
     ${W.pos?'<button class="peek" data-a="d-wback">‹ Back one word</button>':''}<span class="counter">Word ${W.pos+1} of ${ws.length}</span></div>`, ['d-whub','Trace words']);
 }
+// Every rule is open from the start, whatever lesson the child has reached.
+const RULE_GROUPS=[['Letters c, k, q and g','cvk quu softc softg'],['At the end of a word','guard floss tchg endj vshy cend yend'],['Choosing the vowel letters','inout oyend iec wa wor'],['Adding an ending','hiss double drop onetwo yi']].map(([t,ids])=>[t,ids.split(' ')]);
+const RULE_ORDER=RULE_GROUPS.flatMap(g=>g[1]);
 function dRulesView(){
-  const all=LESSONS.flatMap((l,i)=>(l.letters||[]).filter(hookOf).map(u=>[i,hookOf(u)])), have=all.filter(([i])=>i<Math.max(D.cur,1)||D.done[i]), more=all.filter(x=>!have.includes(x));
-  const types=Object.keys(TYPES).filter(t=>lessonWith(t)<D.cur||D.done[lessonWith(t)]);
   return page('blue', `<div class="sound-head"><h2>Spelling rules</h2></div>
-    <p class="intro">Every rule card your child has met. Look at one together when a spelling goes wrong.</p>
-    ${have.length?`<div class="cards2">${have.map(([,H])=>`<div class="rulecard">${hookCard(H)}<p>${esc(H.trick)}</p></div>`).join('')}</div>`:'<p class="hint">No rule cards yet. The first one comes in lesson '+(all[0][0]+1)+'.</p>'}
-    ${types.length?`<h2 class="sub">Syllable types</h2><div class="cards2">${types.map(t=>`<div class="rulecard"><p class="htitle">${TYPES[t][0]}</p><p>${TYPES[t][1]} ${esc(IDEAS[t].ex)}</p></div>`).join('')}</div>`:''}
-    ${more.length?`<p class="hint">Still to come: ${more.map(([i,H])=>`${esc(H.title)} (lesson ${i+1})`).join('; ')}</p>`:''}`);
+    <p class="intro">Tap a rule to see the trick and try it. Look at one together when a spelling goes wrong.</p>
+    ${RULE_GROUPS.map(([t,ids])=>`<section class="stage"><h2>${t}</h2><div class="grid">${ids.map(id=>{ const H=HOOKS[id];
+      return `<button class="scard rtile" data-a="d-rulecard" data-id="${id}"><span class="mid">${esc(H.title)}</span><span class="exw">${H.tries.map(x=>esc(x.w)).join(', ')}</span></button>`; }).join('')}</div></section>`).join('')}
+    <section class="stage"><h2>Syllable types</h2><div class="cards2">${Object.keys(TYPES).map(t=>`<div class="rulecard"><p class="htitle">${TYPES[t][0]}</p><p>${TYPES[t][1]}</p><p class="rex">${esc(IDEAS[t].ex)}</p></div>`).join('')}</div></section>`);
+}
+/** One rule: the card, the trick in words, then its practice questions. */
+function dRuleView(){
+  const H=HOOKS[S.rid], next=RULE_ORDER[RULE_ORDER.indexOf(H.id)+1];
+  return page('blue', `<div class="panel fade" data-key="r-${H.id}">${hookCard(H)}<p class="rule">${esc(H.trick)}</p></div>
+    <div class="panel fade" data-key="r-${H.id}-${S.rt}"><h2 class="sub"><b>Try it</b></h2>${S.rt<H.tries.length?dTry(H,S.rt,S.rmiss)
+      :`${reward(true,'Well done.')}<div class="row"><button class="btn soft" data-a="d-rulecard" data-id="${H.id}">Try again</button>${next?`<button class="btn" data-a="d-rulecard" data-id="${next}">Next rule</button>`:'<button class="btn" data-a="d-rules">All rules</button>'}</div>`}</div>`, ['d-rules','All rules']);
 }
 function dTraceView(){
   const l=S.tl, big=l!==l.toLowerCase();
@@ -3424,7 +3439,8 @@ function dAct(a,b){
       if(R.kind==='read' && res==='not'){ R.cue='ask'; R.tapped=[]; break; }
       dScore(dKeyOf(),it,res); dMoved(); break; }
     case 'd-door': R.door[b.dataset.i]=!R.door[b.dataset.i]; break;
-    case 'd-try': { const H=hookOf(it.v), t=H.tries[R.ti], i=+b.dataset.i; if(t.ops[i]!==t.ans){ R.miss=i; break; } R.miss=null; if(++R.ti>=H.tries.length) dFreshNext(); break; }
+    case 'd-try': { if(S.view==='drule'){ const t=HOOKS[S.rid].tries[S.rt], i=+b.dataset.i; if(t.ops[i]===t.ans){ S.rt++; S.rmiss=null; } else S.rmiss=i; break; }
+      const H=hookOf(it.v), t=H.tries[R.ti], i=+b.dataset.i; if(t.ops[i]!==t.ans){ R.miss=i; break; } R.miss=null; if(++R.ti>=H.tries.length) dFreshNext(); break; }
     case 'd-sort': if(b.dataset.t===it.t){ R.okd=true; R.miss=null; } else R.miss=b.dataset.t; break;
     case 'd-sorted': R.pos++; R.okd=false; R.miss=null; if(R.pos>=R.q.length) dNextStep(); break;
     case 'd-end': { const k=+b.dataset.k, E=ENDS[it], P=R.cp; if(k!==it.length-E.end.length){ P.no=k; P.msg=`Is “${it.slice(k)}” an ending you know?`; break; }
@@ -3433,6 +3449,7 @@ function dAct(a,b){
     case 'd-base': { const P=R.cp, i=+b.dataset.i, E=ENDS[it]; if(P.ops[i]===E.base){ P.phase='read'; P.no=null; } else { P.no=i; P.msg=RULE_WHY[E.rule==='add'?'double':E.rule].replace('One beat, one short vowel, one last letter: double it.','Two letters before the ending mean the vowel stays short.').replace('The ending starts with a vowel, so the silent e runs away.','One letter before the ending means a silent e ran away.'); } break; }
     case 'd-rule': if(b.dataset.k===ENDS[it.w].rule){ R.phase='build'; R.wrong=null; } else { R.wrong=b.dataset.k; R.slips++; } break;
     case 'd-rules': S.view='drules'; scrollTo(0,0); break;
+    case 'd-rulecard': S.view='drule'; S.rid=b.dataset.id; S.rt=0; S.rmiss=null; scrollTo(0,0); break;
     case 'd-letters': S.view='dtrace'; S.tl=S.tl||'a'; S.tn=0; scrollTo(0,0); break;
     case 'd-letter': S.tl=b.dataset.l; S.tn=0; break;
     case 'd-vowel': { const i=+b.dataset.i, x=cutTiles(it)[i]; if(x.vowel){ if(!R.sp.found.includes(i)) R.sp.found.push(i); R.sp.msg=''; } else R.sp.msg=x.silent?'That e makes no sound. Look for the others.':'That one is not a vowel. Try another.'; break; }
