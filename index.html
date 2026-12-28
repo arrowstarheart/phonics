@@ -243,11 +243,12 @@ main.wrap{flex:1 0 auto;display:flex;flex-direction:column;gap:24px;padding-bloc
 .endcut .gap{flex:0 1 24px;width:auto;min-width:14px;margin:0}
 .tword.mid{font-size:1.9rem}
 .sky .navwrap{display:block;padding-block:0 4px}
-.topnav{position:relative;z-index:1;display:flex;gap:6px;background:var(--surface);border-radius:999px;padding:5px;margin-bottom:8px;box-shadow:0 0 0 2px var(--blue)}
-.topnav button{flex:1;min-width:0;padding:10px 4px;border-radius:999px;font-weight:700;color:var(--ink-soft)}
-.topnav button[aria-current]{background:var(--blue-deep);color:var(--ink)}
+.topnav{position:relative;z-index:1;display:flex;gap:2px;max-width:480px;background:var(--surface);border-radius:999px;padding:5px;margin-bottom:8px;box-shadow:0 0 0 2px var(--blue)}
+.topnav button{flex:1;min-width:0;padding:10px 2px;border-radius:999px;font-weight:700;font-size:clamp(.85rem,4vw,1rem);color:var(--ink-soft)}
+.topnav button[aria-current]{background:var(--sky);color:var(--ink)}
+html[data-theme] .topnav button[aria-current]{background:var(--blue-deep)}
 .tone-pink .topnav{box-shadow:0 0 0 2px var(--pink)}
-.tone-pink .topnav button[aria-current]{background:var(--pink-deep)}
+html .tone-pink .topnav button[aria-current],html[data-theme] .tone-pink .topnav button[aria-current]{background:var(--pink-deep)}
 .scard.later{opacity:.6}
 .wpieces{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:2rem;font-weight:700}
 .wpieces span{padding:2px 10px;border-radius:12px;color:var(--ink-soft)}
@@ -324,9 +325,15 @@ main.wrap{flex:1 0 auto;display:flex;flex-direction:column;gap:24px;padding-bloc
 .got{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
 .got .flakes{margin:0;padding:0}
 .got .flakes>svg{width:30px;height:30px}
-.themes{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 4px}
-.themes .btn{min-width:0;font-size:1rem;padding:12px 18px}
-.themes .btn[aria-pressed="false"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 2px var(--blue)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.theme{display:block;padding:0;text-align:left;border-radius:22px;overflow:hidden;background:var(--surface);color:var(--ink);box-shadow:0 0 0 2px var(--blue-edge)}
+.theme[aria-pressed="true"]{box-shadow:0 0 0 4px var(--blue-deep-edge)}
+.tpic{display:block;overflow:hidden}
+.tpic.snowflake{--bg:#f5fafe;--lilac:#dbd7f6;--lilac-deep:#beb8ea;--blue:#d0e8fa;--blue-edge:#93c2e8;--blue-deep:#a3d2f4;--blue-deep-edge:#62a0d2;--blue-ink:#24558c}
+.tpic .scene,.tpic .scene.tall{height:100px;margin:0}
+.tpic .scene>svg,.tpic .scene.tall>svg{height:100px;width:655px}
+.tname{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;font-weight:700}
+.tname b{font-size:.85rem;padding:2px 12px;border-radius:999px;background:var(--blue-deep);color:var(--on-deep,var(--ink))}
 
 html[data-theme]{--on:var(--ink);--off:var(--plain-edge);--rim:#fff}
 html[data-theme="moonlight"]{color-scheme:dark;--bg:#0b0b0d;--surface:#1c1c20;--blue:#26262c;--blue-edge:#55555f;--blue-deep:#ffd60a;--blue-deep-edge:#a88d00;--blue-ink:#ffd60a;
@@ -1939,15 +1946,16 @@ const app = document.getElementById('app');
 function nextSuggested(){ return SOUNDS.find(s=>soundProgress(s)<0.6) || null; }
 
 // ---------- Views ----------
-// Three tabs: Lessons, Topics and Trace. Each page belongs to one of them.
-const TAB_OF={daily:'daily',dgrown:'daily',drules:'daily',lesson:'daily',home:'home',sound:'home',tricky:'home',whub:'whub',wtrace:'whub',dtrace:'whub'};
-const ROOT_BACK={daily:['d-home','Lessons'],home:['home','Topics'],whub:['d-whub','Trace']};
-const topNav = () => `<div class="wrap navwrap"><nav class="topnav" aria-label="Sections">${[['d-home','Lessons','daily'],['home','Topics','home'],['d-whub','Trace','whub']].map(([a,l,v])=>`<button data-a="${a}" ${(TAB_OF[S.view]||S.root)===v?'aria-current="page"':''}>${l}</button>`).join('')}</nav></div>`;
+// Four tabs: Today, Topics, Themes and Progress. Each page belongs to one of them.
+// Spelling rules opens from Today and from Topics, so it stays in the tab it was opened from.
+const TAB_OF={daily:'daily',lesson:'daily',home:'home',sound:'home',tricky:'home',whub:'home',wtrace:'home',dtrace:'home',themes:'themes',adult:'adult',dgrown:'adult'};
+const ROOT_BACK={daily:['d-home','Today'],home:['home','Topics'],themes:['themes','Themes'],adult:['adult','Progress']};
+const topNav = () => `<div class="wrap navwrap"><nav class="topnav" aria-label="Sections">${Object.entries(ROOT_BACK).map(([v,[a,l]])=>`<button data-a="${a}" ${S.root===v?'aria-current="page"':''}>${l}</button>`).join('')}</nav></div>`;
 function render(){
-  if(ROOT_BACK[S.view]) S.root=S.view;
+  S.root=TAB_OF[S.view]||S.root;
   const next=document.createElement('template');
   next.innerHTML = S.view==='home' ? homeView() : S.view==='sound' ? soundView() : S.view==='tricky' ? trickyView()
-    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='dtrace' ? dTraceView() : S.view==='whub' ? wHubView() : S.view==='wtrace' ? wTraceView() : adultView();
+    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='dtrace' ? dTraceView() : S.view==='whub' ? wHubView() : S.view==='wtrace' ? wTraceView() : S.view==='themes' ? themesView() : adultView();
   patch(app, next.content);
 }
 // Change only what differs, so a tap keeps keyboard focus and does not replay the fade.
@@ -1967,9 +1975,9 @@ function patch(from, to){
 }
 // The sky says where you are: ice blue for sounds, dusk pink for tricky words, lilac for grown-ups.
 function page(tone, body, back){
-  const home=!!ROOT_BACK[S.view]; back=back||ROOT_BACK[S.root];
+  const root=!!ROOT_BACK[S.view], home=root||S.view==='whub'; back=back||ROOT_BACK[S.root];
   return `<div class="page tone-${tone} ${home?'home':''}" data-key="${S.view}"><header class="sky"><div class="wrap"><h1>${THEMES[theme].name}</h1>
-    ${home ? `<button class="pill-btn" data-a="adult">Grown-ups</button>` : `<button class="pill-btn" data-a="${back[0]}">‹ ${back[1]}</button>`}</div>${S.view==='lesson'?'':topNav()}${themeScene(S.view==='home')}</header>
+    ${root ? '' : `<button class="pill-btn" data-a="${back[0]}">‹ ${back[1]}</button>`}</div>${S.view==='lesson'?'':topNav()}${themeScene(S.view==='home')}</header>
     <main class="wrap">${body}</main>${themeDrifts()}</div>`;
 }
 function flakes(frac,all){
@@ -2175,7 +2183,21 @@ function tSpellPanel(t){
     <span class="counter">Spelt ${P.tricky[t.w]?.spelt||0} times</span>`;
 }
 
-// Grown-ups
+// Themes: a small picture of each one to tap
+const SKIES={snowflake:'#bfe0f7',moonlight:'#17171c',swing:'#1d4ed8',tower:'#d9c8f5',bramble:'#eef1e8',wonderland:'#134e54',zoo:'#ffa348',cat:'#f79bab',dog:'#57c7dd'};
+function themePic(k){
+  if(k!=='snowflake') return `<div class="scene"><svg viewBox="0 0 1440 220">${THEMES[k].scene(true)}</svg></div>`;
+  const now=theme; theme='snowflake'; const pic=scenery(true); theme=now; return pic;
+}
+function themesView(){
+  return page('blue', `<div class="sound-head"><h2>Themes</h2></div>
+    <p class="intro">Pick a look for the app. It changes the colours, pictures and practice sentences. Progress stays the same.</p>
+    <div class="themes">${Object.entries(THEMES).map(([k,v])=>`<button class="theme" data-a="theme" data-t="${k}" aria-pressed="${theme===k}">
+      <span class="tpic ${k}" style="background:${SKIES[k]}" aria-hidden="true">${themePic(k)}</span><span class="tname">${v.name}${theme===k?'<b>In use</b>':''}</span></button>`).join('')}</div>`);
+}
+
+// Progress, for the grown-up
+const lessonsDone = () => LESSONS.filter((l,i)=>D.done[i]).length;
 function adultView(){
   const rows=STAGES.map(st=>`<p class="stagehead">${st.label}</p>`+SOUNDS.filter(s=>s.stage===st.n).map(s=>{
     const ws=allWords(s); const l=ws.filter(w=>learnt(w.word)).length;
@@ -2188,9 +2210,12 @@ function adultView(){
       ${weak.length?`<span class="weak">Needs practice: ${weak.map(esc).join(', ')}</span>`:''}</div>`;
   }).join('')).join('');
   return page('lilac', `<div class="adult fade">
-    <p class="stagehead" style="margin-top:0">Theme</p>
-    <div class="themes">${Object.entries(THEMES).map(([k,v])=>`<button class="btn" data-a="theme" data-t="${k}" aria-pressed="${theme===k}">${v.name}</button>`).join('')}</div>
-    <p class="small">A theme changes the colours, pictures and practice sentences. Progress stays the same.</p>
+    <div class="sound-head"><h2>Progress</h2></div>
+    <p class="stagehead" style="margin-top:0">Daily lessons</p>
+    <div class="arow"><div class="top"><span>Lessons done</span><span class="counter">${lessonsDone()} / ${LESSONS.length}</span></div>
+      <div class="bar"><i style="width:${Math.round(lessonsDone()/LESSONS.length*100)}%"></i></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn soft" data-a="d-grown">Lesson progress and sounds</button></div></div>
+    <p class="stagehead">Topics</p>
     <p class="small">A word counts as learnt after the child reads it 3 times (tap “I read it” in Blend). Progress is saved on this device only.</p>
     <div class="small">How the 44 sounds are set out for British English:
       <ul>
@@ -2985,6 +3010,16 @@ const ltr = (h,len) => `<div class="ltr ${len>2?'long':''}">${h}</div>`;
 const whereIs = u => ({first:'at the start of',last:'at the end of',middle:'inside',only:'in',second:'second in','last vowel':'inside'})[DU[u].pos]+' '+DU[u].key;
 const dCount = what => `<span class="counter">${what} ${Math.min(R.pos+1,R.q.length)} of ${R.q.length}</span>`;
 
+/** The sound or tricky word opened last, so Today can offer it again. */
+const LASTKEY='snowflake-last-v1';
+const setLast = v => { try{ v?localStorage.setItem(LASTKEY,JSON.stringify(v)):localStorage.removeItem(LASTKEY); }catch(e){} };
+function lastCard(){
+  let v=null; try{ v=JSON.parse(localStorage.getItem(LASTKEY)); }catch(e){}
+  const snd=v&&SOUNDS.find(x=>x.id===v.sound), i=v?TRICKY.findIndex(t=>t.w===v.tricky):-1;
+  if(!snd&&i<0) return '';
+  return `<button class="scard daily" data-a="${snd?'open':'topen'}" ${snd?`data-id="${snd.id}"`:`data-set="${i}"`} style="grid-column:auto">${flake('fern','class="next-flake"')}
+      <span class="tag">Last topic</span><span class="big">${esc(snd?snd.title:TRICKY[i].w)}</span><span class="exw">${snd?`as in ${esc(snd.ex)}`:'Tricky word'}</span></button>`;
+}
 function dailyView(){
   const all=D.cur>=LESSONS.length, n=all?LESSONS.length-2:D.cur, resume=D.run;
   const go = resume ? {n:resume.n,t:'Carry on'} : {n,t:all?'Practise again':D.cur?'Next':'Start'};
@@ -2996,17 +3031,18 @@ function dailyView(){
       <div class="grid">${ids.map(i=>{ const l=LESSONS[i], b=lessonBits(l); return `<button class="scard lesson" data-a="d-open" data-n="${i}">
         <span class="sp">Lesson ${i+1}</span><span class="${l.letters&&!l.letters.some(u=>DU[u])?'mid':'big'}">${esc(l.check?'Check':b.length?b.join(' '):l.tricky)}</span>
         <span class="exw">${i<D.cur&&D.done[i]?'Done':D.done[i]?'Practise again':l.check?'New words':b.length?(l.tricky?'and “'+l.tricky+'”':'New'):'Tricky word'}</span></button>`; }).join('')}</div>`:''}</section>`; }).join('');
-  return page('blue', `<div class="sound-head"><h2>Daily lesson</h2></div>
+  return page('blue', `<div class="sound-head"><h2>Today</h2></div>
     <p class="intro">${LESSONS.length} short lessons for a child and a grown-up side by side, from the first letters to longer words and endings. Each one takes about 15 minutes and only uses spellings already taught.</p>
     <button class="scard next" data-a="d-open" data-n="${go.n}" style="grid-column:auto">${flake('star','class="next-flake"')}
       <span class="tag">${go.t}</span><span class="big">Lesson ${go.n+1}</span><span class="exw">${esc(lessonName(LESSONS[go.n]))}</span></button>
+    ${lastCard()}
     ${doneToday?`<p class="hint">You have done a lesson today. One a day is plenty, and tomorrow's practice will help it stick.</p>`:''}
     <div class="parts">${parts}</div>
     <p class="hint">Does your child already know some of these? Start at the first lesson with something they do not know.</p>
-    <div class="row"><button class="btn soft" data-a="d-rules">Spelling rules</button><button class="btn soft" data-a="d-grown">Progress and sounds</button></div>`);
+    <div class="row"><button class="btn soft" data-a="d-rules">Spelling rules</button></div>`);
 }
 function lessonView(){
-  if(R.kind==='end') return page('blue', dEndPanel(), ['d-home','All lessons']);
+  if(R.kind==='end') return page('blue', dEndPanel(), ['d-home','Today']);
   const steps=stepsOf(R.n);
   const body={guess:dGuess,cards:dCards,blend:dBlend,split:dSplit,sort:dSort,chop:dChop,fresh:dFresh,check:dWord,read:dRead,spell:dSpell}[R.kind]();
   return page('blue', `<div class="sound-head"><h2>Lesson ${R.n+1}</h2><span class="exw">${esc(lessonName(LESSONS[R.n]))}</span></div>
@@ -3289,7 +3325,7 @@ function wTraceView(){
   const W=S.wt, ws=wWords(W.n), head=`<div class="sound-head"><h2>Trace words</h2><span class="exw">Lesson ${W.n+1}: ${esc(lessonName(LESSONS[W.n]))}</span></div>`;
   if(W.pos>=ws.length) return page('blue', `${head}<div class="panel fade" data-key="wend${W.n}">${flake('star')}${reward(true,`All ${ws.length} words traced.`)}
     <div class="row"><button class="btn soft" data-a="d-wagain">Trace them again</button><button class="btn" data-a="d-whub">More words</button></div>
-    <button class="peek" data-a="d-wback">‹ Back one word</button></div>`, ['d-whub','Trace']);
+    <button class="peek" data-a="d-wback">‹ Back one word</button></div>`, ['d-whub','Trace words']);
   const w=ws[W.pos], ps=wPieces(w);
   let body;
   if(W.phase==='read') body=`${dSay('Ask your child to read the word. If they are stuck, sound it out together, one sound at a time.')}
@@ -3301,7 +3337,7 @@ function wTraceView(){
   else body=`${dSay('Ask your child to read the word once more.')}<div class="tword">${esc(w)}</div>${reward(true,'Well done.')}
     <button class="btn" data-a="d-wnext">${W.pos+1<ws.length?'Next word':'Finish'}</button>`;
   return page('blue', `${head}<div class="panel fade" data-key="w${W.n}-${W.pos}-${W.phase}-${W.piece}">${body}
-    ${W.pos?'<button class="peek" data-a="d-wback">‹ Back one word</button>':''}<span class="counter">Word ${W.pos+1} of ${ws.length}</span></div>`, ['d-whub','Trace']);
+    ${W.pos?'<button class="peek" data-a="d-wback">‹ Back one word</button>':''}<span class="counter">Word ${W.pos+1} of ${ws.length}</span></div>`, ['d-whub','Trace words']);
 }
 function dRulesView(){
   const all=LESSONS.flatMap((l,i)=>(l.letters||[]).filter(hookOf).map(u=>[i,hookOf(u)])), have=all.filter(([i])=>i<Math.max(D.cur,1)||D.done[i]), more=all.filter(x=>!have.includes(x));
@@ -3339,7 +3375,7 @@ function dGrownView(){
     <p class="stagehead">Words</p>
     <div class="arow"><span class="small">Secure: ${sec.length?sec.map(k=>esc(k.slice(2))).join(', '):'none yet'}</span>
       <span class="small">Learning: ${learn.length?learn.map(k=>esc(k.slice(2))).join(', '):'none yet'}</span></div>
-    <div class="arow setting"><span>Start the daily lessons again</span><button class="btn ${S.dArm?'pink':'soft'}" data-a="d-reset">${S.dArm?'Tap again to clear':'Clear lessons'}</button></div></div>`, ['d-home','All lessons']);
+    <div class="arow setting"><span>Start the daily lessons again</span><button class="btn ${S.dArm?'pink':'soft'}" data-a="d-reset">${S.dArm?'Tap again to clear':'Clear lessons'}</button></div></div>`);
 }
 
 // ---------- Daily lesson actions ----------
@@ -3366,8 +3402,8 @@ function dAct(a,b){
   if(a!=='d-reset') S.dArm=false;
   const it=R&&R.q&&R.q[R.pos];
   switch(a){
-    case 'd-home': S.view='daily'; S.dPart=null; break;
-    case 'd-grown': S.view='dgrown'; break;
+    case 'd-home': S.view='daily'; S.dPart=null; scrollTo(0,0); break;
+    case 'd-grown': S.view='dgrown'; scrollTo(0,0); break;
     case 'd-open': { const n=+b.dataset.n; dStart(n, D.run&&D.run.n===n?D.run.step:0); S.view='lesson'; scrollTo(0,0); break; }
     case 'd-skip': case 'd-step': dNextStep(); break;
     case 'd-back': dBack(); break;
@@ -3467,15 +3503,17 @@ addEventListener('pointermove',dragMove);
 for(const k of ['pointerup','pointercancel']) addEventListener(k,()=>{ drag=null; });
 
 // ---------- Events ----------
+history.scrollRestoration='manual'; // the app always reopens at the top of Today
 app.addEventListener('click', e=>{
   const b=e.target.closest('[data-a]'); if(!b) return;
   const a=b.dataset.a, s=sound();
   if(a!=='reset') S.resetArm=false;
   if(a.startsWith('d-')){ dAct(a,b); return render(); }
   switch(a){
-    case 'home': S.view='home'; break;
-    case 'adult': S.view='adult'; break;
-    case 'open': S.sortBack=[]; S.spellBack=[]; S.view='sound'; S.sid=b.dataset.id; S.tab='meet'; S.blend=null; S.sort=null; S.spell=null; S.read=0; break;
+    case 'home': S.view='home'; scrollTo(0,0); break;
+    case 'adult': S.view='adult'; scrollTo(0,0); break;
+    case 'themes': S.view='themes'; scrollTo(0,0); break;
+    case 'open': S.sortBack=[]; S.spellBack=[]; S.view='sound'; S.sid=b.dataset.id; setLast({sound:S.sid}); S.tab='meet'; S.blend=null; S.sort=null; S.spell=null; S.read=0; break;
     case 'tab': S.tab=b.dataset.t; break;
     case 'tile': {
       const B=S.blend; const item=B.q[B.pos%B.q.length]; const i=+b.dataset.i; const t=item.tiles[i];
@@ -3510,7 +3548,7 @@ app.addEventListener('click', e=>{
     case 'nextspell': newSpell(s); break;
     case 'lineok': { const k=s.id+':'+(S.read%sentencesFor(s.id).length); P.sentences[k]=(P.sentences[k]||0)+1; save(); S.read++; break; }
     case 'theme': setTheme(b.dataset.t); break;
-    case 'topen': S.view='tricky'; S.tset=+b.dataset.set; S.ttab='read'; S.tpos=0; S.tsp=null; break;
+    case 'topen': S.view='tricky'; S.tset=+b.dataset.set; setLast({tricky:TRICKY[S.tset].w}); S.ttab='read'; S.tpos=0; S.tsp=null; break;
     case 'tmove': S.tset=Math.max(0,Math.min(TRICKY.length-1,S.tset+(+b.dataset.d))); S.tpos=0; S.tsp=null; break;
     case 'ttab': S.ttab=b.dataset.t; break;
     case 'tread': case 'tnot': { const t=TRICKY[S.tset], i=S.tpos%t.s.length, st=tstat(t.w);
@@ -3524,7 +3562,7 @@ app.addEventListener('click', e=>{
       break; }
     case 'tundo': S.tsp.bank.forEach(x=>x.used=false); S.tsp.placed=[]; S.tsp.wrong=null; break;
     case 'tagain': newTSpell(TRICKY[S.tset]); break;
-    case 'reset': if(S.resetArm){ P={words:{},sentences:{},spelt:{},tricky:{}}; save(); S.resetArm=false; } else S.resetArm=true; break;
+    case 'reset': if(S.resetArm){ P={words:{},sentences:{},spelt:{},tricky:{}}; save(); setLast(null); S.resetArm=false; } else S.resetArm=true; break;
   }
   render();
 });
