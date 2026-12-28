@@ -10,6 +10,10 @@ Open `index.html` in a browser. Keep the `audio` folder next to it. There is no 
 - A **Longer words** section for spellings that only appear in words with more than one syllable, such as ti in motion and y in baby.
 - 72 **tricky words**, each with its own set of 10 or more short winter-themed sentences. The tricky word is shown on a pink chip.
 
+## Themes
+
+The grown-up can pick a theme on the Grown-ups page: Snowflake, Moonlight, Swing, Tower or Bramble. It changes colours and pictures only, and is remembered on the device. The word sentences are the same in every theme.
+
 ## Daily lesson
 
 125 guided lessons of about 15 minutes for a child and a grown-up, built on Orton-Gillingham ideas. They run in 9 parts: first letters, more letters, letter teams and blends, magic e, vowel teams, r sounds, rare spellings, longer words, and word endings.
