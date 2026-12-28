@@ -172,8 +172,6 @@ main.wrap{flex:1 0 auto;display:flex;flex-direction:column;gap:24px;padding-bloc
 .key{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:center;color:var(--ink-soft)}
 .key span{display:inline-flex;align-items:center;gap:8px}
 .dot{width:18px;height:18px;border-radius:6px;display:inline-block}
-.locked{display:flex;flex-direction:column;align-items:center;gap:14px;font-size:1.2rem;max-width:36ch;padding-block:16px}
-.locked>svg{width:88px;height:88px;color:var(--blue-deep-edge)}
 .tword{position:relative;overflow:hidden;font-size:3.6rem;font-weight:700;line-height:1.2;background:var(--pink);border-radius:26px;padding:14px 36px;box-shadow:0 5px 0 var(--pink-edge)}
 /* Covered: the word has frozen over */
 .tword.covered{color:transparent;background:var(--blue-deep);box-shadow:0 5px 0 var(--blue-deep-edge);user-select:none}
@@ -1317,7 +1315,6 @@ const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){
 const wstat = w => P.words[w] || (P.words[w]={ok:0,notyet:0});
 const learnt = w => (P.words[w]?.ok||0) >= 3;
 const soundProgress = s => { const ws=allWords(s); return ws.filter(x=>learnt(x.word)).length/ws.length; };
-const readCount = s => allWords(s).reduce((n,x)=>n+(P.words[x.word]?.ok?1:0),0);
 
 // ---------- State ----------
 const S = {view:'home', sid:null, tab:'meet', blend:null, sort:null, spell:null, read:0, resetArm:false};
@@ -1476,11 +1473,6 @@ function spellPanel(s){
 
 // Read
 function readPanel(s){
-  const need=3, have=readCount(s);
-  if(have<need) return `<div class="locked">${flake('star')}
-    <p style="margin:0">Read ${need} words in Blend first, then sentences open here.</p>
-    <span class="counter">${have} of ${need} read</span>
-    <button class="btn" data-a="tab" data-t="blend">Go to Blend</button></div>`;
   const list=sentencesFor(s.id); const i=S.read % list.length; const sent=list[i];
   const words=sent.split(' ').map(tok=>{
     const tgt=tok.startsWith('['); const clean=tok.replace(/[\[\]]/g,'');
