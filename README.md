@@ -12,7 +12,7 @@ Open `index.html` in a browser. Keep the `audio` folder next to it. There is no 
 
 ## Themes
 
-The grown-up can pick a theme on the Grown-ups page: Snowflake, Moonlight, Swing, Tower or Bramble. It changes the colours, pictures, tricky-word sentences and sound sentences, and is remembered on the device. Daily lesson sentences are the same in every theme. To add a tricky word or sound, add its lines to each theme in `THEME_TEXT` too.
+The grown-up can pick a theme on the Grown-ups page: Snowflake, Moonlight, Swing, Tower, Bramble or Wonderland. It changes the colours, pictures, tricky-word sentences and sound sentences, and is remembered on the device. Daily lesson sentences are the same in every theme. To add a tricky word or sound, add its lines to each theme in `THEME_TEXT` too.
 
 ## Daily lesson
 
