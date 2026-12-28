@@ -650,6 +650,8 @@ father|The father reads a story.|Anna and Elsa's father was a king.|My father ma
 const TRICKY = TRICKY_TEXT.split('\n').map(l=>{const [w,...s]=l.split('|'); return {w,s};});
 const SIGHT = new Set(['into','see','for',...TRICKY.map(t=>t.w.toLowerCase())]);
 const NAMES = new Set(['elsa','anna','olaf','kristoff','sven']);
+// Theme names count only when capitalised, so "a robin" or "the owl" stays an ordinary word.
+const THEME_NAMES = new Set(['Batman','Robin','Alfred','Peter','May','Spider-Man','Rapunzel','Pooh','Piglet','Eeyore','Tigger','Owl','Rabbit','Kanga','Roo','Christopher']);
 
 const PICS = {ship:'⛵',shell:'🐚',fish:'🐟',shop:'🏪',chip:'🍟',chin:'🙂',king:'👑',ring:'💍',song:'🎵',pink:'🌸',drink:'🥤',bank:'🏦',
   cat:'🐱',cup:'☕',duck:'🦆',rock:'🪨',sock:'🧦',wind:'🌬️',rain:'🌧️',train:'🚆',snail:'🐌',paint:'🎨',play:'🧸',day:'☀️',tray:'🍽️',
@@ -724,6 +726,520 @@ const scenery = palace => `<div class="scene ${palace?'tall':''}" aria-hidden="t
 const DRIFTS = `<footer class="drifts" aria-hidden="true"><svg viewBox="0 0 1440 220"><path class="drift-back" d="${wave(120,70)}"/>${
   [200,262,610,1010,1066,1120].map((x,i)=>pine([x, x===610?118:150, i%2?62:84])).join('')}<path class="drift-front" d="${wave(160,190)}"/></svg></footer>`;
 
+// ---------- Practice sentences for each theme ----------
+// Same tricky words, same order, same number of lines and same [target] words as the winter sets above.
+const THEME_TEXT = {
+moonlight:{tricky:`I|I am Batman.|I can drive.|I see Robin.|I like the night.|Can I help?|I am brave.|I have a cape.|I made a mask.|I can see the cave.|I will help Alfred.
+the|Batman ran up the steps.|The night is dark.|Robin got the map.|Alfred lit the lamp.|The cave is cold.|Batman shut the gate.|The city is asleep.|Robin fed the bat.|The car is fast.|The moon is bright.
+he|He is a hero.|He has a black cape.|Batman is fast, and he can run.|He likes the night.|Robin said he is ready.|He can drive.|Is he in the cave?|He ate a sandwich.|He sat on a roof.|He waved at Robin.
+she|She saw the bat light.|She has a blue coat.|The girl said she is safe.|She ran to the car.|She can climb.|She has red boots.|She waves at Batman.|Is she on the roof?|She made a bat mask.|She sat by the lamp.
+me|Batman can see me.|Robin waved at me.|Give me the map.|Alfred ran to me.|Robin sat with me.|Can you help me?|Come with me.|It is me, Robin!|Alfred gave me a cup.|Drive with me.
+we|We can help.|We made a plan.|We like the cave.|We ran up the steps.|Can we ride?|We are in the car.|We had warm milk.|We saw a bat.|We sat on the roof.|We will go home.
+be|It will be dark.|Robin will be happy.|Can I be a hero?|It will be fun.|Be kind to Alfred.|Be careful on the roof.|Batman will be at the cave.|Be quick!|The car will be ready.|We will be home soon.
+was|Robin was in the car.|It was dark.|Batman was in the cave.|Alfred was busy.|The city was quiet.|Robin was happy.|It was a long night.|The car was fast.|Batman was tired.|The moon was full.
+to|Robin ran to the car.|Batman went to the cave.|Give the map to Robin.|Robin likes to climb.|Alfred went to the door.|Come to the roof.|I want to help.|Alfred spoke to Batman.|We went to the park.|Wave to Robin.
+do|Batman can do a flip.|What can I do?|Do you like bats?|I do not like the mud.|Do it again!|What did Robin do?|We can do it.|Do not slip on the roof.|Robin will do his best.|How do you drive?
+are|Batman and Robin are friends.|You are brave.|We are ready.|The windows are bright.|Where are you?|The bats are small.|They are in the cave.|Are you safe?|Stars are pretty.|The cars are fast.
+all|We all like Batman.|It is all dark.|All the lamps are on.|Robin ate it all.|We all ran.|All of us can help.|Is that all?|All the bats are asleep.|The light is all over the sky.|We all sat by the fire.
+you|Can you see Robin?|You are my friend.|Thank you, Batman.|You can climb.|Are you tired?|I see you.|You made a bat mask!|Will you help?|You have a black cape.|Alfred likes you.
+your|Is this your cape?|Put on your mask.|Your boots are wet.|Hold your torch.|Where is your belt?|Your hands are cold.|Wave your hand.|Is that your car?|Your cave is big.|Tell me your name.
+come|Come and see the bats.|Come to the cave.|Will Batman come home?|Come with me.|Robin, come here!|Come and see the car.|The bats come out at night.|Can Alfred come too?|Come and get your cape.|The day will come soon.
+some|Robin had some grapes.|We had some soup.|Alfred wants some rest.|Here is some milk.|Some roofs are flat.|Give me some rope.|Some bats are asleep.|I have some gloves.|Can I have some cake?|Some stars came out.
+said|Batman said hello.|Robin said, "Hi!"|Alfred said it is late.|Robin said yes.|Batman said nothing.|The girl said thank you.|Alfred said good night.|Robin said he is ready.|Batman said, "Get in."|Alfred said, "Go to bed."|Who said that?
+here|Batman is here.|Come here, Robin.|Here is your mask.|Sit here.|Is Alfred here?|Here is the cave.|It is dark here.|Here comes the car.|Put the map here.|Here is a torch.
+there|The cave is over there.|There is a bat on the roof.|Is there a clue?|Look over there!|There are two cars.|Robin is there.|There is a light.|Go over there.|There was a big storm.|Is Batman there?
+they|They went up the steps.|They are a team.|They like to help.|They had soup.|Can they see us?|They ran to the car.|They see the light.|They are happy.|They made a plan.|They sat on the roof.
+go|Let us go and help.|Go to the cave.|The car can go fast.|Where did Robin go?|Go up the steps.|We go home.|Can I go too?|Go, Robin, go!|The bats can go out.|Go and get Alfred.
+no|There is no sun.|No, thank you.|Robin has no hat.|There is no rain now.|No one is hurt.|Batman said no.|There is no dust on the car.|No running in the cave.|I have no gloves.|No, Robin!
+so|It is so dark.|Robin is so happy.|The cape is so soft.|The car is so fast.|Batman is so brave.|The roof is so high.|I am so sleepy.|It is so quiet.|Alfred ran so far.|The rope is so long.
+my|This is my cape.|My mask is black.|Where is my torch?|My hands are cold.|Robin is my friend.|This is my cave.|My belt is yellow.|I love my city.|My boots are wet.|Look at my car.
+one|Batman has one cape.|One bat is asleep.|I see one star.|Robin ate one apple.|Pick one torch.|One lamp went off.|There is one clue.|Only one is left.|One, two, three, go!|I have one glove.
+by|Robin sat by the fire.|Batman stood by the car.|The cave is by the hill.|Alfred walked by me.|Sit by me.|The cape is by the door.|The bats hung by the rocks.|An owl flew by.|Robin waited by the gate.|We drove by the park.
+only|It is only a shadow.|The bat has only one baby.|Only Batman can drive it.|I have only two gloves.|It is only a little dark.|Only one bat is awake.|Robin ate only one bun.|It is only me!|Only the moon is out.|We have only a short ride.
+old|The car is old.|The clock is very old.|This is an old cave.|My cape is old.|How old is Robin?|The old tower is tall.|Alfred has an old hat.|The bridge is old.|An old man waved.|My boots are old.
+like|I like bats.|I like warm milk.|Do you like to climb?|We like the cave.|Batman and Robin like to help.|I like my black mask.|It looks like a bat.|Would you like a bun?|They like the city.|I like the night sky.
+have|I have a yellow belt.|We have a map.|Do you have a torch?|Batman and Robin have a plan.|I have a cape.|Can I have some soup?|We have to go home.|You have dust on your nose.|They have a fast car.|I have cold feet.
+live|Bats live in caves.|Where do you live?|Alfred and Batman live in a big house.|Owls live in trees.|I live in the city.|Frogs live by the pond.|We live near the park.|Birds live on the roof.|Where do the bats live?|Batman and Alfred live on the hill.
+give|Give Robin the map.|Give me your hand.|I will give you my torch.|Can you give Batman the rope?|Give the dog a bone.|Alfred will give Robin a bun.|Give it to me.|Give Alfred the tray.|Please give me some milk.|I give my friend a hug.
+little|The bat is very little.|A little star came out.|I am a little tired.|The baby bats are little.|Robin ate a little cake.|Batman has a little torch.|It is a little dark.|A little bird sang.|Alfred made a little pie.|Wait a little bit.
+down|Batman slid down the pole.|Sit down by the fire.|The rain came down.|Look down!|Robin sat down.|The hat fell down.|Go down the steps.|The car went down the hill.|Put the box down.|Alfred came down the stairs.
+what|What is in the box?|What is your name?|What a big car!|What did Batman see?|What is that?|What can we do?|What a dark night!|What does Robin want?|What is under the cape?|What time is it?
+when|When will the sun set?|When can we drive?|When is Batman coming?|Robin smiles when he helps.|When will it be day?|Alfred waits when we are late.|When can we go home?|I am happy when bats fly.|When did the light come on?|When is supper?
+why|Why is Robin so happy?|Why is it so dark?|Why is the light on?|Why did Robin run?|Why are you sad?|Why is the sky black?|Why did Batman go?|Why is the moon round?|Why are the bats asleep?|Why not?
+where|Where is Robin?|Where is my mask?|Where did Batman go?|Where is the cave?|Where are the bats?|Where do you live?|Where is Alfred?|Where is the car?|Where can we climb?|Where are my gloves?
+who|Who made the bun?|Who is at the door?|Who is that?|Who can drive?|Who ate the apple?|Who has a black cape?|Who is tired?|Who is your friend?|Who wants soup?|Who lives in the cave?
+which|Which cape is black?|Which mask is yours?|Which way is the cave?|Which bat is asleep?|Which bun is for Robin?|Which car do you like?|Which path is safe?|Which star is the brightest?|Which glove is lost?|Which one is Batman?
+any|Is there any cake left?|Do you have any clues?|Is there any soup?|I do not have any rope.|Are there any bats?|Has Robin had any supper?|Is there any milk?|Can you see any stars?|I do not see any lights.|Did Batman find any clues?
+many|There are many stars.|How many bats are there?|Robin ate many grapes.|There are many roofs.|Many lights are on.|How many capes do we have?|Batman has many gadgets.|Many owls flew by.|There are many rooms in the house.|How many gloves are lost?
+more|Robin wants more soup.|Can I have more milk?|We need more light.|Alfred wants more rest.|Drive one more time.|There is more rope.|I want more cake.|Find more clues, Robin.|More stars came out.|Tell me more.
+before|Put on a mask before you go out.|Eat before you train.|Batman was home before Robin.|Wash your hands before supper.|Robin ran home before the storm.|Look before you jump.|I had milk before bed.|Before the sun set, it was warm.|Say goodbye before you go.|Before the day came, we went home.
+other|Robin lost his other glove.|Where is my other boot?|The other bat is asleep.|Robin is on the other side.|Hold the other end.|The other car is black.|We help each other.|Try the other door.|The other tower is taller.|Batman found the other clue.
+were|Batman and Robin were in the cave.|We were tired.|They were on the roof.|You were brave.|The bats were asleep.|We were driving.|The lights were on.|Were you at the cave?|The windows were dark.|Alfred and Robin were busy.
+because|Robin is happy because he can help.|Batman ran because he saw the light.|I have a torch because it is dark.|The car stopped because it was full.|Alfred smiled because we came home.|We went home because it was late.|Robin is tired because he ran far.|I wear gloves because my hands are cold.|The bats slept because it was day.|Batman has a cape because he likes it.
+want|I want a hot drink.|I want a bun.|Do you want some soup?|We want to help.|Batman and Robin want to train.|I want my cape.|They want more stars.|Do you want a hug?|I want to see the cave.|We want to go home.
+saw|Batman saw a light.|I saw a bat.|Robin saw the moon.|We saw the car.|Alfred saw Batman.|Robin saw a clue.|I saw a shooting star.|They saw a big storm.|We saw an owl.|Who saw my mask?
+put|Put on your mask.|Put the map here.|Robin put on his cape.|Put the torch in the bag.|I put my boots on.|Put the rope in the car.|Alfred put on his coat.|Put the cup down.|Batman put oil in the car.|Put your gloves on.
+could|Robin could not find his mask.|Could you help me?|The car could go fast.|I could see the city.|We could climb all day.|Could I have a bun?|Batman could not sleep.|The bat could hear us.|Alfred could fix it.|Could we go home?
+should|We should go home.|You should wear a helmet.|Should I drive?|Robin should eat.|We should help Alfred.|You should be careful on the roof.|Should we go up the tower?|Batman should rest.|We should be kind.|What should we do?
+would|Would you like a hug?|Robin would like a bun.|I would like to ride.|Would you help me?|Alfred would like a nap.|It would be fun.|Would you like soup?|Batman would like to help.|Who would like a ride?|I would go with you.
+right|Turn right at the park.|You are right!|Is this the right way?|Hold it in your right hand.|The cave is on the right.|That is right, Robin.|Put on your right boot.|The car ran right up the hill.|Go right home.|Is that right?
+two|Batman has two boots.|I see two bats.|Robin ate two buns.|Batman and Robin are two heroes.|I have two gloves.|There are two cars.|Two owls sat still.|Wait two minutes.|Two stars are out.|We made two masks.
+four|The car has four wheels.|I see four towers.|There are four torches.|I have four maps.|Four bats sat on a rock.|It is four o'clock.|Four birds flew by.|We made four buns.|The house has four doors.|Count to four.
+goes|The car goes fast.|Robin goes up the steps.|Batman goes to the cave.|Alfred goes shopping.|The light goes on.|The wind goes whoosh.|Robin goes into the car.|The bat goes to sleep.|Batman goes home.|Up it goes!
+does|Does Robin like bats?|What does Batman want?|Robin does a flip.|Does Alfred drive?|Where does Batman live?|Does the bat sleep?|How does the light work?|Robin does a trick.|Does it rain tonight?|Who does Batman help?
+made|Alfred made a pie.|We made a plan.|Robin made warm milk.|Batman made a gadget.|I made a mask.|Who made this?|Robin made a friend.|The bats made a nest.|Alfred made it better.|Robin made a mess.
+their|They put on their capes.|The bats hung by their feet.|Batman and Robin hug their friend.|The birds are in their nest.|They love their city.|Robin and Alfred ate their lunch.|The boys lost their hats.|They took their torches.|The people ran to their homes.|They waved their hands.
+once|Once there was a little bat.|Robin drove once.|Do it once more.|Once upon a time, a hero came.|I saw an owl once.|Robin ate it all at once.|Once a week, we clean the cave.|Alfred went there once.|Once the sun came out, we slept.|Ring the bell once.
+upon|Batman stood upon a roof.|Once upon a time, there was a cave.|Moonlight fell upon the hill.|A bird sat upon the tower.|The mask sat upon his face.|Upon the hill was a house.|The owl sat upon a stone.|Mist lay upon the pond.|Rain fell upon Robin.|Upon the steps, we sat down.
+always|Batman is always brave.|Robin is always ready.|It is always dark here.|Alfred always makes tea.|Batman always helps.|We always train on Sunday.|The owls always hoot.|I always wear a mask.|Robin always has a map.|Friends always help.
+also|Robin also likes bats.|I also have a cape.|Alfred can also drive.|Batman is also here.|Robin also made a mask.|We also had soup.|The bats are also small.|Alfred also sings.|I also want a bun.|It is also windy.
+of|Alfred had a cup of tea.|Robin has a bag of tools.|The cave is made of rock.|We are at the top of the tower.|A lot of rain fell.|Some of the bats sleep.|Batman is a friend of the city.|I have a pair of gloves.|One of the cars is black.|Look at the box of buns.
+eight|There are eight windows.|I see eight stars.|Robin ate eight grapes.|It is eight o'clock.|Eight bats hung upside down.|The house has eight doors.|Count to eight.|We made eight buns.|Eight birds flew by.|My coat has eight buttons.
+love|I love the night.|Batman and Robin love a puzzle.|I love warm milk.|We love to help.|Robin and Alfred love hugs.|I love my city.|They love the cave.|I love the stars.|We love Alfred.|I love bats.
+cover|Mist will cover the city.|Cover your ears.|Cover the car with a sheet.|Cover the cake.|Cover Robin with a blanket.|Night is a dark cover.|The book has a black cover.|Cover your mouth when you cough.|Leaves cover the path.|Cover the lamp.
+after|We had milk after training.|After supper, we played.|Robin ran after Batman.|After the storm, the moon came out.|Alfred came after Robin.|After dark, the bats woke.|Wash your hands after play.|Batman went home after the party.|After the rain, we made a plan.|I slept after the long night.
+every|Batman helps every night.|Robin eats an apple every day.|Every window is dark.|Alfred greets every guest.|Every bat is different.|We train every week.|Every owl is awake.|Robin smiles every morning.|Every roof has a chimney.|I see stars every night.
+mother|The mother hugs her baby.|The boy's mother was glad.|The mother bat sang.|My mother made soup.|The mother owl flew.|A mother bird sat on her nest.|Mother, look at the moon!|Where is your mother?|Her mother gave her a torch.|The mother smiled.
+father|The father reads a story.|The girl's father was proud.|My father made a mask.|The father owl hooted.|Father, can we play?|The father bat is big.|His father is kind.|Where is your father?|The father carried the box.|My father likes the night.`,
+sound:`a|Robin sat on a [mat].|Batman has a [hat] and a [bag].|Alfred had [jam] on a [map].
+e|Batman has a [red] [pen].|Robin got [wet].|The [hen] is on the [bed].
+i|The [big] [pig] can [dig].|Robin can [sit] on the [lid].|Batman can [win] a [pin].
+o|The [dog] is [hot].|Robin got a [pot] on the [log].|Batman sat on [top] of the [log].
+u|The [sun] is up.|Robin can [run] in the [mud].|Alfred has a [bun] in a [cup].
+b|Batman saw a [big] [bug].|Robin sat in a [tub].|Robin is in [bed].
+d|The [dog] can [dig].|Robin got [mud] on his [red] hat.|Alfred [filled] a cup.
+f|Robin had [fun] in the [fog].|The box [fell] [off] the [cliff].|Batman saw a [puff] of mist.
+g|Alfred got a [big] [egg].|The [dog] has a [bag].|Robin [got] [gum].
+h|Batman has a [hat].|The [hen] is [hot].|Robin [hid] in the [hut].
+j|Robin had [jam] in a [jug].|Batman will [jog] to the [bridge].|Robin sat on the [edge] of the bed.
+k|The [duck] sat on a [rock].|Robin got a red [sock].|Batman had a [cup] on his [back].
+l|Robin has a [doll].|The [bell] is on the [hill].|Batman sat on a [log].
+m|Batman has a [map].|Robin can [hum].|The [lamb] has [mud] on it.
+n|Batman has a [net].|Alfred can [knit] a hat.|Robin got a [nut].
+p|Robin has a [pig] and a [pen].|Alfred had a [pot] and a [cup].|Batman is on [top].
+r|Robin has a [red] hat.|Batman can [run].|Alfred will [wrap] the [rod].
+s|Robin saw a red [dress].|Batman will [miss] the [sun].|The [moss] is [soft].
+t|Robin sat on [top] of the [tub].|Batman has a [pet] [rat].|Robin [jumped] up.
+v|Batman has a [van].|Robin went to the [vet].|Alfred has a red [vest].
+w|[When] will the [wind] stop?|[Which] hat is [wet]?|Robin got [wet] in the [wind].
+y|Batman said [yes].|Robin got a [yam].|It is not day [yet].
+z|Robin [has] a [zip] on [his] bag.|The bug went [buzz].|The pop has a lot of [fizz].
+sh|Robin had a red [shell].|Alfred got a [fish] at the [shop].|The [ship] is in the fog.
+ch|Robin can [catch] a [chip].|Batman had [lunch] in the hut.|Alfred will [fetch] the red hat.
+th|Robin is [thin].|Batman has a [thick] [cloth].|The [moth] fell with a [thud].
+dh|[This] is Batman.|Robin sat [with] [them].|[Then] Batman ran up [that] hill.
+ng|Robin can [sing] a [long] [song].|Alfred had a [pink] [drink].|The [king] had a big [ring].
+zh|Batman has a [beige] bag.|The rug is [beige].|Robin saw red [rouge].
+ay|Robin will [play] in the [rain].|Batman can [skate] on the [lake].|[They] had [cake] at the [gate].|The [sleigh] is [grey].|Robin can [wait] for the [train].
+ee|The [queen] sat by the [sea].|Robin had a [dream] of [green] [trees].|Batman has wet [feet] in the [stream].|[We] can see a big [field].|[She] has the [key].
+ie|Bats can [fly] in the [night] [sky].|Robin will [hide] by the [bright] [light].|Alfred had a [pie] and a [kind] [smile].
+oa|Robin has a [cold] [nose].|Alfred had a [coat] in the [snow].|Batman will [go] [home] in a [boat].|Robin can [throw] a [stone].
+yoo|Batman had a [huge] ice [cube].|Robin has a [few] [new] hats.|Alfred had a [cute] [mule].
+oo|Batman can see the [moon] from the [room].|A bat [flew] in the [blue] sky.|The [crew] [grew] a lot of [food].
+uu|Robin can [look] at a [book].|Batman [could] [push] the car.|Alfred can [cook] a [good] meal.
+ow|Batman sat on a [cloud] in the [town].|The [crown] fell [down].|Robin can [count] to ten.
+oy|The [boy] had a [toy] [coin].|Robin can [point] at the [soil].|Batman has [joy] at home.
+ar|Batman can see a [star] in the [dark].|Alfred will [park] the [cart].|Robin has a red [scarf].|Alfred had a [calm] [bath].|Batman and Robin [laugh] in the [dark].
+air|Alfred sat on a [chair].|Robin has [fair] [hair].|The [bear] will [share] a [pear].|[Where] is the [stair]?
+ear|The [deer] is [near] the cave.|Robin can [hear] a [cheer].|Batman is [here] on the [pier].
+or|Robin can [draw] with [chalk].|Batman will [walk] to the [shore].|Robin had a [fork] and a [ball].|A [storm] [roars] at the [door].
+er|A [bird] sat on the [fern].|The [girl] had a [pearl].|Robin will [learn] a new [word].
+ure|Alfred is [sure] it is [pure] milk.|Batman went on a [tour].|The [cure] is a hot drink.
+Lsh|Batman is in [motion] on the roof.|Robin has a [mission].|Alfred has a [special] hat.
+Lzh|Robin found a [treasure].|Batman has a [vision] of summer.|It was a [pleasure] to see Alfred.
+Lz|Robin can play the [xylophone].|Alfred likes the [xylophone].
+Ly|Alfred had an [onion].|Batman saw a [million] stars.
+Lay|Batman had [bacon] and eggs.|The [baby] has a [paper] hat.
+Lee|The [baby] is [happy].|Robin is [funny].|Batman will [receive] a gift.|Robin can see the [ceiling].
+Lyoo|Robin can sing to [music].|Alfred read the [menu].|Batman is a [human].
+Lear|Robin can see his face in the [mirror].|Alfred has a [mirror].
+Ler|Robin has a red [collar].|Batman found a [dollar].|The [polar] bear is white.`},
+swing:{tricky:`I|I am Spider-Man.|I can swing.|I see May.|I like the city.|Can I help?|I am quick.|I have a web.|I made a mask.|I can see the bridge.|I will hug May.
+the|Peter ran up the steps.|The web is strong.|Spider-Man got the cat.|May made the lunch.|The roof is high.|Peter shut the door.|The city is busy.|Peter fed the dog.|The bus is red.|The sun is warm.
+he|He is a hero.|He has a red mask.|Peter is fast, and he can run.|He likes to help.|May said he is late.|He can swing.|Is he on the roof?|He ate a sandwich.|He sat on a web.|He waved at May.
+she|She can bake.|She has a blue dress.|May said she is happy.|She ran to the park.|She can sing.|She has grey hair.|She hugs Peter.|Is she at home?|She made a cake.|She sat by the window.
+me|Peter can see me.|May waved at me.|Give me a hug.|The dog ran to me.|Peter sat with me.|Can you help me?|Come with me.|It is me, Peter!|May gave me an apple.|Swing with me.
+we|We can help.|We made a web.|We like the city.|We ran up the steps.|Can we play?|We are on the roof.|We had hot milk.|We saw a kite.|We sat on the bench.|We will go home.
+be|It will be sunny.|May will be happy.|Can I be a hero?|It will be fun.|Be kind to May.|Be careful on the roof.|Peter will be at school.|Be quick!|The lunch will be ready.|We will be home soon.
+was|Peter was on the roof.|It was windy.|May was in the kitchen.|The cat was stuck.|The city was noisy.|Peter was happy.|It was a long day.|The bus was fast.|Spider-Man was tired.|The web was sticky.
+to|Peter ran to school.|May went to the shop.|Give a bun to Peter.|Peter likes to swing.|May went to the park.|Come to the roof.|I want to help.|May sang to Peter.|We went to the zoo.|Wave to Spider-Man.
+do|Peter can do a flip.|What can I do?|Do you like webs?|I do not like the rain.|Do it again!|What did Peter do?|We can do it.|Do not slip on the roof.|Peter will do his best.|How do you swing?
+are|Peter and May are family.|You are kind.|We are ready.|The webs are white.|Where are you?|The spiders are small.|They are on the bridge.|Are you safe?|Kites are pretty.|The cars are fast.
+all|We all like Spider-Man.|It is all sticky.|All the windows are bright.|Peter ate it all.|We all ran.|All of us can help.|Is that all?|All the lights are on.|The web is all over the wall.|We all sat by the fire.
+you|Can you see Spider-Man?|You are my friend.|Thank you, Peter.|You can climb.|Are you hungry?|I see you.|You made a web!|Will you help?|You have a red mask.|May likes you.
+your|Is this your bag?|Put on your mask.|Your shoes are wet.|Hold your camera.|Where is your coat?|Your hands are sticky.|Wave your hand.|Is that your bike?|Your web is strong.|Tell me your name.
+come|Come and swing with me.|Come to the park.|Will Peter come home?|Come with me.|Peter, come here!|Come and see the web.|The spiders come out at night.|Can May come too?|Come and get your lunch.|Spring will come soon.
+some|Peter had some grapes.|We had some soup.|May wants some rest.|Here is some cake.|Some roofs are flat.|Give me some tape.|Some spiders are tiny.|I have some stamps.|Can I have some milk?|Some kites flew up.
+said|Peter said hello.|May said, "Hi!"|Peter said it is late.|May said yes.|Spider-Man said nothing.|The man said thank you.|May said good night.|Peter said he is ready.|May said, "Come in."|Peter said, "Let us go."|Who said that?
+here|Spider-Man is here.|Come here, Peter.|Here is your mask.|Sit here.|Is May here?|Here is the bridge.|It is windy here.|Here comes the bus.|Put the bag here.|Here is a bun.
+there|The bridge is over there.|There is a cat in the tree.|Is there a web?|Look over there!|There are two buses.|Peter is there.|There is a park.|Go over there.|There was a big storm.|Is May there?
+they|They went up the steps.|They are a family.|They like to bake.|They had soup.|Can they see us?|They ran to the bus.|They see Spider-Man.|They are happy.|They made a cake.|They sat on the roof.
+go|Let us go and help.|Go to the park.|Spider-Man can go fast.|Where did Peter go?|Go up the steps.|We go home.|Can I go too?|Go, Peter, go!|The bus can go over the bridge.|Go and get May.
+no|There is no rain.|No, thank you.|Peter has no hat.|There is no wind today.|No one is hurt.|May said no.|There is no web on the door.|No running on the roof.|I have no tape.|No, Peter!
+so|It is so high.|Peter is so happy.|The web is so strong.|Spider-Man is so fast.|May is so kind.|The tower is so tall.|I am so hungry.|It is so bright.|Peter swung so far.|The thread is so thin.
+my|This is my web.|My mask is red.|Where is my bag?|My hands are sticky.|May is my aunt.|This is my city.|My suit is blue.|I love my family.|My shoes are wet.|Look at my web.
+one|Peter has one aunt.|One spider is asleep.|I see one kite.|Peter ate one apple.|Pick one bun.|One drop of rain fell.|There is one bridge.|Only one is left.|One, two, three, swing!|I have one glove.
+by|Peter sat by the window.|May stood by the door.|The shop is by the park.|A bus went by me.|Sit by me.|The bag is by the bed.|The cat sat by the pots.|A bird flew by.|Peter waited by the school.|We walked by the river.
+only|It is only a shadow.|The cat has only one eye open.|Only Spider-Man can swing that far.|I have only two buns.|It is only a little windy.|Only one spider is awake.|Peter ate only one egg.|It is only me!|Only the sun is out.|We have only a short walk.
+old|The camera is old.|The clock is very old.|This is an old bridge.|My bag is old.|How old is Peter?|The old tower is tall.|May has an old hat.|The house is old.|An old man fed the birds.|My shoes are old.
+like|I like webs.|I like pancakes.|Do you like to climb?|We like the park.|Peter and May like to bake.|I like my red mask.|It looks like a spider.|Would you like a bun?|They like the city.|I like the blue sky.
+have|I have a red mask.|We have a plan.|Do you have a camera?|Peter and May have fun.|I have a sandwich.|Can I have some milk?|We have to go home.|You have jam on your nose.|They have a small house.|I have cold feet.
+live|Spiders live in webs.|Where do you live?|Peter and May live in the city.|Fish live in the river.|I live in a flat.|Birds live on the roof.|We live near the bridge.|Ants live under the step.|Where do the spiders live?|Peter and May live on this street.
+give|Give May a hug.|Give me your hand.|I will give you my bun.|Can you give Peter the bag?|Give the dog a bone.|May will give Peter a gift.|Give it to me.|Give the man his hat.|Please give me some soup.|I give my friend a card.
+little|The spider is very little.|A little kite flew up.|I am a little hungry.|The kittens are little.|Peter ate a little cake.|May has a little garden.|It is a little windy.|A little bird sang.|Peter made a little web.|Wait a little bit.
+down|Peter slid down the web.|Sit down by the window.|The rain came down.|Look down!|The dog lay down.|The hat fell down.|Go down the steps.|The bus went down the hill.|Put the box down.|May came down the stairs.
+what|What is in the bag?|What is your name?|What a big web!|What did Peter see?|What is that?|What can we do?|What a windy day!|What does May want?|What is under the mask?|What time is it?
+when|When will the bus come?|When can we swing?|When is Peter coming?|May smiles when Peter helps.|When will the rain stop?|Peter runs when he is late.|When can we go home?|I am happy when May sings.|When did the lights come on?|When is lunch?
+why|Why is Peter so happy?|Why is it so windy?|Why is the cat in the tree?|Why did Peter run?|Why are you sad?|Why is the web sticky?|Why did May go?|Why is the sky blue?|Why are the spiders hiding?|Why not?
+where|Where is Peter?|Where is my mask?|Where did Spider-Man go?|Where is the bridge?|Where are the spiders?|Where do you live?|Where is May?|Where is the bus?|Where can we climb?|Where are my shoes?
+who|Who made the cake?|Who is at the door?|Who is that?|Who can swing?|Who ate the bun?|Who has a red mask?|Who is hungry?|Who is your aunt?|Who wants soup?|Who lives in the flat?
+which|Which mask is red?|Which bag is yours?|Which way is the park?|Which spider is asleep?|Which bun is for Peter?|Which coat do you like?|Which path is safe?|Which roof is the highest?|Which shoe is lost?|Which one is Peter?
+any|Is there any cake left?|Do you have any tape?|Is there any soup?|I do not have any stamps.|Are there any spiders?|Has Peter had any lunch?|Is there any milk?|Can you see any kites?|I do not see any webs.|Did May find any eggs?
+many|There are many windows.|How many spiders are there?|Peter ate many grapes.|There are many roofs.|Many cars are out.|How many buses do we have?|Peter has many photos.|Many birds flew by.|There are many rooms in the school.|How many buns are left?
+more|Peter wants more toast.|Can I have more milk?|We need more web.|May wants more help.|Swing one more time.|There is more soup.|I want more cake.|Make more webs, Peter.|More rain fell.|Tell me more.
+before|Put on a coat before you go out.|Eat before you swing.|May was home before Peter.|Wash your hands before lunch.|Peter ran home before the storm.|Look before you jump.|I had milk before bed.|Before the sun came out, it rained.|Say goodbye before you go.|Before night came, we went home.
+other|Peter lost his other glove.|Where is my other shoe?|The other spider is asleep.|May is on the other side.|Hold the other end.|The other bus is red.|We help each other.|Try the other door.|The other tower is taller.|Peter found the other sock.
+were|Peter and May were at home.|We were hungry.|They were on the bridge.|You were brave.|The spiders were asleep.|We were baking.|The lights were on.|Were you at the park?|The roofs were wet.|The cats were tired.
+because|Peter is happy because he can help.|May ran because the pot was hot.|I have a coat because it is cold.|The bus stopped because it was full.|May smiled because Peter came home.|We went home because it was late.|Peter is tired because he swung far.|I wear gloves because my hands are cold.|The spiders hid because it rained.|Peter has a camera because he likes it.
+want|I want a hot drink.|I want a sandwich.|Do you want some cake?|We want to swing.|Peter and May want to bake.|I want my mask.|They want more buns.|Do you want a hug?|I want to see the bridge.|We want to go home.
+saw|Peter saw a cat.|I saw a spider.|May saw the sun.|We saw the bridge.|Peter saw May.|Spider-Man saw a kite.|I saw a red bus.|They saw a big storm.|We saw a rainbow.|Who saw my mask?
+put|Put on your mask.|Put the bag here.|Peter put on his suit.|Put the bun in the box.|I put my shoes on.|Put the egg in the pan.|May put on her coat.|Put the cup down.|Peter put tape on the card.|Put your socks on.
+could|Peter could not find his mask.|Could you help me?|Spider-Man could climb fast.|I could see the city.|We could play all day.|Could I have a bun?|May could not sleep.|The cat could not get down.|Peter could fix it.|Could we go home?
+should|We should go home.|You should wear a coat.|Should I climb?|Peter should eat.|We should help May.|You should be careful on the roof.|Should we go up the tower?|May should rest.|We should be kind.|What should we do?
+would|Would you like a hug?|Peter would like a bun.|I would like to swing.|Would you help me?|May would like a nap.|It would be fun.|Would you like soup?|Peter would like to help.|Who would like a bus ride?|I would go with you.
+right|Turn right at the shop.|You are right!|Is this the right way?|Hold it in your right hand.|The school is on the right.|That is right, Peter.|Put on your right shoe.|Peter ran right up the wall.|Go right home.|Is that right?
+two|A man has two hands.|I see two spiders.|Peter ate two eggs.|Peter and May are two of us.|I have two socks.|There are two buses.|Two birds sang.|Wait two minutes.|Two kites are up.|We made two cakes.
+four|The dog has four legs.|I see four towers.|There are four buses.|I have four stamps.|Four birds sat on a wire.|It is four o'clock.|Four kites flew by.|We made four buns.|The room has four windows.|Count to four.
+goes|The bus goes fast.|Peter goes up the steps.|May goes to the shop.|Peter goes swimming.|The web goes on the wall.|The wind goes whoosh.|Peter goes into the school.|The cat goes to sleep.|May goes home.|Up it goes!
+does|Does Peter like soup?|What does May want?|Spider-Man does a flip.|Does May bake?|Where does Peter live?|Does the spider sleep?|How does Peter swing?|Peter does a trick.|Does it rain today?|Who does May hug?
+made|May made a pie.|We made a web.|Peter made toast.|Peter made a mask.|I made a sandwich.|Who made this?|Peter made a friend.|The birds made a nest.|May made it better.|The kitten made a mess.
+their|They put on their coats.|The cats sat on their mats.|Peter and May hug their friend.|The birds are in their nest.|They love their city.|Peter and May ate their lunch.|The children lost their hats.|They took their bags.|The people ran to their homes.|They waved their hands.
+once|Once there was a little spider.|Peter swam once.|Do it once more.|Once upon a time, a hero came.|I saw a rainbow once.|Peter ate it all at once.|Once a week, we visit May.|May went there once.|Once the sun came out, the web shone.|Ring the bell once.
+upon|Peter sat upon a roof.|Once upon a time, there was a spider.|Sunlight fell upon the city.|A bird sat upon the wire.|The mask sat upon his face.|Upon the hill was a school.|The cat sat upon a step.|Dew lay upon the web.|Rain fell upon May.|Upon the bench, we sat down.
+always|Peter is always kind.|May is always busy.|It is always windy here.|Peter always helps.|May always makes toast.|We always bake on Sunday.|The birds always sing.|I always wear my mask.|Peter always has a camera.|Families always help.
+also|Peter also likes cake.|I also have a mask.|May can also sing.|Spider-Man is also here.|Peter also made a card.|We also had soup.|The spiders are also small.|May also knits.|I also want a bun.|It is also sunny.
+of|May had a cup of tea.|Peter has a bag of books.|The web is made of silk.|We are at the top of the tower.|A lot of rain fell.|Some of the spiders hide.|Peter is a friend of the city.|I have a pair of socks.|One of the buses is red.|Look at the box of buns.
+eight|A spider has eight legs.|I see eight windows.|Peter ate eight grapes.|It is eight o'clock.|Eight birds sat on the wire.|The school has eight doors.|Count to eight.|We made eight buns.|Eight kites flew by.|A spider can have eight eyes.
+love|I love the city.|Peter and May love each other.|I love pancakes.|We love to help.|Peter and May love hugs.|I love my aunt.|They love the park.|I love the blue sky.|We love May.|I love spiders.
+cover|A web will cover the wall.|Cover your ears.|Cover the pot with a lid.|Cover the cake.|Cover May with a blanket.|Cloud is a white cover.|The book has a red cover.|Cover your mouth when you cough.|Leaves cover the path.|Cover the plant.
+after|We had milk after swimming.|After lunch, we played.|The dog ran after Peter.|After the storm, the sun came out.|May came after Peter.|After dark, the lights came on.|Wash your hands after play.|Peter went home after the party.|After the rain, we saw a rainbow.|I slept after the long day.
+every|Peter helps every day.|May makes toast every day.|Every window is bright.|Peter greets every neighbour.|Every web is different.|We swim every week.|Every spider is busy.|May smiles every morning.|Every roof has a pipe.|I see buses every day.
+mother|The mother hugs her baby.|The boy's mother was glad.|The mother cat purred.|My mother made soup.|The mother duck swam.|A mother bird sat on her nest.|Mother, look at the web!|Where is your mother?|Her mother gave her a hat.|The mother smiled.
+father|The father reads a story.|The girl's father was proud.|My father made a kite.|The father duck quacked.|Father, can we play?|The father dog is big.|His father is kind.|Where is your father?|The father carried the box.|My father likes the city.`,
+sound:`a|Peter sat on a [mat].|May has a [hat] and a [bag].|Peter had [jam] on a [map].
+e|May has a [red] [pen].|Peter got [wet].|The [hen] is on the [bed].
+i|The [big] [pig] can [dig].|Peter can [sit] on the [lid].|May can [win] a [pin].
+o|The [dog] is [hot].|May got a [pot] on the [log].|Peter sat on [top] of the [log].
+u|The [sun] is up.|Peter can [run] in the [mud].|May has a [bun] in a [cup].
+b|Peter saw a [big] [bug].|The dog sat in a [tub].|Peter is in [bed].
+d|The [dog] can [dig].|Peter got [mud] on his [red] hat.|May [filled] a cup.
+f|Peter had [fun] in the [fog].|The box [fell] [off] the [cliff].|May saw a [puff] of mist.
+g|May got a [big] [egg].|The [dog] has a [bag].|Peter [got] [gum].
+h|May has a [hat].|The [hen] is [hot].|Peter [hid] in the [hut].
+j|May had [jam] in a [jug].|Peter will [jog] to the [bridge].|Peter sat on the [edge] of the bed.
+k|The [duck] sat on a [rock].|Peter got a red [sock].|May had a [cup] on her [back] step.
+l|May has a [doll].|The [bell] is on the [hill].|Peter sat on a [log].
+m|Peter has a [map].|May can [hum].|The [lamb] has [mud] on it.
+n|Peter has a [net].|May can [knit] a hat.|Peter got a [nut].
+p|May has a [pig] and a [pen].|May had a [pot] and a [cup].|Peter is on [top].
+r|May has a [red] hat.|Peter can [run].|May will [wrap] the [rod].
+s|May had a red [dress].|Peter will [miss] the [sun].|The [moss] is [soft].
+t|Peter sat on [top] of the [tub].|May has a [pet] [rat].|Peter [jumped] up.
+v|May has a [van].|Peter went to the [vet].|May has a red [vest].
+w|[When] will the [wind] stop?|[Which] hat is [wet]?|Peter got [wet] in the [wind].
+y|May said [yes].|Peter got a [yam].|It is not night [yet].
+z|Peter [has] a [zip] on [his] bag.|The bug went [buzz].|The pop has a lot of [fizz].
+sh|Peter had a red [shell].|May got a [fish] at the [shop].|The [ship] is in the fog.
+ch|Peter can [catch] a [chip].|May had [lunch] in the hut.|Peter will [fetch] the red hat.
+th|The web is [thin].|May has a [thick] [cloth].|The [moth] fell with a [thud].
+dh|[This] is Peter.|May sat [with] [them].|[Then] Peter ran up [that] hill.
+ng|Peter can [sing] a [long] [song].|May had a [pink] [drink].|The [king] had a big [ring].
+zh|May has a [beige] hat.|The rug is [beige].|May has red [rouge].
+ay|Peter will [play] in the [rain].|Peter can [skate] on the [lake].|[They] had [cake] at the [gate].|The [sleigh] is [grey].|May can [wait] for the [train].
+ee|The [queen] sat by the [sea].|Peter had a [dream] of [green] [trees].|May has wet [feet] in the [stream].|[We] can see a big [field].|[She] has the [key].
+ie|Kites can [fly] in the [night] [sky].|Peter will [hide] by the [bright] [light].|May had a [pie] and a [kind] [smile].
+oa|Peter has a [cold] [nose].|May had a [coat] in the [snow].|Peter will [go] [home] in a [boat].|May can [throw] a [stone].
+yoo|Peter had a [huge] ice [cube].|May has a [few] [new] hats.|Peter had a [cute] [mule].
+oo|Peter can see the [moon] from the [room].|Spider-Man [flew] in the [blue] sky.|The [crew] [grew] a lot of [food].
+uu|Peter can [look] at a [book].|May [could] [push] the cart.|Peter can [cook] a [good] meal.
+ow|A bird sat on a [cloud] over the [town].|The [crown] fell [down].|Peter can [count] to ten.
+oy|The [boy] had a [toy] [coin].|May can [point] at the [soil].|Peter has [joy] at home.
+ar|Peter can see a [star] in the [dark].|May will [park] the [cart].|Peter has a red [scarf].|May had a [calm] [bath].|Peter and May [laugh] in the [dark].
+air|May sat on a [chair].|Peter has [fair] [hair].|The [bear] will [share] a [pear].|[Where] is the [stair]?
+ear|The [deer] is [near] the park.|Peter can [hear] a [cheer].|May is [here] on the [pier].
+or|Peter can [draw] with [chalk].|May will [walk] to the [shore].|Peter had a [fork] and a [ball].|A [storm] [roars] at the [door].
+er|A [bird] sat on the [fern].|The [girl] had a [pearl].|Peter will [learn] a new [word].
+ure|May is [sure] it is [pure] milk.|Peter went on a [tour].|The [cure] is a hot drink.
+Lsh|Peter is in [motion] on the web.|Spider-Man has a [mission].|May has a [special] hat.
+Lzh|Peter found a [treasure].|Peter has a [vision] of summer.|It was a [pleasure] to see May.
+Lz|Peter can play the [xylophone].|May likes the [xylophone].
+Ly|May had an [onion].|Peter saw a [million] raindrops.
+Lay|May had [bacon] and eggs.|The [baby] has a [paper] hat.
+Lee|The [baby] is [happy].|Peter is [funny].|May will [receive] a gift.|Peter can see the [ceiling].
+Lyoo|May can sing to [music].|Peter read the [menu].|Spider-Man is a [human].
+Lear|Peter can see his face in the [mirror].|May has a [mirror].
+Ler|The dog has a red [collar].|Peter found a [dollar].|The [polar] bear is white.`},
+tower:{tricky:`I|I am Rapunzel.|I can sing.|I see a bird.|I like the flowers.|Can I go out?|I am happy.|I have long hair.|I made a braid.|I can see the tower.|I will help the prince.
+the|Rapunzel ran up the stairs.|The tower is tall.|The prince got the rope.|A bird sang the song.|The room is warm.|Rapunzel shut the window.|The forest is asleep.|Rapunzel fed the bird.|The braid is long.|The sun is bright.
+he|He is a prince.|He has a green coat.|The prince is fast, and he can run.|He likes her song.|Rapunzel said he is kind.|He can climb.|Is he in the forest?|He ate a pear.|He sat on a rock.|He waved at Rapunzel.
+she|She can sing.|She has a purple dress.|Rapunzel said she is happy.|She ran to the window.|She can paint.|She has long hair.|She hugs the bird.|Is she in the tower?|She made a crown.|She sat by the fire.
+me|Rapunzel can see me.|The prince waved at me.|Give me a flower.|The bird flew to me.|Rapunzel sat with me.|Can you help me?|Come with me.|It is me, Rapunzel!|The prince gave me a rose.|Sing with me.
+we|We can sing.|We made a braid.|We like the garden.|We ran up the stairs.|Can we play?|We are in the tower.|We had warm milk.|We saw a deer.|We sat on the grass.|We will go home.
+be|It will be sunny.|Rapunzel will be happy.|Can I be a princess?|It will be fun.|Be kind to the bird.|Be careful on the stairs.|The prince will be at the gate.|Be quick!|The braid will be long.|We will be home soon.
+was|Rapunzel was in the tower.|It was quiet.|The prince was in the forest.|The bird was hungry.|The door was locked.|Rapunzel was happy.|It was a long day.|The horse was fast.|The prince was tired.|The grass was soft.
+to|Rapunzel ran to the window.|The prince went to the tower.|Give a seed to the bird.|Rapunzel likes to sing.|The prince went to the forest.|Come to the garden.|I want to go out.|Rapunzel sang to the bird.|We went to the castle.|Wave to the prince.
+do|Rapunzel can do a braid.|What can I do?|Do you like roses?|I do not like the dark.|Do it again!|What did the prince do?|We can do it.|Do not slip on the stairs.|Rapunzel will do her best.|How do you sing?
+are|Rapunzel and the bird are friends.|You are kind.|We are free.|The flowers are purple.|Where are you?|The birds are small.|They are in the garden.|Are you happy?|Roses are pretty.|The horses are fast.
+all|We all like Rapunzel.|It is all gold.|All the flowers are out.|The bird ate it all.|We all ran.|All of us can sing.|Is that all?|All the lamps are on.|Her hair is all over the floor.|We all sat by the fire.
+you|Can you see the tower?|You are my friend.|Thank you, little bird.|You can climb.|Are you sleepy?|I see you.|You made a crown!|Will you sing?|You have long hair.|The prince likes you.
+your|Is this your brush?|Put on your cloak.|Your braid is long.|Hold your lamp.|Where is your crown?|Your hands are warm.|Wave your hand.|Is that your horse?|Your tower is tall.|Tell me your name.
+come|Come and see the garden.|Come to the tower.|Will the prince come back?|Come with me.|Rapunzel, come here!|Come and see the roses.|The stars come out at night.|Can the bird come too?|Come and get a pear.|Spring will come soon.
+some|Rapunzel had some plums.|We had some soup.|The bird wants some seeds.|Here is some bread.|Some trees are tall.|Give me some ribbon.|Some flowers are asleep.|I have some paints.|Can I have some cake?|Some petals fell.
+said|Rapunzel said hello.|The prince said, "Hi!"|She said it is late.|The prince said yes.|The bird said nothing.|The witch said no.|Rapunzel said thank you.|He said he is lost.|She said, "Climb up."|He said, "Let us go."|Who said that?
+here|Rapunzel is here.|Come here, little bird.|Here is your brush.|Sit here.|Is the prince here?|Here is the tower.|It is warm here.|Here comes the horse.|Put the lamp here.|Here is a rose.
+there|The tower is over there.|There is a bird on the sill.|Is there a door?|Look over there!|There are two deer.|The prince is there.|There is a pond.|Go over there.|There was a big storm.|Is Rapunzel there?
+they|They went up the stairs.|They are friends.|They like to sing.|They had soup.|Can they see us?|They ran to the castle.|They see the tower.|They are happy.|They made a crown.|They sat on the grass.
+go|Let us go and see.|Go to the garden.|The horse can go fast.|Where did the bird go?|Go up the stairs.|We go home.|Can I go too?|Go, little bird, go!|The braid can go down to the grass.|Go and get the brush.
+no|There is no door.|No, thank you.|The prince has no hat.|There is no rain today.|No one is here.|Rapunzel said no.|There is no key on the hook.|No running on the stairs.|I have no ribbon.|No, little bird!
+so|It is so high.|Rapunzel is so happy.|Her hair is so soft.|The horse is so fast.|The prince is so kind.|The tower is so tall.|I am so sleepy.|It is so quiet.|The bird flew so far.|The ribbon is so thin.
+my|This is my tower.|My hair is long.|Where is my brush?|My hands are warm.|The bird is my friend.|This is my room.|My dress is purple.|I love my garden.|My feet are bare.|Look at my braid.
+one|Rapunzel has one braid.|One bird is asleep.|I see one star.|The prince ate one plum.|Pick one rose.|One petal fell.|There is one window.|Only one is left.|One, two, three, climb!|I have one shoe.
+by|Rapunzel sat by the window.|The prince stood by the tree.|The tower is by the pond.|The deer ran by me.|Sit by me.|The brush is by the bed.|The frogs sat by the rocks.|A bird flew by.|The horse waited by the gate.|We walked by the river.
+only|It is only the wind.|The tower has only one window.|Only Rapunzel can sing that song.|I have only two ribbons.|It is only a little dark.|Only one bird is awake.|The prince ate only one pear.|It is only me!|Only the moon is out.|We have only a short ride.
+old|The tower is old.|The witch is very old.|This is an old garden.|My brush is old.|How old is Rapunzel?|The old tree is tall.|The man has an old hat.|The gate is old.|An old woman sold plums.|My shoes are old.
+like|I like flowers.|I like warm bread.|Do you like to paint?|We like the forest.|Rapunzel and the bird like to sing.|I like my purple dress.|It looks like a crown.|Would you like a plum?|They like the castle.|I like the morning sky.
+have|I have a gold brush.|We have a lamp.|Do you have a ribbon?|Rapunzel and the prince have fun.|I have a rose.|Can I have some bread?|We have to go home.|You have paint on your nose.|They have a big castle.|I have warm feet.
+live|Birds live in nests.|Where do you live?|Rapunzel and the witch live in a tower.|Frogs live in the pond.|I live by the forest.|Deer live in the wood.|We live near the castle.|Bees live in a hive.|Where do the swans live?|The king and queen live in the castle.
+give|Give the bird a seed.|Give me your hand.|I will give you my ribbon.|Can you give Rapunzel a brush?|Give the horse an apple.|The prince will give her a rose.|Give it to me.|Give the queen the crown.|Please give me some bread.|I give my friend a hug.
+little|The bird is very little.|A little petal fell.|I am a little sleepy.|The ducklings are little.|Rapunzel ate a little cake.|The prince has a little lamp.|It is a little dark.|A little bird sang.|Rapunzel made a little crown.|Wait a little bit.
+down|Rapunzel let down her hair.|Sit down by the fire.|The petals fell down.|Look down!|The horse lay down.|The brush fell down.|Go down the stairs.|The prince went down the rope.|Put the basket down.|Rapunzel came down the tower.
+what|What is in the basket?|What is your name?|What a tall tower!|What did the prince see?|What is that?|What can we do?|What a sunny day!|What does the bird want?|What is under the bed?|What time is it?
+when|When will the sun rise?|When can we go out?|When is the prince coming?|Rapunzel smiles when birds sing.|When will spring come?|The horse runs when it is happy.|When can we go home?|I am happy when she sings.|When did the roses open?|When is lunch?
+why|Why is Rapunzel so happy?|Why is it so quiet?|Why is the door locked?|Why did the bird fly?|Why are you sad?|Why is the sky pink?|Why did the prince go?|Why is her hair so long?|Why are the flowers shut?|Why not?
+where|Where is Rapunzel?|Where is my brush?|Where did the prince go?|Where is the tower?|Where are the birds?|Where do you live?|Where is the witch?|Where is the key?|Where can we sit?|Where are my shoes?
+who|Who made the braid?|Who is at the window?|Who is that?|Who can sing?|Who ate the plum?|Who has long hair?|Who is sleepy?|Who is your friend?|Who wants bread?|Who lives in the tower?
+which|Which dress is purple?|Which brush is yours?|Which way is the tower?|Which bird is asleep?|Which plum is for the prince?|Which cloak do you like?|Which path is safe?|Which star is the brightest?|Which shoe is lost?|Which one is Rapunzel?
+any|Is there any cake left?|Do you have any ribbons?|Is there any soup?|I do not have any paint.|Are there any birds?|Has the horse had any hay?|Is there any milk?|Can you see any deer?|I do not see any doors.|Did the prince find any keys?
+many|There are many flowers.|How many birds are there?|The bird ate many seeds.|There are many trees.|Many stars are out.|How many stairs do we have?|Rapunzel has many paints.|Many swans swam by.|There are many rooms in the castle.|How many petals are there?
+more|The bird wants more seeds.|Can I have more bread?|We need more ribbon.|The horse wants more hay.|Sing one more time.|There is more soup.|I want more cake.|Paint more stars, Rapunzel.|More petals fell.|Tell me more.
+before|Brush your hair before bed.|Eat before you climb.|Rapunzel was up before the sun.|Wash your hands before lunch.|The deer ran home before the storm.|Look before you jump.|I had milk before bed.|Before the rain came, it was warm.|Say goodbye before you go.|Before night came, we went home.
+other|Rapunzel lost her other shoe.|Where is my other ribbon?|The other bird is asleep.|The pond is on the other side.|Hold the other end.|The other horse is white.|We help each other.|Try the other door.|The other tree is taller.|She found the other key.
+were|Rapunzel and the prince were in the garden.|We were sleepy.|They were on the stairs.|You were brave.|The birds were asleep.|We were singing.|The windows were open.|Were you at the tower?|The roses were red.|The horses were tired.
+because|Rapunzel is happy because she can sing.|The prince came because he heard a song.|I have a cloak because it is cold.|The bird left because it was full.|Rapunzel smiled because the sun came out.|We went home because it was dark.|The horse is tired because it ran far.|I wear shoes because the path is rough.|The flowers shut because it was night.|She has a brush because she needs it.
+want|I want a warm drink.|I want a pear.|Do you want some bread?|We want to sing.|Rapunzel and the prince want to dance.|I want my brush.|They want more flowers.|Do you want a hug?|I want to see the lights.|We want to go home.
+saw|The prince saw a tower.|I saw a deer.|Rapunzel saw the sun.|We saw the castle.|The bird saw Rapunzel.|Rapunzel saw a frog.|I saw a swan.|They saw a big storm.|We saw stars.|Who saw my crown?
+put|Put on your crown.|Put the lamp here.|Rapunzel put on her dress.|Put the plum in the basket.|I put my shoes on.|Put the rose in the jar.|The prince put on his cloak.|Put the cup down.|Rapunzel put a flower in her hair.|Put your ribbon on.
+could|The prince could not find the door.|Could you help me?|The horse could run fast.|I could see the forest.|We could sing all day.|Could I have a rose?|Rapunzel could not sleep.|The witch could not see.|Rapunzel could paint well.|Could we go home?
+should|We should go home.|You should wear a cloak.|Should I braid it?|The bird should eat.|We should help Rapunzel.|You should be careful on the stairs.|Should we go up the tower?|The horse should rest.|We should be kind.|What should we do?
+would|Would you like a rose?|The bird would like a seed.|I would like to dance.|Would you help me?|The prince would like a song.|It would be fun.|Would you like bread?|Rapunzel would like to go out.|Who would like a ride?|I would go with you.
+right|Turn right at the pond.|You are right!|Is this the right way?|Hold it in your right hand.|The tower is on the right.|That is right, Rapunzel.|Put on your right shoe.|The deer ran right up the hill.|Go right home.|Is that right?
+two|Rapunzel has two hands.|I see two swans.|The prince ate two pears.|The king and queen are two.|I have two ribbons.|There are two horses.|Two birds sang.|Wait two minutes.|Two stars are out.|We made two crowns.
+four|The horse has four legs.|I see four trees.|There are four stones.|I have four paints.|Four frogs sat on a log.|It is four o'clock.|Four birds flew by.|We made four braids.|The castle has four towers.|Count to four.
+goes|The horse goes fast.|Rapunzel goes up the stairs.|The prince goes to the tower.|The bird goes flying.|The braid goes down the wall.|The wind goes whoosh.|Rapunzel goes into the garden.|The deer goes to sleep.|The prince goes home.|Up it goes!
+does|Does Rapunzel like plums?|What does the bird want?|Rapunzel does a dance.|Does the prince sing?|Where does Rapunzel live?|Does the witch sleep?|How does she braid it?|The horse does a trick.|Does it rain today?|Who does Rapunzel hug?
+made|Rapunzel made a braid.|We made a crown.|The queen made soup.|The man made a lamp.|I made a daisy chain.|Who made this?|Rapunzel made a friend.|The birds made a nest.|Rapunzel made it pretty.|The frog made a splash.
+their|They put on their cloaks.|The frogs sat on their rocks.|The king and queen hug their girl.|The birds are in their nest.|They love their garden.|The deer ate their lunch.|The boys lost their hats.|They took their lamps.|The swans swam to their home.|They waved their hands.
+once|Once there was a tall tower.|Rapunzel saw it once.|Do it once more.|Once upon a time, a girl sang.|I saw a fox once.|The bird ate it all at once.|Once a year, the lamps are lit.|The prince went there once.|Once the sun came out, we sang.|Ring the bell once.
+upon|Rapunzel sat upon a stool.|Once upon a time, there was a tower.|Sunlight fell upon the grass.|A bird sat upon the sill.|The crown sat upon her head.|Upon the hill was a castle.|The frog sat upon a stone.|Dew lay upon the rose.|Petals fell upon the prince.|Upon the grass, we sat down.
+always|Rapunzel is always kind.|The bird is always hungry.|It is always quiet here.|Rapunzel always sings.|The prince always helps.|We always paint on Sunday.|The frogs always croak.|I always brush my hair.|She always has a ribbon.|Friends always help.
+also|The bird also likes songs.|I also have a braid.|The prince can also sing.|Rapunzel is also here.|The queen also made a crown.|We also had soup.|The frogs are also small.|Rapunzel also paints.|I also want a plum.|It is also windy.
+of|Rapunzel had a cup of milk.|The prince has a basket of pears.|The tower is made of stone.|We are at the top of the tower.|A lot of rain fell.|Some of the birds sleep.|She is the princess of the land.|I have a pair of shoes.|One of the roses is red.|Look at the bunch of flowers.
+eight|There are eight trees.|I see eight stars.|The bird ate eight seeds.|It is eight o'clock.|Eight frogs sat down.|The castle has eight doors.|Count to eight.|We made eight daisy chains.|Eight swans swam by.|The dress has eight buttons.
+love|I love the garden.|The king and queen love their girl.|I love warm bread.|We love to sing.|Rapunzel and the bird love songs.|I love my purple dress.|They love the forest.|I love the stars.|We love Rapunzel.|I love spring.
+cover|Flowers will cover the hill.|Cover your eyes.|Ivy will cover the tower.|Cover the cake.|Cover Rapunzel with a blanket.|Moss is a green cover.|The book has a purple cover.|Cover your head with a hood.|Petals cover the path.|Cover the basket.
+after|We had milk after dancing.|After lunch, we played.|The deer ran after its mother.|After the storm, the sun came out.|The prince came after noon.|After dark, the owls woke.|Wash your hands after play.|Rapunzel went to bed after supper.|After the rain, we saw a rainbow.|I slept after the long day.
+every|Rapunzel sings every day.|The bird visits every morning.|Every window is shut.|Rapunzel greets every bird.|Every flower is different.|We dance every week.|Every frog is asleep.|The sun rises every day.|Every room has a lamp.|I see stars every night.
+mother|The mother hugs her baby.|Rapunzel's mother was a queen.|The mother bird sang.|My mother made bread.|The mother deer ran.|A mother bird sat on her nest.|Mother, look at the roses!|Where is your mother?|Her mother gave her a crown.|The mother smiled.
+father|The father reads a story.|Rapunzel's father was a king.|My father made a swing.|The father swan hissed.|Father, can we dance?|The father horse is big.|His father is kind.|Where is your father?|The father carried the basket.|My father likes the forest.`,
+sound:`a|The prince sat on a [mat].|Rapunzel has a [hat] and a [bag].|The bird had [jam] on a [map].
+e|Rapunzel has a [red] [pen].|The prince got [wet].|The [hen] is on the [bed].
+i|The [big] [pig] can [dig].|Rapunzel can [sit] on the [lid].|The prince can [win] a [pin].
+o|The [dog] is [hot].|The prince got a [pot] on the [log].|Rapunzel sat on [top] of the [log].
+u|The [sun] is up.|The prince can [run] in the [mud].|Rapunzel has a [bun] in a [cup].
+b|The prince saw a [big] [bug].|The bird sat in a [tub].|Rapunzel is in [bed].
+d|The [dog] can [dig].|The prince got [mud] on his [red] hat.|Rapunzel [filled] a cup.
+f|Rapunzel had [fun] in the [fog].|The brush [fell] [off] the [cliff].|The bird saw a [puff] of mist.
+g|Rapunzel got a [big] [egg].|The [dog] has a [bag].|The prince [got] [gum].
+h|Rapunzel has a [hat].|The [hen] is [hot].|The bird [hid] in the [hut].
+j|Rapunzel had [jam] in a [jug].|The prince will [jog] to the [bridge].|Rapunzel sat on the [edge] of the bed.
+k|The [duck] sat on a [rock].|The prince got a red [sock].|The man had a [cup] on his [back] step.
+l|Rapunzel has a [doll].|The [bell] is on the [hill].|The prince sat on a [log].
+m|The prince has a [map].|Rapunzel can [hum].|The [lamb] has [mud] on it.
+n|Rapunzel has a [net].|Rapunzel can [knit] a hat.|The prince got a [nut].
+p|Rapunzel has a [pig] and a [pen].|The queen had a [pot] and a [cup].|The bird is on [top].
+r|Rapunzel has a [red] hat.|The prince can [run].|Rapunzel will [wrap] the [rod].
+s|Rapunzel had a red [dress].|The prince will [miss] the [sun].|The [moss] is [soft].
+t|The bird sat on [top] of the [tub].|Rapunzel has a [pet] [rat].|The prince [jumped] up.
+v|The prince has a [van].|The bird went to the [vet].|Rapunzel has a red [vest].
+w|[When] will the [wind] stop?|[Which] hat is [wet]?|Rapunzel got [wet] in the [wind].
+y|Rapunzel said [yes].|The prince got a [yam].|It is not night [yet].
+z|Rapunzel [has] a [zip] on [his] old bag.|The bug went [buzz].|The pop has a lot of [fizz].
+sh|Rapunzel had a red [shell].|The queen got a [fish] at the [shop].|The [ship] is in the fog.
+ch|Rapunzel can [catch] a [chip].|The prince had [lunch] in the hut.|The bird will [fetch] the red hat.
+th|The ribbon is [thin].|Rapunzel has a [thick] [cloth].|The [moth] fell with a [thud].
+dh|[This] is Rapunzel.|The bird sat [with] [them].|[Then] the prince ran up [that] hill.
+ng|Rapunzel can [sing] a [long] [song].|The queen had a [pink] [drink].|The [king] had a big [ring].
+zh|Rapunzel has a [beige] hat.|The rug is [beige].|The queen has red [rouge].
+ay|Rapunzel will [play] in the [rain].|The prince can [skate] on the [lake].|[They] had [cake] at the [gate].|The [sleigh] is [grey].|The queen can [wait] for the [train].
+ee|The [queen] sat by the [sea].|Rapunzel had a [dream] of [green] [trees].|The prince has wet [feet] in the [stream].|[We] can see a big [field].|[She] has the [key].
+ie|Birds can [fly] in the [night] [sky].|Rapunzel will [hide] by the [bright] [light].|The queen had a [pie] and a [kind] [smile].
+oa|The prince has a [cold] [nose].|Rapunzel had a [coat] in the [snow].|The king will [go] [home] in a [boat].|Rapunzel can [throw] a [stone].
+yoo|The king had a [huge] ice [cube].|The queen has a [few] [new] hats.|The prince had a [cute] [mule].
+oo|Rapunzel can see the [moon] from the [room].|The bird [flew] in the [blue] sky.|The [crew] [grew] a lot of [food].
+uu|Rapunzel can [look] at a [book].|The prince [could] [push] the cart.|The queen can [cook] a [good] meal.
+ow|A bird sat on a [cloud] over the [town].|The [crown] fell [down].|Rapunzel can [count] to ten.
+oy|The [boy] had a [toy] [coin].|Rapunzel can [point] at the [soil].|The bird has [joy] in the sun.
+ar|Rapunzel can see a [star] in the [dark].|The king will [park] the [cart].|The prince has a red [scarf].|The queen had a [calm] [bath].|The king and queen [laugh] in the [dark].
+air|Rapunzel sat on a [chair].|She has [fair] [hair].|The [bear] will [share] a [pear].|[Where] is the [stair]?
+ear|The [deer] is [near] the tower.|Rapunzel can [hear] a [cheer].|The prince is [here] on the [pier].
+or|Rapunzel can [draw] with [chalk].|The prince will [walk] to the [shore].|The king had a [fork] and a [ball].|A [storm] [roars] at the [door].
+er|A [bird] sat on the [fern].|The [girl] had a [pearl].|Rapunzel will [learn] a new [word].
+ure|The prince is [sure] it is [pure] gold.|The king went on a [tour].|The [cure] is a hot drink.
+Lsh|Her braid is in [motion].|The prince has a [mission].|Rapunzel has a [special] brush.
+Lzh|Rapunzel found a [treasure].|The prince has a [vision] of summer.|It was a [pleasure] to see Rapunzel.
+Lz|Rapunzel can play the [xylophone].|The bird likes the [xylophone].
+Ly|The queen had an [onion].|Rapunzel saw a [million] stars.
+Lay|The king had [bacon] and eggs.|The [baby] has a [paper] hat.
+Lee|The [baby] is [happy].|The frog is [funny].|Rapunzel will [receive] a gift.|The bird can see the [ceiling].
+Lyoo|Rapunzel can sing to [music].|The queen read the [menu].|The prince is a [human].
+Lear|Rapunzel can see her face in the [mirror].|The queen has a [mirror].
+Ler|The horse has a red [collar].|The prince found a [dollar].|The [polar] bear is white.`},
+bramble:{tricky:`I|I am Pooh.|I can hum.|I see Piglet.|I like honey.|Can I come?|I am hungry.|I have a pot.|I made a song.|I can see the wood.|I will hug Eeyore.
+the|Pooh sat by the tree.|The honey is sweet.|Piglet got the basket.|Eeyore ate the grass.|The wood is quiet.|Rabbit shut the gate.|The bees are busy.|Pooh fed the ducks.|The stream is cool.|The sun is warm.
+he|He is a bear.|He has a round tummy.|Tigger is fast, and he can bounce.|He likes honey.|Pooh said he is hungry.|He can hum.|Is he in the wood?|He ate a muffin.|He sat on a log.|He waved at Piglet.
+she|She can bake.|She has a blue hat.|Kanga said she is happy.|She ran to the stream.|She can jump.|She has a big pocket.|She hugs Roo.|Is she at home?|She made a cake.|She sat by the tree.
+me|Pooh can see me.|Piglet waved at me.|Give me a hug.|Roo ran to me.|Eeyore sat with me.|Can you help me?|Come with me.|It is me, Pooh!|Rabbit gave me a carrot.|Hum with me.
+we|We can play.|We made a den.|We like the wood.|We ran up the hill.|Can we come?|We are on the bridge.|We had honey.|We saw an owl.|We sat on the log.|We will go home.
+be|It will be sunny.|Piglet will be happy.|Can I be your friend?|It will be fun.|Be kind to Eeyore.|Be careful on the bridge.|Pooh will be at home.|Be quick!|The cake will be ready.|We will be home soon.
+was|Pooh was in the wood.|It was windy.|Owl was in his tree.|Tigger was bouncy.|The pot was empty.|Piglet was happy.|It was a long walk.|The stream was fast.|Eeyore was tired.|The grass was soft.
+to|Pooh ran to the tree.|Piglet went to see Pooh.|Give a carrot to Rabbit.|Tigger likes to bounce.|Eeyore went to the stream.|Come to tea.|I want to play.|Pooh hummed to Piglet.|We went to the bridge.|Wave to Christopher Robin.
+do|Tigger can do a big bounce.|What can I do?|Do you like honey?|I do not like the rain.|Do it again!|What did Pooh do?|We can do it.|Do not slip on the rocks.|Piglet will do his best.|How do you bounce?
+are|Pooh and Piglet are friends.|You are kind.|We are ready.|The leaves are green.|Where are you?|The bees are small.|They are on the bridge.|Are you happy?|Bluebells are pretty.|The rabbits are fast.
+all|We all like Pooh.|It is all sticky.|All the leaves are down.|Pooh ate it all.|We all ran.|All of us can play.|Is that all?|All the pots are full.|The honey is all over his paw.|We all sat by the fire.
+you|Can you see Eeyore?|You are my friend.|Thank you, Pooh.|You can bounce.|Are you hungry?|I see you.|You made a den!|Will you come?|You have a red balloon.|Piglet likes you.
+your|Is this your pot?|Put on your scarf.|Your paws are sticky.|Hold your balloon.|Where is your house?|Your ears are long.|Wave your paw.|Is that your stick?|Your den is snug.|Tell me your name.
+come|Come and play in the wood.|Come to my house.|Will Tigger come home?|Come with me.|Piglet, come here!|Come and see the stream.|The stars come out at night.|Can Roo come too?|Come and get some honey.|Spring will come soon.
+some|Pooh had some honey.|We had some tea.|Eeyore wants some grass.|Here is some cake.|Some trees are tall.|Give me some string.|Some bees are asleep.|I have some acorns.|Can I have some jam?|Some leaves fell.
+said|Pooh said hello.|Piglet said, "Hi!"|Owl said it is late.|Rabbit said yes.|Eeyore said nothing.|Roo said thank you.|Kanga said good night.|Tigger said he is bouncy.|Owl said, "Come in."|Pooh said, "Let us go."|Who said that?
+here|Pooh is here.|Come here, Piglet.|Here is your hat.|Sit here.|Is Eeyore here?|Here is the bridge.|It is quiet here.|Here comes Tigger.|Put the pot here.|Here is a stick.
+there|The bridge is over there.|There is honey in the tree.|Is there a bee?|Look over there!|There are two ducks.|Piglet is there.|There is a stream.|Go over there.|There was a big wind.|Is Pooh there?
+they|They went up the hill.|They are friends.|They like to play.|They had tea.|Can they see us?|They ran to the stream.|They see Eeyore.|They are happy.|They made a den.|They sat on the log.
+go|Let us go and play.|Go to the bridge.|Tigger can go fast.|Where did Pooh go?|Go up the hill.|We go home.|Can I go too?|Go, Tigger, go!|The stick can go under the bridge.|Go and get Rabbit.
+no|There is no honey.|No, thank you.|Piglet has no coat.|There is no rain today.|No one is home.|Rabbit said no.|There is no wind in the den.|No bouncing on the bed.|I have no string.|No, Tigger!
+so|It is so windy.|Piglet is so happy.|The moss is so soft.|Tigger is so fast.|Kanga is so kind.|The tree is so tall.|I am so sleepy.|It is so quiet.|Pooh walked so far.|The twig is so thin.
+my|This is my pot.|My tummy is round.|Where is my honey?|My paws are sticky.|Piglet is my friend.|This is my house.|My balloon is red.|I love my wood.|My feet are wet.|Look at my den.
+one|Pooh has one pot left.|One bee is asleep.|I see one duck.|Eeyore ate one thistle.|Pick one stick.|One leaf fell.|There is one bridge.|Only one is left.|One, two, three, bounce!|I have one mitten.
+by|Pooh sat by the tree.|Piglet stood by the gate.|The house is by the stream.|Tigger ran by me.|Sit by me.|The pot is by the door.|The ducks sat by the rocks.|A bee flew by.|Eeyore waited by the bridge.|We walked by the pond.
+only|It is only the wind.|The pot has only a little honey.|Only Tigger can bounce so high.|I have only two acorns.|It is only a little rain.|Only one duck is awake.|Pooh ate only one pot.|It is only me!|Only the moon is out.|We have only a short walk.
+old|The bridge is old.|The oak is very old.|This is an old gate.|My pot is old.|How old is Roo?|The old tree is tall.|Owl has an old clock.|The house is old.|An old donkey sat there.|My boots are old.
+like|I like honey.|I like acorns.|Do you like to hum?|We like the wood.|Pooh and Piglet like to play.|I like my red balloon.|It looks like a bee.|Would you like some cake?|They like the stream.|I like the blue sky.
+have|I have a honey pot.|We have a picnic.|Do you have a stick?|Pooh and Piglet have fun.|I have an acorn.|Can I have some tea?|We have to go home.|You have honey on your nose.|They have a snug den.|I have cold feet.
+live|Bees live in the tree.|Where do you live?|Kanga and Roo live by the sand pit.|Fish live in the stream.|I live in the wood.|Owls live in trees.|We live near the bridge.|Rabbits live in holes.|Where do the bees live?|Pooh and Piglet live in the wood.
+give|Give Eeyore a hug.|Give me your paw.|I will give you my acorn.|Can you give Pooh the pot?|Give the ducks some bread.|Kanga will give Roo a bath.|Give it to me.|Give Owl the letter.|Please give me some honey.|I give my friend a balloon.
+little|Piglet is very little.|A little leaf fell.|I am a little hungry.|The ducklings are little.|Pooh ate a little something.|Roo has a little scarf.|It is a little windy.|A little bird sang.|Piglet made a little song.|Wait a little bit.
+down|Pooh slid down the branch.|Sit down by the fire.|The rain came down.|Look down!|Eeyore lay down.|Tigger fell down.|Go down the path.|The stick went down the stream.|Put the pot down.|Piglet came down the hill.
+what|What is in the pot?|What is your name?|What a big bounce!|What did Pooh see?|What is that?|What can we do?|What a windy day!|What does Tigger want?|What is under the leaf?|What time is it?
+when|When will the rain stop?|When can we play?|When is Piglet coming?|Pooh smiles when he sees honey.|When will spring come?|Tigger bounces when he is happy.|When can we go home?|I am happy when Pooh hums.|When did the leaves fall?|When is tea?
+why|Why is Pooh so happy?|Why is it so windy?|Why is the pot empty?|Why did Rabbit run?|Why are you sad?|Why is the sky grey?|Why did Owl go?|Why is honey sweet?|Why are the bees buzzing?|Why not?
+where|Where is Piglet?|Where is my pot?|Where did Tigger go?|Where is the bridge?|Where are the bees?|Where do you live?|Where is Eeyore?|Where is the stick?|Where can we play?|Where are my mittens?
+who|Who made the cake?|Who is at the door?|Who is that?|Who can bounce?|Who ate the honey?|Who has a red balloon?|Who is hungry?|Who is your friend?|Who wants tea?|Who lives in the tree?
+which|Which pot is full?|Which stick is yours?|Which way is the bridge?|Which duck is asleep?|Which carrot is for Rabbit?|Which scarf do you like?|Which path is safe?|Which tree is the tallest?|Which mitten is lost?|Which one is Roo?
+any|Is there any honey left?|Do you have any acorns?|Is there any tea?|I do not have any string.|Are there any bees?|Has Eeyore had any lunch?|Is there any cake?|Can you see any ducks?|I do not see any clouds.|Did Piglet find any acorns?
+many|There are many bees.|How many ducks are there?|Pooh ate many muffins.|There are many trees.|Many stars are out.|How many pots do we have?|Rabbit has many friends.|Many birds flew by.|There are many paths in the wood.|How many sticks are there?
+more|Pooh wants more honey.|Can I have more tea?|We need more string.|Roo wants more jumps.|Bounce one more time.|There is more cake.|I want more jam.|Find more sticks, Piglet.|More leaves fell.|Tell me more.
+before|Put on a scarf before you go out.|Eat before you play.|Piglet was up before Pooh.|Wash your paws before lunch.|Eeyore ran home before the storm.|Look before you bounce.|I had milk before bed.|Before the rain came, it was warm.|Say goodbye before you go.|Before night came, we went home.
+other|Pooh lost his other mitten.|Where is my other boot?|The other duck is asleep.|Owl is on the other side.|Hold the other end.|The other pot is full.|We help each other.|Try the other path.|The other tree is taller.|Roo found the other sock.
+were|Pooh and Piglet were on the bridge.|We were hungry.|They were on the hill.|You were brave.|The bees were asleep.|We were humming.|The pots were full.|Were you at the stream?|The leaves were brown.|The rabbits were tired.
+because|Pooh is happy because he has honey.|Piglet ran because he saw a bee.|I have a scarf because it is cold.|The stick floated because it was light.|Eeyore smiled because we came.|We went home because it was late.|Tigger is tired because he bounced all day.|I wear mittens because my paws are cold.|The ducks slept because it was night.|Roo has a balloon because he likes it.
+want|I want a warm drink.|I want some honey.|Do you want some cake?|We want to play.|Pooh and Piglet want to walk.|I want my balloon.|They want more acorns.|Do you want a hug?|I want to see the stream.|We want to go home.
+saw|Pooh saw a bee.|I saw an owl.|Piglet saw the sun.|We saw the bridge.|Roo saw Kanga.|Eeyore saw a thistle.|I saw a frog.|They saw a big storm.|We saw stars.|Who saw my pot?
+put|Put on your scarf.|Put the pot here.|Piglet put on his coat.|Put the acorn in the bag.|I put my boots on.|Put honey in the pot.|Kanga put on her hat.|Put the cup down.|Pooh put jam on his bread.|Put your mittens on.
+could|Eeyore could not find his tail.|Could you help me?|Tigger could bounce high.|I could see the wood.|We could play all day.|Could I have some honey?|Piglet could not sleep.|Owl could not see.|Rabbit could dig fast.|Could we go home?
+should|We should go home.|You should wear a coat.|Should I bounce?|Eeyore should eat.|We should help Piglet.|You should be careful on the rocks.|Should we go up the hill?|Roo should rest.|We should be kind.|What should we do?
+would|Would you like a hug?|Pooh would like some honey.|I would like to walk.|Would you help me?|Piglet would like a balloon.|It would be fun.|Would you like tea?|Roo would like to play.|Who would like a picnic?|I would go with you.
+right|Turn right at the big oak.|You are right!|Is this the right way?|Hold it in your right paw.|The house is on the right.|That is right, Pooh.|Put on your right boot.|Tigger ran right up the hill.|Go right home.|Is that right?
+two|Eeyore has two long ears.|I see two ducks.|Pooh ate two muffins.|Pooh and Piglet are two friends.|I have two acorns.|There are two sticks.|Two birds sang.|Wait two minutes.|Two stars are out.|We made two dens.
+four|Eeyore has four legs.|I see four trees.|There are four pots.|I have four sticks.|Four ducks sat on a log.|It is four o'clock.|Four bees flew by.|We made four muffins.|The bridge has four posts.|Count to four.
+goes|The stream goes fast.|Pooh goes up the tree.|Piglet goes to tea.|Roo goes swimming.|Honey goes on the bread.|The wind goes whoosh.|Rabbit goes into his hole.|Owl goes to sleep.|Eeyore goes home.|Up it goes!
+does|Does Tigger like honey?|What does Eeyore want?|Pooh does a little dance.|Does Roo swim?|Where does Owl live?|Does the bear sleep?|How does Tigger bounce?|Roo does a trick.|Does it rain today?|Who does Kanga hug?
+made|Kanga made a cake.|We made a den.|Rabbit made soup.|Pooh made a song.|I made a paper boat.|Who made this?|Roo made a friend.|The bees made honey.|Piglet made it better.|Tigger made a mess.
+their|They put on their scarves.|The ducks sat on their nest.|Kanga and Roo hug their friend.|The birds are in their nest.|They love their wood.|Pooh and Piglet ate their lunch.|The rabbits lost their carrots.|They took their sticks.|The bees flew to their home.|They waved their paws.
+once|Once there was a little bear.|Pooh swam once.|Do it once more.|Once upon a time, a pig sang.|I saw a fox once.|Pooh ate it all at once.|Once a year, we have a big picnic.|Owl went there once.|Once the sun came out, we played.|Ring the bell once.
+upon|Pooh sat upon a log.|Once upon a time, there was a wood.|Sunlight fell upon the hill.|A bird sat upon the gate.|The hat sat upon his head.|Upon the hill was a tree.|The frog sat upon a stone.|Dew lay upon the grass.|Leaves fell upon Piglet.|Upon the bridge, we sat down.
+always|Kanga is always kind.|Tigger is always bouncy.|It is always quiet here.|Pooh always wants honey.|Piglet always helps.|We always picnic on Sunday.|The birds always sing.|I always wear a scarf.|Rabbit always has a plan.|Friends always help.
+also|Piglet also likes honey.|I also have a pot.|Roo can also jump.|Eeyore is also here.|Pooh also made a boat.|We also had tea.|The bees are also small.|Owl also reads.|I also want a hug.|It is also windy.
+of|Pooh had a pot of honey.|Rabbit has a bag of carrots.|The den is made of sticks.|We are at the top of the hill.|A lot of leaves fell.|Some of the bees sleep.|Pooh is a friend of Piglet.|I have a pair of mittens.|One of the pots is full.|Look at the basket of acorns.
+eight|There are eight trees.|I see eight ducks.|Pooh ate eight muffins.|It is eight o'clock.|Eight bees flew around.|The wood has eight paths.|Count to eight.|We made eight paper boats.|Eight birds flew by.|My coat has eight buttons.
+love|I love the wood.|Kanga and Roo love each other.|I love honey.|We love to play.|Pooh and Piglet love hugs.|I love my friend.|They love the stream.|I love the stars.|We love Eeyore.|I love spring.
+cover|Leaves will cover the path.|Cover your ears.|Cover the pot with a lid.|Cover the cake.|Cover Roo with a blanket.|Moss is a soft cover.|The book has a green cover.|Cover your nose with a scarf.|Grass will cover the hill.|Cover the basket.
+after|We had tea after playing.|After lunch, we napped.|Roo ran after Tigger.|After the storm, the sun came out.|Owl came after Rabbit.|After dark, the owls woke.|Wash your paws after play.|Piglet went home after the party.|After the rain, we saw a rainbow.|I slept after the long walk.
+every|Pooh hums every day.|Eeyore eats thistles every day.|Every tree is green.|Piglet greets every duck.|Every leaf is different.|We picnic every week.|Every bee is busy.|Tigger bounces every morning.|Every house has a door.|I see stars every night.
+mother|The mother hugs her baby.|Roo's mother is Kanga.|The mother duck quacked.|My mother made jam.|The mother rabbit hopped.|A mother bird sat on her nest.|Mother, look at the bees!|Where is your mother?|His mother gave him a scarf.|The mother smiled.
+father|The father reads a story.|The boy's father was proud.|My father made a boat.|The father duck swam.|Father, can we play?|The father deer is big.|His father is kind.|Where is your father?|The father carried the basket.|My father likes the wood.`,
+sound:`a|Pooh sat on a [mat].|Piglet has a [hat] and a [bag].|Owl had [jam] on a [map].
+e|Roo has a [red] [pen].|Tigger got [wet].|The [hen] is on the [bed].
+i|The [big] [pig] can [dig].|Roo can [sit] on the [lid].|Piglet can [win] a [pin].
+o|The [dog] is [hot].|Tigger got a [pot] on the [log].|Pooh sat on [top] of the [log].
+u|The [sun] is up.|Roo can [run] in the [mud].|Pooh has a [bun] in a [cup].
+b|Piglet saw a [big] [bug].|Roo sat in a [tub].|Pooh is in [bed].
+d|The [dog] can [dig].|Tigger got [mud] on his [red] hat.|Pooh [filled] a cup.
+f|Pooh had [fun] in the [fog].|The pot [fell] [off] the [cliff].|Owl saw a [puff] of mist.
+g|Kanga got a [big] [egg].|The [dog] has a [bag].|Roo [got] [gum].
+h|Owl has a [hat].|The [hen] is [hot].|Piglet [hid] in the [hut].
+j|Pooh had [jam] in a [jug].|Rabbit will [jog] to the [bridge].|Roo sat on the [edge] of the bed.
+k|The [duck] sat on a [rock].|Eeyore got a red [sock].|Tigger had a [cup] on his [back].
+l|Roo has a [doll].|The [bell] is on the [hill].|Eeyore sat on a [log].
+m|Owl has a [map].|Pooh can [hum].|The [lamb] has [mud] on it.
+n|Roo has a [net].|Kanga can [knit] a hat.|Piglet got a [nut].
+p|Piglet has a [pig] and a [pen].|Kanga had a [pot] and a [cup].|Tigger is on [top].
+r|Roo has a [red] hat.|Rabbit can [run].|Kanga will [wrap] the [rod].
+s|Kanga had a red [dress].|Pooh will [miss] the [sun].|The [moss] is [soft].
+t|Pooh sat on [top] of the [tub].|Roo has a [pet] [rat].|Tigger [jumped] up.
+v|Rabbit has a [van].|Piglet went to the [vet].|Owl has a red [vest].
+w|[When] will the [wind] stop?|[Which] hat is [wet]?|Piglet got [wet] in the [wind].
+y|Pooh said [yes].|Eeyore got a [yam].|It is not night [yet].
+z|Roo [has] a [zip] on [his] coat.|The bee went [buzz].|The pop has a lot of [fizz].
+sh|Roo had a red [shell].|Kanga got a [fish] at the [shop].|The [ship] is in the fog.
+ch|Roo can [catch] a [chip].|Pooh had [lunch] in the hut.|Tigger will [fetch] the red hat.
+th|Piglet is [thin].|Kanga has a [thick] [cloth].|The [moth] fell with a [thud].
+dh|[This] is Pooh.|Piglet sat [with] [them].|[Then] Tigger ran up [that] hill.
+ng|Pooh can [sing] a [long] [song].|Roo had a [pink] [drink].|The [king] had a big [ring].
+zh|Owl has a [beige] hat.|The rug is [beige].|Kanga has red [rouge].
+ay|Roo will [play] in the [rain].|Pooh can [skate] on the [lake].|[They] had [cake] at the [gate].|The [sleigh] is [grey].|Eeyore can [wait] for the [train].
+ee|The [queen] sat by the [sea].|Pooh had a [dream] of [green] [trees].|Piglet has wet [feet] in the [stream].|[We] can see a big [field].|[She] has the [key].
+ie|Owl can [fly] in the [night] [sky].|Piglet will [hide] by the [bright] [light].|Kanga had a [pie] and a [kind] [smile].
+oa|Eeyore has a [cold] [nose].|Roo had a [coat] in the [snow].|Pooh will [go] [home] in a [boat].|Tigger can [throw] a [stone].
+yoo|Pooh had a [huge] ice [cube].|Owl has a [few] [new] hats.|Roo had a [cute] [mule].
+oo|Pooh can see the [moon] from the [room].|Owl [flew] in the [blue] sky.|The [crew] [grew] a lot of [food].
+uu|Owl can [look] at a [book].|Pooh [could] [push] the cart.|Rabbit can [cook] a [good] meal.
+ow|A bird sat on a [cloud] over the [town].|The [crown] fell [down].|Roo can [count] to ten.
+oy|The [boy] had a [toy] [coin].|Rabbit can [point] at the [soil].|Tigger has [joy] in the sun.
+ar|Pooh can see a [star] in the [dark].|Rabbit will [park] the [cart].|Piglet has a red [scarf].|Eeyore had a [calm] [bath].|Kanga and Roo [laugh] in the [dark].
+air|Owl sat on a [chair].|Rabbit has [fair] [hair].|The [bear] will [share] a [pear].|[Where] is the [stair]?
+ear|The [deer] is [near] the pond.|Pooh can [hear] a [cheer].|Roo is [here] on the [pier].
+or|Roo can [draw] with [chalk].|Pooh will [walk] to the [shore].|Tigger had a [fork] and a [ball].|A [storm] [roars] at the [door].
+er|A [bird] sat on the [fern].|The [girl] had a [pearl].|Roo will [learn] a new [word].
+ure|Pooh is [sure] it is [pure] honey.|Owl went on a [tour].|The [cure] is a hot drink.
+Lsh|Tigger is in [motion] all day.|Pooh has a [mission].|Piglet has a [special] hat.
+Lzh|Pooh found a [treasure].|Eeyore has a [vision] of summer.|It was a [pleasure] to see Owl.
+Lz|Roo can play the [xylophone].|Tigger likes the [xylophone].
+Ly|Rabbit had an [onion].|Pooh saw a [million] bees.
+Lay|Kanga had [bacon] and eggs.|The [baby] has a [paper] hat.
+Lee|The [baby] is [happy].|Tigger is [funny].|Piglet will [receive] a gift.|Roo can see the [ceiling].
+Lyoo|Pooh can hum to [music].|Rabbit read the [menu].|Christopher Robin is a [human].
+Lear|Pooh can see his face in the [mirror].|Kanga has a [mirror].
+Ler|Eeyore has a red [collar].|Piglet found a [dollar].|The [polar] bear is white.`},
+};
+TRICKY.forEach(t=>t.winter=t.s);
+let themeSounds=null;
+function useSentences(k){
+  const set=THEME_TEXT[k], rows=str=>Object.fromEntries(str.split('\n').map(l=>{const [id,...v]=l.split('|'); return [id,v];}));
+  const words=set&&rows(set.tricky);
+  TRICKY.forEach(t=>t.s=words?.[t.w]||t.winter);
+  themeSounds=set?rows(set.sound):null;
+}
+const sentencesFor = id => themeSounds?.[id] || SENTENCES[id];
+
 // ---------- Themes ----------
 // Each theme has its own header and footer art (drawn 1440 x 220, like the winter scene), an icon and a reward badge.
 const TKEY='snowflake-theme';
@@ -777,6 +1293,7 @@ let theme='snowflake';
 try{ const t=localStorage.getItem(TKEY); if(THEMES[t]) theme=t; }catch(e){}
 function setTheme(t){
   theme=THEMES[t]?t:'snowflake';
+  useSentences(theme);
   if(theme==='snowflake') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=theme;
   document.title=THEMES[theme].name;
   try{ localStorage.setItem(TKEY,theme); }catch(e){}
@@ -964,11 +1481,11 @@ function readPanel(s){
     <p style="margin:0">Read ${need} words in Blend first, then sentences open here.</p>
     <span class="counter">${have} of ${need} read</span>
     <button class="btn" data-a="tab" data-t="blend">Go to Blend</button></div>`;
-  const list=SENTENCES[s.id]; const i=S.read % list.length; const sent=list[i];
+  const list=sentencesFor(s.id); const i=S.read % list.length; const sent=list[i];
   const words=sent.split(' ').map(tok=>{
     const tgt=tok.startsWith('['); const clean=tok.replace(/[\[\]]/g,'');
     const bare=clean.replace(/[.,?!]/g,''); const lower=bare.toLowerCase();
-    const cls= tgt?'t': NAMES.has(lower)?'n': SIGHT.has(lower)?'s':'';
+    const cls= tgt?'t': (NAMES.has(lower)||THEME_NAMES.has(bare))?'n': SIGHT.has(lower)?'s':'';
     return `<span class="w ${cls}">${esc(clean)}</span>`;
   }).join('');
   const done=P.sentences[s.id+':'+i]||0;
@@ -1045,7 +1562,7 @@ function adultView(){
   return page('lilac', `<div class="adult fade">
     <p class="stagehead" style="margin-top:0">Theme</p>
     <div class="themes">${Object.entries(THEMES).map(([k,v])=>`<button class="btn" data-a="theme" data-t="${k}" aria-pressed="${theme===k}">${v.name}</button>`).join('')}</div>
-    <p class="small">A theme changes the colours and pictures only. Progress stays the same.</p>
+    <p class="small">A theme changes the colours, pictures and practice sentences. Progress stays the same.</p>
     <p class="small">A word counts as learnt after the child reads it 3 times (tap “I read it” in Blend). Progress is saved on this device only.</p>
     <div class="small">How the 44 sounds are set out for British English:
       <ul>
@@ -2283,7 +2800,7 @@ app.addEventListener('click', e=>{
       break; }
     case 'spellundo': S.spell.bank.forEach(x=>x.used=false); S.spell.placed=[]; S.spell.wrong=null; break;
     case 'nextspell': newSpell(s); break;
-    case 'lineok': { const k=s.id+':'+(S.read%SENTENCES[s.id].length); P.sentences[k]=(P.sentences[k]||0)+1; save(); S.read++; break; }
+    case 'lineok': { const k=s.id+':'+(S.read%sentencesFor(s.id).length); P.sentences[k]=(P.sentences[k]||0)+1; save(); S.read++; break; }
     case 'theme': setTheme(b.dataset.t); break;
     case 'topen': S.view='tricky'; S.tset=+b.dataset.set; S.ttab='read'; S.tpos=0; S.tsp=null; break;
     case 'tmove': S.tset=Math.max(0,Math.min(TRICKY.length-1,S.tset+(+b.dataset.d))); S.tpos=0; S.tsp=null; break;
