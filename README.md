@@ -21,6 +21,17 @@ Four tabs at the top, hidden during a lesson:
 
 Back buttons go back one word or sentence.
 
+**Settings**: a button at the top of each tab, to change the child's name and age. Both stay on the device (`snowflake-child-v1`).
+
+## Onboarding and reading check
+
+A first visit asks the grown-up two questions, lets the child pick a theme, then runs a short reading check that suggests a starting lesson. Devices that already have progress skip this. **Assess my child** on Today and Progress runs the check again at any time, starting from the child's current part.
+
+- The games are in `CHECKS`, in lesson order. Each item is tied to the lesson that teaches it. A word game needs 4 of 5 and ends after 2 misses.
+- The suggested lesson is the one that teaches the first thing missed. Pass marks are our own judgement, not a validated test.
+- Moving to the suggested lesson never removes lessons already done. Earlier lessons not done are marked Checked.
+- Do not use a "New words check" word in `CHECKS`. Those must stay unseen until their lesson.
+
 **Trace words**: the child reads a word, traces it, then reads it again. There is one set per lesson, using only sounds already taught.
 
 ## Themes

@@ -322,6 +322,41 @@ html .tone-pink .topnav button[aria-current],html[data-theme] .tone-pink .topnav
   .scard:hover{background:var(--blue-deep)}
   .scard.tset:hover{background:var(--pink-deep)}
 }
+/* Onboarding, reading check and Settings */
+.ob{max-width:640px}
+.ob>.btn{width:100%}
+.ob>.peek{align-self:center}
+.ob .sky .row,.ob-nav{flex-wrap:nowrap;gap:8px}
+.kicker{font-weight:700;color:var(--ink-soft);margin-bottom:-14px}
+.ob-h{font-size:1.75rem;line-height:1.25;font-weight:700;text-wrap:balance}
+.ob-card{background:var(--surface);border-radius:22px;padding:18px 20px;box-shadow:0 0 0 2px var(--blue);display:flex;flex-direction:column;gap:12px}
+.ob-card ul{padding-left:22px;list-style:disc;display:flex;flex-direction:column;gap:4px}
+.ob-settings{max-width:640px;gap:20px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field input{font:inherit;font-size:1.25rem;color:var(--ink);background:var(--surface);border:2px solid var(--blue-edge);border-radius:16px;min-height:56px;padding:8px 16px;width:100%}
+.field input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.opt{display:block;width:100%;min-height:56px;padding:12px 18px;border-radius:18px;text-align:left;background:var(--surface);box-shadow:0 0 0 2px var(--blue-edge)}
+.opt b{display:block;font-size:1.1rem}
+.opt[aria-pressed="true"]{background:var(--blue-deep);color:var(--on-deep,var(--ink));box-shadow:0 0 0 2px var(--blue-deep-edge),0 4px 0 2px var(--blue-deep-edge)}
+.assess{position:relative;padding-right:48px}
+.assess::after{content:"›";position:absolute;right:20px;top:50%;transform:translateY(-55%);font-size:2rem;font-weight:700;line-height:1}
+.ob-opts{display:flex;flex-direction:column;gap:14px}
+.ages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ages .opt,.ob-grid .opt{text-align:center;font-weight:700;padding:8px 2px}
+.ages .opt{font-size:1.25rem}
+.ob-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+.ob-grid .opt{font-size:2rem;line-height:1.2;min-height:64px}
+.ob-grid.words{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ob-word{font-size:clamp(3rem,17vw,5.5rem);font-weight:700;line-height:1.2;padding:24px 0}
+.ob-word.listen{font-size:clamp(1.9rem,9vw,3rem)}
+.ob .score{max-width:none}
+.themes.ob-themes{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ob-themes .tpic .scene,.ob-themes .tpic .scene.tall{height:76px}
+.ob-themes .tpic .scene>svg,.ob-themes .tpic .scene.tall>svg{height:76px;width:498px}
+.ob-themes .tname{justify-content:center;padding:10px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--pink);border-radius:12px;padding:8px 14px}
+button.chip{min-height:44px}
 /* ---------- Themes. Snowflake is the base look above; each other theme only changes what it must. ---------- */
 .got{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
 .got .flakes{margin:0;padding:0}
@@ -1955,7 +1990,7 @@ function render(){
   S.root=TAB_OF[S.view]||S.root;
   const next=document.createElement('template');
   next.innerHTML = S.view==='home' ? homeView() : S.view==='sound' ? soundView() : S.view==='tricky' ? trickyView()
-    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='drule' ? dRuleView() : S.view==='dtrace' ? dTraceView() : S.view==='whub' ? wHubView() : S.view==='wtrace' ? wTraceView() : S.view==='themes' ? themesView() : adultView();
+    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='drule' ? dRuleView() : S.view==='dtrace' ? dTraceView() : S.view==='whub' ? wHubView() : S.view==='wtrace' ? wTraceView() : S.view==='themes' ? themesView() : S.view==='check' && C ? checkView() : S.view==='settings' ? settingsView() : adultView();
   patch(app, next.content);
 }
 // Change only what differs, so a tap keeps keyboard focus and does not replay the fade.
@@ -1977,7 +2012,7 @@ function patch(from, to){
 function page(tone, body, back){
   const root=!!ROOT_BACK[S.view], home=root||S.view==='whub'; back=back||ROOT_BACK[S.root];
   return `<div class="page tone-${tone} ${home?'home':''}" data-key="${S.view}"><header class="sky"><div class="wrap"><h1>${THEMES[theme].name}</h1>
-    ${root ? '' : `<button class="pill-btn" data-a="${back[0]}">‹ ${back[1]}</button>`}</div>${S.view==='lesson'?'':topNav()}${themeScene(S.view==='home')}</header>
+    ${root ? '<button class="pill-btn" data-a="settings">Settings</button>' : `<button class="pill-btn" data-a="${back[0]}">‹ ${back[1]}</button>`}</div>${S.view==='lesson'?'':topNav()}${themeScene(S.view==='home')}</header>
     <main class="wrap">${body}</main>${themeDrifts()}</div>`;
 }
 function flakes(frac,all){
@@ -2210,6 +2245,7 @@ function adultView(){
     <div class="arow"><div class="top"><span>Lessons done</span><span class="counter">${lessonsDone()} / ${LESSONS.length}</span></div>
       <div class="bar"><i style="width:${Math.round(lessonsDone()/LESSONS.length*100)}%"></i></div>
       <div class="row" style="justify-content:flex-start"><button class="btn soft" data-a="d-grown">Lesson progress and sounds</button></div></div>
+    ${checkRow()}
     <p class="stagehead">Topics</p>
     <p class="small">A word counts as learnt after the child reads it 3 times (tap “I read it” in Blend). Progress is saved on this device only.</p>
     <div class="small">How the 44 sounds are set out for British English:
@@ -3025,12 +3061,13 @@ function dailyView(){
       ${open===p+1?`${chk?`<p class="rule">New words check: ${chk.right} of ${chk.of} words read correctly that had not been practised in these lessons.</p>`:''}
       <div class="grid">${ids.map(i=>{ const l=LESSONS[i], b=lessonBits(l); return `<button class="scard lesson" data-a="d-open" data-n="${i}">
         <span class="sp">Lesson ${i+1}</span><span class="${l.letters&&!l.letters.some(u=>DU[u])?'mid':'big'}">${esc(l.check?'Check':b.length?b.join(' '):l.tricky)}</span>
-        <span class="exw">${i<D.cur&&D.done[i]?'Done':D.done[i]?'Practise again':l.check?'New words':b.length?(l.tricky?'and “'+l.tricky+'”':'New'):'Tricky word'}</span></button>`; }).join('')}</div>`:''}</section>`; }).join('');
+        <span class="exw">${i<D.cur&&D.done[i]?'Done':D.done[i]?'Practise again':i<D.placed?'Checked':l.check?'New words':b.length?(l.tricky?'and “'+l.tricky+'”':'New'):'Tricky word'}</span></button>`; }).join('')}</div>`:''}</section>`; }).join('');
   return page('blue', `<div class="sound-head"><h2>Today</h2></div>
     <p class="intro">${LESSONS.length} short lessons for a child and a grown-up side by side, from the first letters to longer words and endings. Each one takes about 15 minutes and only uses spellings already taught.</p>
     <button class="scard next" data-a="d-open" data-n="${go.n}" style="grid-column:auto">${flake('star','class="next-flake"')}
       <span class="tag">${go.t}</span><span class="big">Lesson ${go.n+1}</span><span class="exw">${esc(lessonName(LESSONS[go.n]))}</span></button>
     ${lastCard()}
+    ${assessCard()}
     ${doneToday?`<p class="hint">You have done a lesson today. One a day is plenty, and tomorrow's practice will help it stick.</p>`:''}
     <div class="parts">${parts}</div>
     <p class="hint">Does your child already know some of these? Start at the first lesson with something they do not know.</p>
@@ -3470,7 +3507,7 @@ function dAct(a,b){
     case 'd-spelt': { const res=R.slips?'help':'got', key=it.l?null:'S:'+it.w; if(key) dGrade(key,res); R.pos++; R.over=false;
       if(R.pos>=R.q.length) dNextStep(); else dSpellItem(); break; }
     case 'd-anyway': D.cur=Math.max(D.cur,R.n+1); dSave(); S.view='daily'; S.dPart=null; break;
-    case 'd-reset': if(S.dArm){ D=dBlank(); R=null; dSave(); S.dArm=false; } else S.dArm=true; break;
+    case 'd-reset': if(S.dArm){ D=dBlank(); R=null; dSave(); OB.run=OB.last=null; oSave(); S.dArm=false; } else S.dArm=true; break;
   }
 }
 /** One tracing finished: count it, then small letter to capital to the sound question. */
@@ -3511,6 +3548,192 @@ const dragMove = e=>{ if(!drag||e.pointerId!==drag.id) return; if('slide' in dra
 addEventListener('pointermove',dragMove);
 for(const k of ['pointerup','pointercancel']) addEventListener(k,()=>{ drag=null; });
 
+// ---------- Child details, onboarding and the reading check ----------
+// Name and age stay on this device. OB.run is a check in progress, OB.last the latest result.
+const OKEY='snowflake-child-v1';
+let OB={name:'',age:null,seen:false,asked:false,run:null,last:null};
+try{ const raw=localStorage.getItem(OKEY); if(raw) OB=Object.assign(OB,JSON.parse(raw)); }catch(e){}
+const oSave = ()=>{ try{ localStorage.setItem(OKEY,JSON.stringify(OB)); }catch(e){} };
+const oWho = () => OB.name.trim()||'your child';
+const AGES=[[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7+']];
+// The games, in lesson order. need = how many right to move on. Each item is text:lesson that teaches it.
+// None of these words may be a "New words check" word, because those must stay unseen until their lesson.
+const oItems = t => t.split(' ').map(x=>{ const [w,n]=x.split(':'); return {t:w,n:+n}; });
+const CHECKS={
+  listen:{need:3,items:[['foot … ball','football'],['butter … fly','butterfly'],['h … a … t','hat'],['l … e … g','leg']].map(([t,a])=>({t,a,n:1})),can:'Joins sounds they hear into words',next:'Joining sounds they hear into words'},
+  l1:{grid:1,need:6,items:oItems('a:1 t:1 s:2 p:3 i:4 n:6 c:7 o:8'),can:'Knows the first letter sounds',next:'The first letter sounds'},
+  w1:{need:4,items:oItems('tap:3 sit:4 nap:6 can:7 pot:8'),can:'Blends sounds into words, such as tap and sit',next:'Blending sounds into short words'},
+  l2:{grid:1,need:15,items:oItems('m:11 d:12 h:13 e:14 g:15 r:16 k:17 l:18 u:19 b:20 f:21 w:22 j:23 v:24 y:25 x:26 z:27 qu:28'),can:'Knows most of the other letter sounds',next:'The rest of the letter sounds'},
+  w2:{need:4,items:oItems('pig:15 rod:16 hut:19 bat:20 wig:22'),can:'Reads short words, such as pig and hut',next:'Short words with any letter'},
+  w3:{need:4,items:oItems('quack:30 shed:34 lunch:35 cloth:36 spring:41'),can:'Reads letter teams and blends, such as shed and spring',next:'Letter teams and blends, such as sh, ch and ng'},
+  w4:{need:4,items:oItems('wave:50 shine:51 joke:52 tune:53 place:55'),can:'Reads magic e words, such as wave and shine',next:'Magic e, as in wave and shine'},
+  w5:{need:4,items:oItems('snail:59 cheek:60 bright:62 roast:63 proud:68'),can:'Reads vowel teams, such as snail and bright',next:'Vowel teams, such as ai, ee and igh'},
+  w6:{need:4,items:oItems('chart:72 thorn:73 twirl:74 lawn:78 stare:79'),can:'Reads r sounds, such as chart and stare',next:'R sounds, such as ar, or and ir'},
+  w7:{need:4,items:oItems('knit:83 numb:84 health:87 wand:88 fought:94'),can:'Reads rare spellings, such as knit and fought',next:'Rare spellings, such as kn, mb and ough'},
+  w8:{need:4,items:oItems('cactus:97 silver:100 kettle:101 lady:102 invention:108'),can:'Reads longer words, such as cactus and kettle',next:'Longer words with two or more beats'},
+  w9:{need:4,items:oItems('slipped:118 skating:119 stories:121 freshly:122 thankful:123'),can:'Reads words with endings, such as slipped and stories',next:'Word endings, such as -ed, -ing and -ly'},
+  tricky:{grid:1,need:0,items:oItems('the:5 to:13 was:16 you:17 are:21 my:23 said:25 they:32')},
+};
+const ALL_RIGHT=115;   // every game passed: start at the endings part
+const NOWS=[['none','Just starting','Likes stories, but doesn’t know letters yet','listen'],['letters','Knows some letters','Can say the sound of a few letters','l1'],['short','Reads short words','Such as cat, dog and sun','w2'],['books','Reads simple books','With a little help, or alone','w4']];
+const hasProgress = () => D.cur>0||!!D.run||Object.keys(D.done).length>0;
+const lessonNow = () => Math.min((D.run?D.run.n:D.cur)+1,LESSONS.length);
+/** Where a child already using the lessons begins the check. */
+const entryAt = n => n<11?'l1':n<30?'w2':'w'+(LESSONS[n-1].part);
+const cBlank = first => ({first,screen:first?'welcome':!OB.age?'child':hasProgress()?'ready':'now',now:null,from:hasProgress()?lessonNow():0,game:'listen',pos:0,missed:[],known:[],res:{},start:1,failed:null,stopped:false,paused:false,mood:null,health:null});
+let C=null, cHist=[];
+function cGo(p){ cHist.push(C); C={...C,...p}; if(p.screen||p.game) scrollTo(0,0); cKeep(); }
+/** Keep a started check, so a reload or a break can carry on. The hearing and eyesight answer is never stored. */
+function cKeep(){ const on=['play','pause','how','health','result'].includes(C.screen); OB.run=on?{...C,health:null,day:today()}:null; if(on) OB.seen=true; oSave(); }
+function cOpen(first){
+  cHist=[]; const r=OB.run;
+  C = r ? {...r,screen:r.screen==='pause'?'play':r.screen} : cBlank(first);
+  S.view='check'; scrollTo(0,0);
+}
+const cEnter = (game,more) => cGo({...more,screen:'play',game,pos:0,missed:[],known:[]});
+/** Record a finished game, then move up, move down or stop. */
+function cFinish(pass,missed){
+  const id=C.game, res={...C.res,[id]:{pass,missed}}, n=id[0]==='w'?+id[1]:0, first=k=>Math.min(999,...res[k].missed.map(x=>x.n));
+  const next = game => OB.age&&OB.age<=4&&!C.paused&&Object.keys(res).length===2 ? cGo({res,screen:'pause',paused:true,game,pos:0,missed:[],known:[]}) : cEnter(game,{res});
+  const end = (start,failed) => start>=30 ? cEnter('tricky',{res,start,failed}) : cAfter({res,start,failed});
+  if(id==='tricky') return cAfter({res});
+  if(id==='listen') return pass?next('l1'):end(1,id);
+  if(id==='l1') return pass?next('w1'):end(first(id),id);
+  if(id==='w1') return pass?next('l2'):end(first(id),id);
+  if(id==='l2') return res.w2?end(Math.min(first('l2'),first('w2')),'w2'):pass?next('w2'):end(first(id),id);
+  const up='w'+(n+1), down='w'+(n-1);
+  if(pass) return res[up]?end(first(up),up):n===9?end(Math.max(ALL_RIGHT,C.from),null):next(up);
+  if(n===2) return res.l2?end(Math.min(first('l2'),first('w2')),id):next('l1');
+  return res[down]?.pass?end(first(id),id):next(down);
+}
+const cAskHealth = c => OB.age>=7&&c.start<50&&!OB.asked;
+function cAfter(p){
+  const c={...C,...p}, low=c.stopped||(c.now==='short'&&c.start<30)||(c.now==='books'&&c.start<50)||c.start<c.from-5;
+  cGo({...p,mood:null,health:null,screen:low?'how':cAskHealth(c)?'health':'result'});
+}
+function cOne(ok){
+  const g=CHECKS[C.game], it=g.items[C.pos], missed=ok?C.missed:[...C.missed,{t:it.t,n:it.n}], over=missed.length>g.items.length-g.need;
+  if(over||C.pos+1===g.items.length) return cFinish(!over,missed);
+  cGo({pos:C.pos+1,missed});
+}
+/** Things missed on the way up that sit before the starting lesson. */
+function cGaps(){
+  const seen=new Set();
+  return Object.keys(C.res).filter(k=>k==='tricky'||C.res[k].pass).flatMap(k=>C.res[k].missed).filter(x=>x.n<C.start&&!seen.has(x.t)&&seen.add(x.t)).sort((a,b)=>a.n-b.n);
+}
+/** Leave the check. use: move the daily lessons to the starting lesson. Lessons already done stay done. */
+function cLeave(use){
+  if(C.screen==='result'){
+    OB.last={day:today(),start:C.start,used:use,gaps:cGaps().map(g=>({...g,d:D.done[g.n-1]||0}))};
+    if(use){ const i=C.start-1; D.cur=i; D.placed=i; if(D.run&&D.run.n!==i) D.run=null; dSave(); }
+  }
+  OB.run=null; OB.seen=true; oSave(); C=null; cHist=[]; S.view='daily'; S.dPart=null; scrollTo(0,0);
+}
+function cAct(a,b){
+  const v=b.dataset.v, g=C&&CHECKS[C.game];
+  switch(a){
+    case 'c-assess': cOpen(false); break;
+    case 'c-age': OB.age=+v; oSave(); break;
+    case 'c-now': C={...C,now:v}; break;
+    case 'c-to': cGo({screen:v==='now'&&hasProgress()?'ready':v}); break;
+    case 'c-theme': setTheme(v); break;
+    case 'c-start': cEnter(C.now?NOWS.find(x=>x[0]===C.now)[3]:entryAt(C.from),{res:{},stopped:false,paused:false,failed:null}); break;
+    case 'c-yes': cOne(true); break;
+    case 'c-no': cOne(false); break;
+    case 'c-tap': C={...C,known:C.known.includes(v)?C.known.filter(x=>x!==v):[...C.known,v]}; cKeep(); break;
+    case 'c-all': C={...C,known:C.known.length===g.items.length?[]:g.items.map(x=>x.t)}; cKeep(); break;
+    case 'c-done': cFinish(C.known.length>=g.need,g.items.filter(x=>!C.known.includes(x.t))); break;
+    case 'c-stop': cAfter({stopped:true,failed:C.game==='tricky'?C.failed:null,start:C.game==='tricky'?C.start:Math.min(...g.items.map(x=>x.n))}); break;
+    case 'c-keep': cGo({screen:'play'}); break;
+    case 'c-later': C=null; cHist=[]; S.view='daily'; S.dPart=null; scrollTo(0,0); break;
+    case 'c-mood': cGo({mood:v,screen:cAskHealth(C)?'health':'result'}); break;
+    case 'c-health': OB.asked=true; cGo({health:v,screen:'result'}); break;
+    case 'c-shift': C={...C,start:Math.max(1,Math.min(LESSONS.length,C.start+(+v)))}; cKeep(); break;
+    case 'c-back': if(cHist.length){ C=cHist.pop(); cKeep(); scrollTo(0,0); } else cAct('c-later',b); break;
+    case 'c-use': cLeave(true); break;
+    case 'c-stay': case 'c-skip': cLeave(false); break;
+  }
+}
+const ageRow = () => `<div class="ages" role="group" aria-label="Age">${AGES.map(([v,t])=>`<button class="opt" data-a="c-age" data-v="${v}" aria-pressed="${OB.age===v}">${t}</button>`).join('')}</div>`;
+const nameBox = () => `<label class="field"><span><b>First name or nickname</b> (if you like)</span><input type="text" maxlength="20" autocomplete="off" data-child-name value="${esc(OB.name)}"></label>`;
+const optBtn = (a,v,t,d,on) => `<button class="opt" data-a="${a}" data-v="${v}" ${on===undefined?'':`aria-pressed="${on}"`}><b>${t}</b>${d?`<span>${d}</span>`:''}</button>`;
+const gapChips = gaps => `<div class="chips">${gaps.map(g=>`<button class="chip" data-a="d-open" data-n="${g.n-1}"><b>${esc(g.t)}</b> Lesson ${g.n}</button>`).join('')}</div>`;
+function checkView(){
+  const who=esc(oWho()), c=C, G=CHECKS[c.game], head=(kicker,t)=>`${kicker?`<p class="kicker">${kicker}</p>`:''}<h2 class="ob-h">${t}</h2>`;
+  const next=(to,off)=>`<button class="btn" data-a="c-to" data-v="${to}" ${off?'disabled':''}>Next</button>`;
+  const V={
+    welcome:()=>`${head('','Let’s find the right place to start')}
+      <p class="intro">There are ${LESSONS.length} lessons. A short reading check means your child doesn’t repeat what they know, or start too far ahead.</p>
+      <div class="ob-card"><p><b>1. Two questions for you</b><br>About 1 minute</p><p><b>2. A reading check with your child</b><br>About 5 to 10 minutes, side by side</p><p><b>3. A starting lesson</b><br>You can always change it</p></div>
+      <button class="btn" data-a="c-to" data-v="child">Get started</button><button class="peek" data-a="c-skip">Skip and start at Lesson 1</button>`,
+    child:()=>`${head('For the grown-up','Who is learning to read?')}${nameBox()}
+      <div class="field"><b>How old are they?</b>${ageRow()}</div>
+      <p class="rule">Age sets how long the check is, not where your child starts. Both answers stay on this device, and you can change them in Settings.</p>${next('now',!OB.age)}`,
+    now:()=>`${head('For the grown-up',`What can ${who} do now?`)}<p class="intro">Your best guess is fine. The check starts here, then moves up or down.</p>
+      <div class="ob-opts">${NOWS.map(([v,t,d])=>optBtn('c-now',v,t,d,c.now===v)).join('')}</div>${next(c.first?'theme':'ready',!c.now)}`,
+    theme:()=>`${head('Now sit together','Pick your world')}
+      <div class="themes ob-themes">${Object.entries(THEMES).map(([k,t])=>`<button class="theme" data-a="c-theme" data-v="${k}" aria-pressed="${theme===k}"><span class="tpic ${k}" style="background:${SKIES[k]}" aria-hidden="true">${themePic(k)}</span><span class="tname">${t.name.replace(' Sounds','')}</span></button>`).join('')}</div>
+      <button class="btn" data-a="c-to" data-v="ready">This one!</button>`,
+    ready:()=>`${head('For the grown-up','Before you play')}
+      <div class="ob-card"><p><b>Your child reads. You tap.</b><br>The app can’t hear them, so you tell it what they said.</p><p><b>Don’t help or correct.</b><br>Just say “Good try” and move on. A miss is useful.</p>
+      <p><b>Count how you say it at home.</b><br>Your accent is right, and it still counts if they don’t know what a word means.</p><p><b>Stop any time.</b><br>You still get a suggested lesson.</p></div>
+      <button class="btn" data-a="c-start">We’re ready</button>`,
+    play:()=>{
+      const it=G.items[c.pos], letters=c.game[0]==='l'&&c.game!=='listen';
+      if(G.grid) return `${head('',letters?'Letter sounds':'Tricky words')}
+        ${dSay(letters?'Ask: “What sound does each one make?” Tap the ones they know. Count the sound, not the name: “sss”, not “ess”.':'Ask: “Which of these can you read?” Tap the ones they know straight away.')}
+        <div class="ob-grid ${letters?'':'words'}">${G.items.map(x=>`<button class="opt" data-a="c-tap" data-v="${x.t}" aria-pressed="${c.known.includes(x.t)}">${x.t}</button>`).join('')}</div>
+        <div class="row score"><button class="btn soft" data-a="c-all">${c.known.length===G.items.length?'Clear':'All of them'}</button><button class="btn" data-a="c-done">Done</button></div>`;
+      const listen=c.game==='listen';
+      return `${head('',listen?'What is my word?':'Read the word')}
+        ${dSay(listen?'Say it slowly, with a gap. Then ask: “What is my word?” Your child only listens.':'Ask: “Can you read this word?” Sounding it out is fine, as long as they say the whole word at the end.')}
+        <div class="panel"><div class="ob-word ${listen?'listen':''}">${esc(it.t)}</div>${listen?`<p class="hint">The answer is <b>${it.a}</b></p>`:''}
+        <div class="row score"><button class="btn soft" data-a="c-no">Not yet</button><button class="btn" data-a="c-yes">Got it</button></div><span class="counter">${c.pos+1} of ${G.items.length}</span></div>`; },
+    pause:()=>`${head('','Two games done. Lovely!')}<p class="intro">That is plenty for one sitting at this age. Carry on if ${who} still wants to, or come back tomorrow.</p>
+      <p class="rule">Your place is saved on this device.</p><button class="btn" data-a="c-keep">Keep playing</button><button class="btn soft" data-a="c-later">Stop for today</button>`,
+    how:()=>`${head('For the grown-up',`How did ${who} seem today?`)}<p class="intro">The check ended earlier than we expected, so this helps show how far to trust it.</p>
+      <div class="ob-opts">${[['usual','Their usual self'],['tired','Tired, shy or not in the mood'],['more','They can do more than this showed']].map(([v,t])=>optBtn('c-mood',v,t)).join('')}</div>`,
+    health:()=>`${head('For the grown-up',`Has ${who} had a hearing and eyesight check in the last year?`)}<p class="intro">Trouble hearing or seeing can make reading harder, and it is easy to miss. This answer isn’t saved.</p>
+      <div class="ob-opts">${[['yes','Yes, both'],['no','No, or not sure'],['skip','Skip this question']].map(([v,t])=>optBtn('c-health',v,t)).join('')}</div>`,
+    result:()=>{
+      const n=c.start, L=LESSONS[n-1], guess=c.mood==='tired'||c.mood==='more', can=Object.keys(CHECKS).filter(k=>c.res[k]?.pass&&CHECKS[k].can).map(k=>CHECKS[k].can), gaps=cGaps(), now=c.from;
+      // Stopped early with lessons under way: staying put is the main choice.
+      const use=k=>`<button class="btn ${k}" data-a="c-use">${now===n?`Carry on with Lesson ${n}`:now?`Move to Lesson ${n}`:`Start at Lesson ${n}`}</button>`, stay=k=>`<button class="btn ${k}" data-a="c-stay">Stay at Lesson ${now}</button>`;
+      const tips=[c.failed==='listen'?'Start with just the Listen step of each lesson for a few days. Hearing how sounds join comes before letters.':'',c.mood==='tired'?`This is a first guess, because today wasn’t a good day. Check again when ${who} is rested.`:'',c.mood==='more'?'This is a first guess. If the lesson feels too easy, tap Harder.':'',c.health==='no'?'A hearing and eyesight check is worth booking.':''].filter(Boolean);
+      return `${head(guess?'First guess':'Reading check done',`Well done, ${OB.name.trim()?who:'both of you'}! ${now?(c.stopped?'Here is a first guess':'Here is the lesson to do next'):'Here is where to start'}`)}
+        <div class="scard next ob-result">${flake('star','class="next-flake"')}<span class="tag">Part ${L.part}: ${PART_NAMES[L.part-1]}</span><span class="big">Lesson ${n}</span><span class="exw">${esc(lessonName(L))}</span></div>
+        ${now&&now!==n&&c.stopped?stay('')+use('soft'):use('')+(now&&now!==n?stay('soft'):'')}
+        <div class="row score"><button class="btn soft" data-a="c-shift" data-v="-1" ${n===1?'disabled':''}>‹ Easier</button><button class="btn soft" data-a="c-shift" data-v="1" ${n===LESSONS.length?'disabled':''}>Harder ›</button></div>
+        ${tips.length?`<p class="rule">${tips.join(' ')}</p>`:''}
+        <div class="ob-card"><b>What ${who} can do</b>${can.length?`<ul>${can.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p>${c.stopped?'We stopped before finishing enough games to say.':'Had a good go. Everything from here is new, and that is fine.'}</p>`}</div>
+        <div class="ob-card"><b>What comes next</b><p>${c.failed?CHECKS[c.failed].next+'.':c.stopped?CHECKS[c.game].next+'.':'They read every kind of word we checked. The endings lessons teach the spelling rules that go with them.'}</p></div>
+        ${gaps.length?`<div class="ob-card"><b>Go back to these</b><div class="chips">${gaps.map(g=>`<span class="chip"><b>${esc(g.t)}</b> Lesson ${g.n}</span>`).join('')}</div><p>You will find this list on the Progress tab.</p></div>`:''}
+        <p class="hint">${now?'Lessons already done are never lost. ':''}This only suggests a lesson. It can’t tell you why reading is hard. If you are worried, talk to your child’s teacher.</p>`; },
+  };
+  const back=cHist.length?'‹ Back':c.first?'':'‹ Today';
+  return `<div class="page tone-blue" data-key="check-${c.screen}"><header class="sky"><div class="wrap"><h1>${THEMES[theme].name}</h1><div class="row ob-nav">
+    ${back?`<button class="pill-btn" data-a="c-back">${back}</button>`:''}${c.screen==='play'?'<button class="pill-btn" data-a="c-stop">Stop</button>':''}</div></div>${themeScene(c.screen==='welcome')}</header>
+    <main class="wrap ob">${V[c.screen]()}</main>${themeDrifts()}</div>`;
+}
+/** On Today: start a check, or carry on with one that was paused. */
+const assessCard = () => `<button class="opt assess" data-a="c-assess"><b>${OB.run?'Carry on the reading check':'Assess my child'}</b><span>${OB.run?'Your place is saved.':`Check that ${esc(oWho())} is on the right lesson. About 5 to 10 minutes.`}</span></button>`;
+function checkRow(){
+  const L=OB.last, ago=L&&today()-L.day, gaps=L?L.gaps.filter(g=>(D.done[g.n-1]||0)<=g.d):[];
+  return `<p class="stagehead">Reading check</p><div class="arow"><span>${L?`Last check: ${ago<1?'today':ago===1?'yesterday':ago+' days ago'}. It suggested Lesson ${L.start}.`:'Not done yet.'}</span>
+    ${gaps.length?`<span class="small">Go back to these:</span>${gapChips(gaps)}`:''}
+    <span class="small">Check again after finishing a part, or if lessons feel too easy or too hard.</span>
+    <div class="row" style="justify-content:flex-start"><button class="btn soft" data-a="c-assess">${OB.run?'Carry on the reading check':'Assess my child'}</button></div></div>`;
+}
+function settingsView(){
+  return page('lilac', `<div class="sound-head"><h2>Settings</h2></div>
+    <div class="ob-card ob-settings"><h2 class="sub"><b>Your child</b></h2>${nameBox()}
+      <div class="field"><b>Age</b>${ageRow()}</div>
+      <p class="hint">Changes save by themselves and stay on this device. A new age doesn’t change the lesson.</p></div>`);
+}
+app.addEventListener('input',e=>{ if('childName' in e.target.dataset){ OB.name=e.target.value; oSave(); } });
+// First visit only: anyone who already has progress goes straight to Today.
+if(!OB.seen && !hasProgress() && !Object.keys(P.words).length && !Object.keys(P.sentences).length && !Object.keys(P.spelt).length && !Object.keys(P.tricky).length) cOpen(true);
+
 // ---------- Events ----------
 history.scrollRestoration='manual'; // the app always reopens at the top of Today
 app.addEventListener('click', e=>{
@@ -3518,10 +3741,12 @@ app.addEventListener('click', e=>{
   const a=b.dataset.a, s=sound();
   if(a!=='reset') S.resetArm=false;
   if(a.startsWith('d-')){ dAct(a,b); return render(); }
+  if(a.startsWith('c-')){ cAct(a,b); return render(); }
   switch(a){
     case 'home': S.view='home'; scrollTo(0,0); break;
     case 'adult': S.view='adult'; scrollTo(0,0); break;
     case 'themes': S.view='themes'; scrollTo(0,0); break;
+    case 'settings': S.view='settings'; scrollTo(0,0); break;
     case 'open': S.sortBack=[]; S.spellBack=[]; S.view='sound'; S.sid=b.dataset.id; setLast({sound:S.sid}); S.tab='meet'; S.blend=null; S.sort=null; S.spell=null; S.read=0; break;
     case 'tab': S.tab=b.dataset.t; break;
     case 'tile': {
