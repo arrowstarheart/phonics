@@ -23,6 +23,8 @@ Back buttons go back one word or sentence.
 
 **Settings**: a button at the top of each tab, to change the child's name and age. Both stay on the device (`snowflake-child-v1`).
 
+**Guide**: a button beside Settings that explains the app to the grown-up: each section, the scoring buttons, how review cards are picked, and when to move on. The text is in `GUIDE`. Update it when any of those change.
+
 ## Onboarding and reading check
 
 A first visit asks the grown-up two questions, lets the child pick a theme, then runs a short reading check that suggests a starting lesson. Devices that already have progress skip this. **Assess my child** on Today and Progress runs the check again at any time, starting from the child's current part.

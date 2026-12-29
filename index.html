@@ -322,6 +322,21 @@ html .tone-pink .topnav button[aria-current],html[data-theme] .tone-pink .topnav
   .scard:hover{background:var(--blue-deep)}
   .scard.tset:hover{background:var(--pink-deep)}
 }
+/* Guide for the grown-up */
+.top-btns{display:flex;gap:8px;flex:none}
+@media (max-width:420px){.top-btns{gap:6px}.top-btns .pill-btn{padding:10px 12px;font-size:.95rem}}
+.guide{display:flex;flex-direction:column;gap:14px}
+.gbody{display:flex;flex-direction:column;gap:14px;padding:4px 6px 14px;max-width:65ch}
+.gbody p,.gbody dl,.gbody dd{margin:0}
+.gbody h3{font-size:1.1rem;font-weight:700;margin:8px 0 -6px}
+.gbody :is(ul,ol){margin:0;padding-left:24px;display:flex;flex-direction:column;gap:6px}
+.gbody ul{list-style:disc}
+.gbody ol{list-style:decimal}
+.gbody dl{display:flex;flex-direction:column}
+.gbody dl>div{padding:10px 0;border-bottom:2px solid var(--blue)}
+.gbody dl>div:last-child{border:0}
+.gbody dt{font-weight:700}
+.gdays{width:100%;max-width:520px;height:auto;display:block}
 /* Onboarding, reading check and Settings */
 .ob{max-width:640px}
 .ob>.btn{width:100%}
@@ -1990,7 +2005,7 @@ function render(){
   S.root=TAB_OF[S.view]||S.root;
   const next=document.createElement('template');
   next.innerHTML = S.view==='home' ? homeView() : S.view==='sound' ? soundView() : S.view==='tricky' ? trickyView()
-    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='drule' ? dRuleView() : S.view==='dtrace' ? dTraceView() : S.view==='whub' ? wHubView() : S.view==='wtrace' ? wTraceView() : S.view==='themes' ? themesView() : S.view==='check' && C ? checkView() : S.view==='settings' ? settingsView() : adultView();
+    : S.view==='daily' ? dailyView() : S.view==='lesson' && R ? lessonView() : S.view==='dgrown' ? dGrownView() : S.view==='drules' ? dRulesView() : S.view==='drule' ? dRuleView() : S.view==='dtrace' ? dTraceView() : S.view==='whub' ? wHubView() : S.view==='wtrace' ? wTraceView() : S.view==='themes' ? themesView() : S.view==='check' && C ? checkView() : S.view==='settings' ? settingsView() : S.view==='guide' ? guideView() : adultView();
   patch(app, next.content);
 }
 // Change only what differs, so a tap keeps keyboard focus and does not replay the fade.
@@ -2012,7 +2027,7 @@ function patch(from, to){
 function page(tone, body, back){
   const root=!!ROOT_BACK[S.view], home=root||S.view==='whub'; back=back||ROOT_BACK[S.root];
   return `<div class="page tone-${tone} ${home?'home':''}" data-key="${S.view}"><header class="sky"><div class="wrap"><h1>${THEMES[theme].name}</h1>
-    ${root ? '<button class="pill-btn" data-a="settings">Settings</button>' : `<button class="pill-btn" data-a="${back[0]}">‹ ${back[1]}</button>`}</div>${S.view==='lesson'?'':topNav()}${themeScene(S.view==='home')}</header>
+    ${root ? '<div class="top-btns"><button class="pill-btn" data-a="guide">Guide</button><button class="pill-btn" data-a="settings">Settings</button></div>' : `<button class="pill-btn" data-a="${back[0]}">‹ ${back[1]}</button>`}</div>${S.view==='lesson'?'':topNav()}${themeScene(S.view==='home')}</header>
     <main class="wrap">${body}</main>${themeDrifts()}</div>`;
 }
 function flakes(frac,all){
@@ -3730,6 +3745,80 @@ function settingsView(){
       <div class="field"><b>Age</b>${ageRow()}</div>
       <p class="hint">Changes save by themselves and stay on this device. A new age doesn’t change the lesson.</p></div>`);
 }
+// ---------- Guide for the grown-up ----------
+// Keep this in step with the app: it explains the steps, the review gaps (GAPS) and what is saved.
+const gList = (rows) => `<dl>${rows.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
+const gDots = l => `<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+/** One card over a month: the days it is due after each kind of answer on day 8. */
+function gDays(){
+  const rows=[['Got it on day 8',[1,2,4,8,15,29]],['With help on day 8',[1,2,4,8,9,16,30]],['Not yet on day 8',[1,2,4,8,9,10,12,16,23]]], X=d=>14+(d-1)*11.4;
+  return `<svg class="gdays" viewBox="0 0 360 206" role="img" aria-label="${rows.map(([t,d])=>`${t}: due on days ${d.join(', ')}`).join('. ')}">
+    ${rows.map(([t,days],r)=>{ const y=36+r*68; return `<text x="4" y="${y-18}" font-size="14" font-weight="700" fill="var(--ink)">${t}</text><path d="M${X(1)} ${y}H${X(30)}" stroke="var(--blue-edge)" stroke-width="2"/>
+      ${days.map(d=>`<circle cx="${X(d)}" cy="${y}" r="4.6" fill="${d===8&&r?'var(--surface)':'var(--blue-deep-edge)'}" stroke="var(--blue-deep-edge)" stroke-width="2"/><text x="${X(d)}" y="${y+20}" font-size="10.5" text-anchor="middle" fill="var(--ink)">${d}</text>`).join('')}`; }).join('')}</svg>`;
+}
+const GUIDE = [
+  ['Quick start', () => `<ol><li>Tap the big lesson card on <b>Today</b>. It says <b>Start</b>, <b>Next</b> or <b>Carry on</b>.</li>
+      <li>Sit beside your child. Read the <b>Grown-up</b> note on each screen, then let your child try.</li>
+      <li>Tap <b>Got it</b>, <b>With help</b> or <b>Not yet</b>. The app uses this to choose what to practise again.</li>
+      <li>Stop after one lesson. Each takes about 15 minutes, and one a day is plenty.</li></ol>
+    ${gDots(['<b>Need to stop early?</b> Tap <b>Stop</b>. <b>Carry on</b> brings you back to the start of the step you were on.','<b>Lessons too easy or too hard?</b> Tap <b>Assess my child</b> on Today.'])}`],
+  ['What each section is for', () => gList([
+      ['Today',`${LESSONS.length} daily lessons in order, from first letters to longer words and endings. This is the main path.`],
+      ['Topics','Extra practice on one sound, tricky word, letter or spelling rule. Use it when your child wants more, or keeps slipping on one thing.'],
+      ['Themes','Changes the colours, pictures and Topics sentences. Progress stays the same.'],
+      ['Progress','What your child has learnt, and what needs practice.'],
+      ['Settings','Your child’s name and age. A new age does not change the lesson.']])],
+  ['Steps in a daily lesson', () => `<p>Each lesson has four to six short steps. Not every lesson has every step.</p>${gList([
+      ['Listen','Your child hears a word in pieces and guesses it. This trains the ear before the eye.'],
+      ['Cards','Your child says the sounds of letters already taught. This keeps old sounds fresh.'],
+      ['Blend','Your child slides sounds together. Many words are silly on purpose, so they cannot be guessed.'],
+      ['New','A new letter, tricky word or rule. Letters are said, drawn in the air and traced.'],
+      ['Check','Six new words, at the end of each part. This shows whether sounding out is working.'],
+      ['Read','Words, then a short story and a question about it.'],
+      ['Spell','Your child finds the spelling for a sound, then builds words.'],
+      ['Sort, Split and Endings','These come in later lessons. Your child sorts syllable types, cuts long words into beats, and takes off endings such as -ing.']])}
+    <p><b>Tricky words</b> have an odd part that does not sound the way you would expect, such as “the”. They are learnt by their letter names.</p>`],
+  ['Got it, With help or Not yet?', () => `<p>Tap what really happened. An honest “Not yet” helps your child more than a kind “Got it”.</p>${gList([
+      ['Got it','They got it on their own. The card waits longer before it comes back.'],
+      ['With help','They got it after a hint, such as seeing the picture. The card is due tomorrow, then carries on from where it was.'],
+      ['Not yet','They could not get it, even with a hint. The card comes back once more in this lesson and is due tomorrow. Its waits start again from 1 day.']])}
+    ${gDots(['<b>In Read,</b> “Not yet” opens some hints first. <b>Got it now</b> counts as With help. <b>Leave it for later</b> counts as Not yet.','<b>In Spell,</b> the app marks each word itself. Any wrong tile counts as With help.'])}`],
+  ['How review cards are picked', () => `<p>Each lesson shows up to 9 letter cards:</p>
+    ${gDots(['<b>The 3 newest</b> spellings taught before this lesson.','<b>6 older ones</b> that are most overdue for review.'])}
+    <h3>How long a card waits</h3><p>Each “Got it” makes the wait longer: ${GAPS.slice(0,-1).join(', ')} and then ${GAPS[GAPS.length-1]} days. Only one “Got it” a day counts.</p>
+    <h3>Example</h3><p>Your child gets the “sh” card right on days 1, 2 and 4, so it is due on day 8. The dots show every day it is due, depending on that answer.</p>${gDays()}
+    ${gDots(['<b>With help</b> is a small wobble, so the card keeps its place.','<b>Not yet</b> means the card needs learning again.','The days are a guide. A card can come early when there are few to choose from, and nothing is lost if you miss a day.'])}
+    <p><b>Words in Read</b> work the same way, with up to 3 older words each time. A sound or word is <b>secure</b> after “Got it” on 3 different days.</p>`],
+  ['When to move on', () => `<p>At the end of a lesson, the app suggests the next one if everything new was “Got it” and no more than one word was left at “Not yet”. If not, it suggests doing the lesson again. You can still move on.</p>
+    <h3>The new words check</h3><p>Each part ends with six words the lessons have not used. They show whether your child can sound out words, not just remember them. Do not help with these.</p>
+    ${gDots(['<b>5 or 6 right:</b> a good sign. Carry on to the next part.','<b>4 or fewer:</b> repeat a few lessons from that part, and spend longer on Blend.','The app does not hold your child back on this score. The choice is yours.'])}`],
+  ['Assess my child', () => `<p>A reading check of about 5 to 10 minutes that suggests the right lesson. Use it after finishing a part, after a long break, or if lessons feel too easy or too hard.</p>
+    <ol><li>Your child plays short games: joining sounds, naming letter sounds, then reading words.</li><li>You tap what they can do. Do not help or correct.</li><li>The games get harder, or easier, until the app finds the first thing they missed.</li><li>It suggests the lesson that teaches it. You can tap <b>Easier</b> or <b>Harder</b>.</li></ol>
+    ${gDots(['Finished lessons are never lost. You choose whether to move or stay.','If you move up, the lessons you skip are marked Checked, not Done.','You can stop at any time and still get a first suggestion.','It checks reading, not spelling. It is a guide, not a formal test.'])}`],
+  ['What is in Topics', () => `<p>Use Topics in any order. It does not change the daily lessons or their review cards.</p>${gList([
+      ['Sounds','The 44 sounds of British English and the ways to spell each one. “Up next” marks a good one to try.'],
+      ['Tricky words',`${TRICKY.length} words, each with sentences to read and a cover-and-spell game.`],
+      ['Trace letters and Trace words','Writing practice. The words follow the daily lessons.'],
+      ['Spelling rules',`${RULE_ORDER.length} rule cards, each with a trick and practice.`]])}`],
+  ['Reading the Progress page', () => gList([
+      ['Lesson progress and sounds','Shows which sounds and words are secure. You can also record each sound in your own voice for your child to hear.'],
+      ['Reading check','The last suggestion, and any missed items to go back to.'],
+      ['Learnt','A Topics word your child has read 3 times in Blend.'],
+      ['Known','A tricky word with all its sentences read, and spelt at least once.'],
+      ['Needs practice','Words often marked “Not yet”. Start here when choosing a topic.']])],
+  ['Good to know', () => gDots([
+      '<b>Progress stays in this browser on this device.</b> It does not move to another device, and clearing browser data removes it.',
+      '<b>There is one child per browser.</b> Two children would share the same progress.',
+      '<b>Tricky words and Spell words do not come back for review by themselves.</b> If one is missed, practise it in Topics or on paper.',
+      '<b>Say sounds cleanly:</b> t, not tuh. Extra sounds make blending harder.',
+      '<b>This is practice, not a test.</b> The lessons use Orton-Gillingham ideas. They do not diagnose or treat dyslexia. If reading worries you, speak to your child’s teacher or doctor.'])],
+];
+function guideView(){
+  return page('lilac', `<div class="sound-head"><h2>Guide</h2></div>
+    <p class="intro">How the app works, for the grown-up. Tap a heading to open it.</p>
+    <div class="guide">${GUIDE.map(([t,body],i)=>`<section><button class="partbtn" data-a="g-open" data-i="${i}" aria-expanded="${S.guide===i}"><b>${t}</b><span aria-hidden="true">${S.guide===i?'–':'+'}</span></button>
+      ${S.guide===i?`<div class="gbody" style="margin-top:14px">${body()}</div>`:''}</section>`).join('')}</div>`);
+}
 app.addEventListener('input',e=>{ if('childName' in e.target.dataset){ OB.name=e.target.value; oSave(); } });
 // First visit only: anyone who already has progress goes straight to Today.
 if(!OB.seen && !hasProgress() && !Object.keys(P.words).length && !Object.keys(P.sentences).length && !Object.keys(P.spelt).length && !Object.keys(P.tricky).length) cOpen(true);
@@ -3747,6 +3836,8 @@ app.addEventListener('click', e=>{
     case 'adult': S.view='adult'; scrollTo(0,0); break;
     case 'themes': S.view='themes'; scrollTo(0,0); break;
     case 'settings': S.view='settings'; scrollTo(0,0); break;
+    case 'guide': S.view='guide'; S.guide=0; scrollTo(0,0); break;
+    case 'g-open': { const i=+b.dataset.i; S.guide=S.guide===i?-1:i; break; }
     case 'open': S.sortBack=[]; S.spellBack=[]; S.view='sound'; S.sid=b.dataset.id; setLast({sound:S.sid}); S.tab='meet'; S.blend=null; S.sort=null; S.spell=null; S.read=0; break;
     case 'tab': S.tab=b.dataset.t; break;
     case 'tile': {
