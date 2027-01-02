@@ -3215,13 +3215,18 @@ function dHook(H,next){
   if(R.phase==='meet') return `${dSay(`This is a spelling trick to remember. ${esc(H.trick)}`)}${hookCard(H)}${next}`;
   return dTry(H,R.ti,R.miss);
 }
-/** One practice question for a rule. */
+/** One practice question for a rule. miss: the wrong choice just tapped, or -1 once the right one is. */
 function dTry(H,ti,miss){
-  const t=H.tries[ti], sound=t.show.includes('['), from=H.id==='onetwo';
-  return `${dSay(sound?`Read the word “${t.w}”. Ask: “What does the marked letter say?”`:from?`Ask: “What is the base word of ${t.w}?”`:`Say “${t.w}”. Ask: “Which one is right?”`)}
-    <div class="tword ${t.show.length>7?'mid':''}">${esc(t.show).replace(/\[(.)\]/,'<span class="unfair">$1</span>').replace(/_/,'<span class="blank"></span>')}</div>
-    <div class="opts">${t.ops.map((o,i)=>`<button class="choice wide ${miss===i?'tried':''}" data-a="d-try" data-i="${i}">${esc(o)}</button>`).join('')}</div>
-    <p class="msg">${miss!==null?esc(H.trick):''}</p><span class="counter">${ti+1} of ${H.tries.length}</span>`;
+  const t=H.tries[ti], sound=t.show.includes('['), from=H.id==='onetwo', ok=miss===-1;
+  // Once right, the gap closes up: so_ becomes sock, and fox + _ becomes foxes.
+  const mark=x=>`<span class="unfair">${esc(x)}</span>`, show=!ok||sound?t.show:from?t.ans:t.w;
+  const word=!ok||sound?esc(show).replace(/\[(.)\]/,(_,c)=>mark(c)).replace(/_/,'<span class="blank"></span>')
+    :/^\w*_\w*$/.test(t.show)?esc(t.show).replace('_',mark(t.ans)):t.show.endsWith('_')?esc(t.w.slice(0,-t.ans.length))+mark(t.ans):esc(show);
+  const yes=sound?`Yes. The marked letter says ${esc(t.ans)}.`:from?`Yes. ${esc(t.w)} comes from ${esc(t.ans)}.`:`Yes, ${esc(t.w)}.`;
+  return `${dSay(ok?'Ask your child to read the whole word.':sound?`Read the word “${t.w}”. Ask: “What does the marked letter say?”`:from?`Ask: “What is the base word of ${t.w}?”`:`Say “${t.w}”. Ask: “Which one is right?”`)}
+    <div class="tword ${show.length>7?'mid':''}">${word}</div>
+    <div class="opts">${t.ops.map((o,i)=>`<button class="choice wide ${ok&&o===t.ans?'right':miss===i?'tried':''}" data-a="d-try" data-i="${i}" ${ok?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+    ${ok?`${reward(true,yes)}<button class="btn" data-a="d-trynext">${ti+1<H.tries.length?'Next word':'Next'}</button>`:`<p class="msg">${miss!==null?esc(H.trick):''}</p>`}<span class="counter">${ti+1} of ${H.tries.length}</span>`;
 }
 // Sorting syllables by type
 function dSort(){
@@ -3491,8 +3496,8 @@ function dAct(a,b){
       if(R.kind==='read' && res==='not'){ R.cue='ask'; R.tapped=[]; break; }
       dScore(dKeyOf(),it,res); dMoved(); break; }
     case 'd-door': R.door[b.dataset.i]=!R.door[b.dataset.i]; break;
-    case 'd-try': { if(S.view==='drule'){ const t=HOOKS[S.rid].tries[S.rt], i=+b.dataset.i; if(t.ops[i]===t.ans){ S.rt++; S.rmiss=null; } else S.rmiss=i; break; }
-      const H=hookOf(it.v), t=H.tries[R.ti], i=+b.dataset.i; if(t.ops[i]!==t.ans){ R.miss=i; break; } R.miss=null; if(++R.ti>=H.tries.length) dFreshNext(); break; }
+    case 'd-try': { const rule=S.view==='drule', t=rule?HOOKS[S.rid].tries[S.rt]:hookOf(it.v).tries[R.ti], i=+b.dataset.i, m=t.ops[i]===t.ans?-1:i; if(rule) S.rmiss=m; else R.miss=m; break; }
+    case 'd-trynext': if(S.view==='drule'){ S.rt++; S.rmiss=null; } else { R.miss=null; if(++R.ti>=hookOf(it.v).tries.length) dFreshNext(); } break;
     case 'd-sort': if(b.dataset.t===it.t){ R.okd=true; R.miss=null; } else R.miss=b.dataset.t; break;
     case 'd-sorted': R.pos++; R.okd=false; R.miss=null; if(R.pos>=R.q.length) dNextStep(); break;
     case 'd-end': { const k=+b.dataset.k, E=ENDS[it], P=R.cp; if(k!==it.length-E.end.length){ P.no=k; P.msg=`Is “${it.slice(k)}” an ending you know?`; break; }
